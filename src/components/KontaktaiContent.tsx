@@ -8,6 +8,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import ContactDetails from "@/components/ContactDetails";
 import { Dots, dot, twoCols } from "@/components/g/PageBlocks";
 import { track } from "@/lib/analytics";
+import { contactError, useContactGuard, type ContactError } from "@/components/contact/useContactGuard";
 
 // /kontaktai in the G layout (Piotr, 14.11.2026): the page opens with the same graphite list as the footer, then how to
 // find the door (two photos, map, parking, bus), four lines before the first visit and a question form that answers by
@@ -73,6 +74,8 @@ const content = {
     badEmail: "Patikrinkite el. pašto adresą.",
     needQuestion: "Parašykite klausimą.",
     failed: "Nepavyko išsiųsti. Parašykite info@reamed.lt arba paskambinkite +370 601 34304.",
+    spam: "Klausimas atrodo kaip šlamštas, todėl neišsiųstas. Patikrinkite vardą ir tekstą arba paskambinkite +370 601 34304.",
+    stale: "Puslapis atidarytas per seniai. Atnaujinkite jį ir siųskite dar kartą.",
     doneTitle: "Ačiū, gavome Jūsų klausimą.",
     doneText: "Atsakysime el. paštu per 1 darbo dieną.",
     again: "Rašyti dar kartą",
@@ -122,6 +125,8 @@ const content = {
     badEmail: "Check the e-mail address.",
     needQuestion: "Write your question.",
     failed: "Could not send. Write to info@reamed.lt or call +370 601 34304.",
+    spam: "The question looks like spam, so it was not sent. Check your name and text, or call +370 601 34304.",
+    stale: "This page has been open too long. Reload it and send again.",
     doneTitle: "Thank you, we have your question.",
     doneText: "We will reply by e-mail within one working day.",
     again: "Write again",
@@ -150,6 +155,8 @@ export default function KontaktaiContent() {
   const [fields, setFields] = useState<Fields>(empty);
   const [errors, setErrors] = useState<Errors>({});
   const [state, setState] = useState<SendState>("idle");
+  const [failure, setFailure] = useState<ContactError>("other");
+  const { guardFields, trapField } = useContactGuard();
 
   const onChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -188,11 +195,24 @@ export default function KontaktaiContent() {
           contact: "email",
           message: fields.question.trim(),
           lang,
+          ...(await guardFields()),
         }),
       });
-      setState(res.ok ? "success" : "error");
-      if (res.ok) track("generate_lead", { form_name: "kontaktai_klausimas" });
+      if (res.ok) {
+        setState("success");
+        track("generate_lead", { form_name: "kontaktai_klausimas" });
+        return;
+      }
+      const why = await contactError(res);
+      if (why === "email") {
+        setErrors({ email: c.badEmail });
+        setState("idle");
+        return;
+      }
+      setFailure(why);
+      setState("error");
     } catch {
+      setFailure("other");
       setState("error");
     } finally {
       clearTimeout(timer);
@@ -409,9 +429,10 @@ export default function KontaktaiContent() {
 
                 {state === "error" && (
                   <p role="alert" className="rounded-2xl bg-[#F6E3E1] px-4 py-3 text-small text-[#7A1F17]">
-                    {c.failed}
+                    {failure === "spam" ? c.spam : failure === "stale" ? c.stale : c.failed}
                   </p>
                 )}
+                {trapField}
 
                 {/* Mint like «Registruotis vizitui» at the top (Piotr 14.11.2026). No note under the button: the privacy
                     policy link is in the strip at the bottom of the page. */}

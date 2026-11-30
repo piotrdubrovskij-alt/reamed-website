@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Phone, ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { track } from "@/lib/analytics";
+import { contactError, useContactGuard, type ContactError } from "@/components/contact/useContactGuard";
 
 const content = {
   lt: {
@@ -48,6 +49,8 @@ const content = {
     sendAnother: "Siųsti dar vieną užklausą",
 
     errorMsg: "Nepavyko išsiųsti. Skambinkite: +370 601 34304",
+    spamMsg: "Užklausa atrodo kaip šlamštas, todėl neišsiųsta. Patikrinkite vardą ir tekstą arba skambinkite +370 601 34304.",
+    staleMsg: "Puslapis atidarytas per seniai. Atnaujinkite jį ir siųskite dar kartą.",
   },
   en: {
     back: "Back to home",
@@ -90,6 +93,8 @@ const content = {
     sendAnother: "Send another request",
 
     errorMsg: "Failed to send. Please call: +370 601 34304",
+    spamMsg: "The request looks like spam, so it was not sent. Check your name and text, or call +370 601 34304.",
+    staleMsg: "This page has been open too long. Reload it and send again.",
   },
 } as const;
 
@@ -109,6 +114,8 @@ export default function RegistracijaContent() {
   const [fields, setFields] = useState(emptyFields);
   const [sendState, setSendState] = useState<SendState>("idle");
   const [errors, setErrors] = useState<Partial<Record<keyof typeof emptyFields, boolean>>>({});
+  const [failure, setFailure] = useState<ContactError>("other");
+  const { guardFields, trapField } = useContactGuard();
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -128,9 +135,6 @@ export default function RegistracijaContent() {
     if (Object.keys(newErrors).length > 0) { setErrors(newErrors); return; }
 
     const contactDetail = contactPref === "phone" ? fields.phone : fields.email;
-    const parts: string[] = [];
-    if (fields.time) parts.push(`${lang === "lt" ? "Pageidaujamas laikas" : "Preferred time"}: ${fields.time}`);
-    if (fields.message) parts.push(fields.message);
 
     setSendState("sending");
     const controller = new AbortController();
@@ -146,15 +150,29 @@ export default function RegistracijaContent() {
           contact: contactPref,
           phone: fields.phone,
           email: fields.email,
-          message: parts.join("\n"),
+          time: fields.time,
+          message: fields.message,
           lang,
+          ...(await guardFields()),
         }),
       });
       clearTimeout(timer);
-      setSendState(res.ok ? "success" : "error");
-      if (res.ok) track("generate_lead", { form_name: "registracija" });
+      if (res.ok) {
+        setSendState("success");
+        track("generate_lead", { form_name: "registracija" });
+        return;
+      }
+      const why = await contactError(res);
+      if (why === "email") {
+        setErrors({ email: true });
+        setSendState("idle");
+        return;
+      }
+      setFailure(why);
+      setSendState("error");
     } catch {
       clearTimeout(timer);
+      setFailure("other");
       setSendState("error");
     }
   };
@@ -370,9 +388,12 @@ export default function RegistracijaContent() {
                   {sendState !== "sending" && <ArrowRight size={15} strokeWidth={2.5} />}
                 </button>
                 {sendState === "error" && (
-                  <p className="text-[0.8rem] text-red-400">{c.errorMsg}</p>
+                  <p role="alert" className="text-[0.8rem] text-red-400">
+                    {failure === "spam" ? c.spamMsg : failure === "stale" ? c.staleMsg : c.errorMsg}
+                  </p>
                 )}
               </div>
+              {trapField}
 
             </form>
           )}

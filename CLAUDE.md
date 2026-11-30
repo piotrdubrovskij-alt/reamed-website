@@ -105,6 +105,15 @@
   В CSS не писать `var(--font-sans)`: при `@theme inline` такой переменной нет — брать `var(--font-onest)` или класс `font-sans`.
 - Форма записи: `src/app/api/contact/route.ts` — Resend, запасной вариант SMTP (nodemailer).
   Переменные — в `.env.local` (не в git), образец — `.env.example`.
+  Письмо клинике (решение Piotr 30.11.2026) — простой текст без цветной формы: запрос, ниже подпись с именем, телефоном,
+  e-mail и формой; отправитель — `"Имя (reamed.lt)" <forma@reamed.lt>`, Reply-To — адрес человека (`src/lib/contact/letter.ts`).
+  Домен reamed.lt подтверждён в Resend (аккаунт reamedklinika, тот же, что у ключа сайта; DKIM, `send.reamed.lt`, DMARC
+  в Cloudflare). `onboarding@resend.dev` — только последний запасной отправитель: письма с него Gmail клал в спам.
+  Защита от спама (`src/lib/contact/spam.ts`, `token.ts`, клиент — `src/components/contact/useContactGuard.tsx`):
+  токен формы с GET `/api/contact` (без него или быстрее 3 с — отказ), скрытое поле `website`, слова из случайных
+  больших и маленьких букв, ссылки, Gmail с тремя и больше точками, домен e-mail без почтового сервера. Отказ
+  человек видит с телефоном клиники. Правила узкие: потерянный пациент дороже одного спам-письма; меняя их, прогнать
+  `node scripts/check-contact-spam.mjs` (настоящий спам должен отсекаться, обычные запросы — проходить).
 
 ## Структура
 
