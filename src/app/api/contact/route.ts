@@ -13,7 +13,18 @@ import { fromWithName, letterSubject, letterText, oneLine } from "@/lib/contact/
 // trips a rule can still call.
 
 const RECIPIENT = "reamedklinika@gmail.com";
-const DEFAULT_FROM = "ReaMed forma <onboarding@resend.dev>";
+// reamed.lt is verified in the clinic's Resend account (reamedklinika, region Ireland, 02.11.2026: DKIM resend._domainkey,
+// Return-Path send.reamed.lt, DMARC since 24.11.2026), the same account as this site's key. Letters from it pass
+// SPF/DKIM/DMARC; Resend's test sender onboarding@resend.dev landed in spam and stays only as the last resort
+// (it delivers to the account owner, which is RECIPIENT).
+const SITE_FROM = "ReaMed forma <forma@reamed.lt>";
+const TECHNICAL_FROM = "ReaMed forma <onboarding@resend.dev>";
+
+/** RESEND_FROM when it names our own domain; Resend's test address there is ignored. */
+function siteFrom(): string {
+  const configured = process.env.RESEND_FROM?.trim();
+  return configured && !/@resend\.dev>?$/i.test(configured) ? configured : SITE_FROM;
+}
 
 // ---------------------------------------------------------------------------
 // In-memory rate limit per Cloud Run instance — 5 requests per address per 10 minutes.
@@ -110,17 +121,15 @@ async function sendViaResend(mail: Mail, plainFrom: string): Promise<boolean> {
   const send = (from: string) =>
     resend.emails.send({ from, to: RECIPIENT, replyTo: mail.replyTo, subject: mail.subject, text: mail.text });
 
-  let { error } = await send(mail.from);
-  if (error && mail.from !== plainFrom) {
-    // A name Resend will not take in the From header must not cost the request: send under the site's own name.
-    console.error("Resend refused the sender name, sending with the plain sender:", error.name);
-    ({ error } = await send(plainFrom));
+  // The person's name at our address; if Resend refuses it, our plain sender; if our domain is refused too, Resend's
+  // test sender. A request must not be lost over the From header.
+  const senders = [...new Set([mail.from, plainFrom, TECHNICAL_FROM])];
+  for (const [i, from] of senders.entries()) {
+    const { error } = await send(from);
+    if (!error) return true;
+    console.error(`Resend refused sender ${i + 1}/${senders.length}:`, error.name, error.message);
   }
-  if (error) {
-    console.error("Resend error:", error);
-    return false;
-  }
-  return true;
+  return false;
 }
 
 async function sendViaSmtp(mail: Mail): Promise<boolean> {
@@ -202,7 +211,7 @@ export async function POST(req: NextRequest) {
   }
 
   const kind = isQuestion ? "question" : "booking";
-  const plainFrom = process.env.RESEND_FROM?.trim() || DEFAULT_FROM;
+  const plainFrom = siteFrom();
   const mail: Mail = {
     name,
     from: fromWithName(name, plainFrom),

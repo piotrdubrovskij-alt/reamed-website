@@ -81,13 +81,12 @@
   новый ключ (sending only), в Cloud Run `reamed-site` (europe-west1) заменить переменную `RESEND_API_KEY`
   (`gcloud run services update reamed-site --region europe-west1 --update-env-vars RESEND_API_KEY=…` — значение вводит
   Piotr в Cloud Shell, не в чат), проверить форму `/registracija`, затем удалить старый ключ в resend.com.
-  Заодно перенести ключ из обычной переменной в Secret Manager, как `WEBSITE_API_KEY`, и подтвердить домен reamed.lt
-  в Resend (Domains → DNS-записи DKIM/SPF у регистратора), затем `RESEND_FROM="ReaMed forma <forma@reamed.lt>"`:
-  письма форм перестанут уходить от `onboarding@resend.dev`, из-за которого Gmail кладёт их в спам.
+  Заодно перенести ключ из обычной переменной в Secret Manager, как `WEBSITE_API_KEY`.
 
 - [ ] **Письма форм как обычная почта и защита от спама** (решение Piotr 30.11.2026). `/kontaktai` и `/registracija`:
   письмо простым текстом (запрос, ниже имя, телефон, e-mail, откуда), отправитель — имя человека «(reamed.lt)»,
-  Reply-To — его адрес, «Atsakyti» пишет сразу ему. Спам (июнь–ноябрь 2026: случайные буквы разного регистра во всех
+  Reply-To — его адрес, «Atsakyti» пишет сразу ему. Адрес отправителя — `forma@reamed.lt` (домен уже подтверждён в Resend
+  02.11.2026), а не технический `onboarding@resend.dev`, из-за которого письма попадали в спам. Спам (июнь–ноябрь 2026: случайные буквы разного регистра во всех
   полях, Gmail с точками) отсекают токен формы, скрытое поле-ловушка, проверка текста и домена e-mail
   (`src/lib/contact/*`, проверка — `node scripts/check-contact-spam.mjs`) — PR #82.
 
