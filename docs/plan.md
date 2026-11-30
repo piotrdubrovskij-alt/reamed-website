@@ -89,7 +89,7 @@
   письмо простым текстом (запрос, ниже имя, телефон, e-mail, откуда), отправитель — имя человека «(reamed.lt)»,
   Reply-To — его адрес, «Atsakyti» пишет сразу ему. Спам (июнь–ноябрь 2026: случайные буквы разного регистра во всех
   полях, Gmail с точками) отсекают токен формы, скрытое поле-ловушка, проверка текста и домена e-mail
-  (`src/lib/contact/*`, проверка — `node scripts/check-contact-spam.mjs`). Ветка `fix/contact-form-plain-mail-antispam`.
+  (`src/lib/contact/*`, проверка — `node scripts/check-contact-spam.mjs`) — PR #82.
 
 ## P0 — сразу
 
