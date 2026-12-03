@@ -12,7 +12,8 @@ import Footer from "@/components/Footer";
 
 export const metadata: Metadata = pageMetadata({
   path: "/",
-  title: "ReaMed — kineziterapijos ir reabilitacijos klinika Vilniuje",
+  // Piotr 17.11.2026: the home page answers «kineziterapija Vilniuje» (Google already ranks it, not /paslaugos/kineziterapija).
+  title: "Kineziterapija Vilniuje | ReaMed klinika",
   description:
     `Privati kineziterapija Vilniaus centre: nugaros, kaklo, sąnarių skausmas, sporto traumos, reabilitacija po operacijų. Pirmasis vizitas ${eur("pirmasis-vizitas")}, be siuntimo.`,
 });
