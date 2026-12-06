@@ -11,6 +11,11 @@
  * - generate_lead — the /registracija and /kontaktai forms after the server accepted them;
  * - purchase — a booking the clinic system reports as paid (order id, sum, EUR; no names, no services);
  * - voucher_purchase — a paid gift voucher (order id, sum, EUR).
+ * Booking steps (Piotr 06.12.2026), to see where people stop; only the step, never the specialist or the
+ * service (which ones interest people is counted in the clinic system, without Google):
+ * - booking_click — a link to /rezervacija anywhere on the site, with link_area: header, footer or page;
+ * - booking_time — the first visit time chosen; booking_details — the e-mail confirmed and the time held;
+ * - begin_checkout — «Užsakyti ir sumokėti» pressed; then purchase after Paysera.
  * Never send names, e-mails, phone numbers or anything a patient typed.
  */
 
@@ -130,6 +135,15 @@ type Params = Record<string, string | number>;
 /** Sends an event if the visitor agreed; does nothing otherwise. */
 export function track(name: string, params?: Params) {
   window.gtag?.("event", name, params);
+}
+
+const stepsSent = new Set<string>();
+
+/** Sends a booking step once per page load: choosing a second time or going back a step is not a new booking. */
+export function trackStep(name: "booking_time" | "booking_details" | "begin_checkout") {
+  if (stepsSent.has(name)) return;
+  stepsSent.add(name);
+  track(name);
 }
 
 /** Sends an event once per key in this browser (a paid order's result page can be reloaded or reopened). */

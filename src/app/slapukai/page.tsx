@@ -4,7 +4,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import CookiePolicyContent from "@/components/CookiePolicyContent";
 
-// The cookie policy as its own document (redakcija 2026-11-22); until then it was a section of /privatumas,
+// The cookie policy as its own document (redakcija 2026-12-06; first 2026-11-22); until then it was a section of /privatumas,
 // whose old anchor #slapukai now lands on the section that links here.
 export const metadata: Metadata = {
   ...pageMetadata({
