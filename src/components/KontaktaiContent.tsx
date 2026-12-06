@@ -6,7 +6,8 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import ContactDetails from "@/components/ContactDetails";
-import { Dots, dot, twoCols } from "@/components/g/PageBlocks";
+import { Dots, FaqSection, dot, twoCols } from "@/components/g/PageBlocks";
+import { FAQ, faqTitle } from "@/content/faq/practical";
 import { track } from "@/lib/analytics";
 import { contactError, useContactGuard, type ContactError } from "@/components/contact/useContactGuard";
 
@@ -352,6 +353,9 @@ export default function KontaktaiContent() {
           </Link>
         </div>
       </section>
+
+      {/* 3b. Parking and referral as questions (Piotr 06.12.2026): Google Maps' "Ask" reads them from here. */}
+      <FaqSection faq={FAQ.kontaktai.map((f) => f[lang])} title={faqTitle[lang]} band="bg-ground" />
 
       {/* 4. A question by e-mail: name, address, question. The answer comes by e-mail, so nothing else is asked.
           On graphite like the booking block at the foot of every other page (Piotr 14.11.2026: the form blended in). */}
