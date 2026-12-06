@@ -14,7 +14,7 @@ import { contactError, useContactGuard, type ContactError } from "@/components/c
 // /kontaktai in the G layout (Piotr, 14.11.2026): the page opens with the same graphite list as the footer, then how to
 // find the door (two photos, map, parking, bus), four lines before the first visit and a question form that answers by
 // e-mail on a graphite band, with nothing under its button. Nothing is repeated: the footer on this page is one graphite
-// strip with the privacy policy link, which closes that band. Booking goes to /registracija like everywhere else.
+// strip with the privacy policy link, which closes that band. Booking goes to /rezervacija like everywhere else.
 
 const external = { target: "_blank", rel: "noopener noreferrer" } as const;
 
@@ -33,7 +33,7 @@ const content = {
   lt: {
     title: "Kontaktai",
     lead: "Kineziterapijos klinika Vilniuje, prie Sporto rūmų.",
-    book: "Registruotis vizitui",
+    book: "Registruotis vizitui internetu",
 
     findTitle: "Kaip mus rasti",
     buildingAlt: "ReaMed klinikos pastatas Olimpiečių g. 1A, tolumoje Gedimino pilies bokštas",
@@ -84,7 +84,7 @@ const content = {
   en: {
     title: "Contacts",
     lead: "Physiotherapy clinic in Vilnius, next to the Sports Palace.",
-    book: "Book a visit",
+    book: "Book a visit online",
 
     findTitle: "How to find us",
     buildingAlt: "The ReaMed clinic building at Olimpiečių g. 1A, Gediminas Tower in the distance",
@@ -243,12 +243,12 @@ export default function KontaktaiContent() {
             </h1>
             <p className="max-w-[36ch] text-lead-m desk:text-lead text-on-dark text-balance">{c.lead}</p>
           </div>
-          <div className="desk:col-start-2 desk:row-start-1 desk:row-span-2">
-            <ContactDetails />
-          </div>
           <Link href="/rezervacija" className="btn btn-mint w-full sm:w-auto justify-self-start desk:col-start-1 desk:row-start-2">
             {c.book}
           </Link>
+          <div className="desk:col-start-2 desk:row-start-1 desk:row-span-2">
+            <ContactDetails />
+          </div>
         </div>
       </section>
 

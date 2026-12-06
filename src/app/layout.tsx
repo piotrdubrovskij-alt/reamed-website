@@ -59,6 +59,19 @@ const jsonLd = {
   description:
     "Kineziterapijos ir reabilitacijos klinika Vilniuje. Stuburo ir kaklo skausmai, sporto traumos, sąnarių problemos, pooperacinis atsistatymas.",
   url: "https://reamed.lt",
+  potentialAction: {
+    "@type": "ReserveAction",
+    name: "Registracija vizitui",
+    target: {
+      "@type": "EntryPoint",
+      urlTemplate: "https://reamed.lt/rezervacija",
+      actionPlatform: [
+        "https://schema.org/DesktopWebPlatform",
+        "https://schema.org/MobileWebPlatform",
+      ],
+    },
+    result: { "@type": "Reservation", name: "Registracija vizitui" },
+  },
   telephone: "+37060134304",
   email: "info@reamed.lt",
   address: {
