@@ -157,16 +157,25 @@ export function TeamSection({ title, specialists, note }: { title: string; speci
 }
 
 /** Questions: <details> works without script and stays in the HTML for search. */
-export function FaqSection({ faq }: { faq: { q: string; a: string }[] }) {
+export function FaqSection({
+  faq,
+  title = "Dažniausi klausimai",
+  band = "bg-paper",
+}: {
+  faq: readonly { q: string; a: string }[];
+  title?: string;
+  /** Background of the band: bg-paper (default) or bg-ground where the band above is paper. */
+  band?: "bg-paper" | "bg-ground";
+}) {
   return (
-    <section aria-labelledby="duk-h" className="bg-paper section-y">
+    <section aria-labelledby="duk-h" className={`${band} section-y`}>
       <div className={`wrap ${twoCols}`}>
         <h2 id="duk-h" className={h2}>
-          Dažniausi klausimai
+          {title}
         </h2>
         <div className="flex flex-col gap-2">
           {faq.map((f) => (
-            <details key={f.q} className="group rounded-[24px] bg-ground px-6 desk:px-8 open:pb-6">
+            <details key={f.q} className={`group rounded-[24px] ${band === "bg-paper" ? "bg-ground" : "bg-paper"} px-6 desk:px-8 open:pb-6`}>
               <summary className="flex items-center justify-between gap-4 min-h-16 py-3 text-body desk:text-lead font-medium cursor-pointer list-none [&::-webkit-details-marker]:hidden">
                 {f.q}
                 <ChevronDown size={20} aria-hidden="true" className="shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none" />

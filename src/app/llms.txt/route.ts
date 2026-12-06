@@ -26,7 +26,7 @@ export function GET() {
 
   const body = `# ReaMed
 
-> Privati kineziterapijos, manualinės terapijos ir osteopatijos klinika Vilniaus centre. Olimpiečių g. 1A-7, Vilnius. Tel. +370 601 34304, info@reamed.lt. I–V 8:00–19:00, VI 8:00–16:00. Kalbos: lietuvių, anglų, rusų.
+> Privati kineziterapijos, manualinės terapijos ir osteopatijos klinika Vilniaus centre. Olimpiečių g. 1A-7, Vilnius. Tel. +370 601 34304, info@reamed.lt. I–V 8:00–19:00, VI 9:00–16:00. Kalbos: lietuvių, anglų, rusų.
 
 - Paslaugos mokamos, siuntimo nereikia, su ligonių kasomis nedirbame.
 - Pirmasis vizitas: konsultacija, ištyrimas ir gydymo planas, 60 min, ${eur("pirmasis-vizitas")}. Kineziterapija ${eur("kineziterapija")}. Visos kainos: ${SITE_URL}/kainos

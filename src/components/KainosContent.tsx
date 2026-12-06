@@ -6,6 +6,8 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { getSpecialistBySlug } from "@/lib/specialists";
 import { priceGroups, specialistVisit } from "@/data/prices";
 import { Service } from "@/components/prices/PriceLines";
+import { FaqSection } from "@/components/g/PageBlocks";
+import { FAQ, faqTitle } from "@/content/faq/practical";
 
 const content = {
   lt: {
@@ -75,105 +77,109 @@ export default function KainosContent() {
   return (
     // overflow-x: clip keeps the full-bleed band from adding a horizontal scroll.
     // 68.8125rem = 1101px; in rem so Tailwind sorts it after `desk:` (a px value would lose).
-    <div className="overflow-x-clip pb-26 desk:pb-42 tabular-nums">
-      <div className="wrap flex flex-col desk:grid desk:grid-cols-[minmax(0,1fr)_560px] desk:grid-rows-[auto_auto_1fr] desk:gap-x-14 min-[68.8125rem]:grid-cols-[minmax(0,1fr)_640px] min-[68.8125rem]:gap-x-24">
-        {/* Graphite band: the intro cell stretched past both screen edges. */}
-        <div className="relative z-0 pt-12 pb-26 text-center text-white desk:col-start-1 desk:row-start-1 desk:pt-24 desk:pb-30 desk:text-left [--focus-ring:var(--color-mint)] before:absolute before:inset-y-0 before:-inset-x-[100vmax] before:-z-10 before:bg-graphite">
-          <h1 id="kainos-h" className="text-h1-m desk:text-display text-balance text-mint">
-            {c.title}
-          </h1>
-          <p className="mt-5 mx-auto max-w-[28ch] text-lead-m desk:mt-7 desk:mx-0 desk:text-lead-l">{c.lead}</p>
-          <Link href="/rezervacija" className="btn btn-mint mt-7 desk:mt-10">
-            {c.book}
-          </Link>
-        </div>
-
-        <article
-          aria-labelledby="kainos-h"
-          className="receipt-edges relative z-10 -mt-16 bg-white px-5 pt-12 pb-10 desk:col-start-2 desk:row-start-1 desk:row-span-3 desk:self-start desk:mt-24 desk:px-14 desk:pt-15 desk:pb-14"
-        >
-          <div className={`pb-9 ${rule}`}>
-            <Image
-              src="/brand/reamed-wordmark-graphite.svg"
-              alt="ReaMed"
-              width={132}
-              height={27}
-              className="mx-auto w-[112px] desk:w-[132px] h-auto"
-            />
+    <>
+      <div className="overflow-x-clip pb-26 desk:pb-42 tabular-nums">
+        <div className="wrap flex flex-col desk:grid desk:grid-cols-[minmax(0,1fr)_560px] desk:grid-rows-[auto_auto_1fr] desk:gap-x-14 min-[68.8125rem]:grid-cols-[minmax(0,1fr)_640px] min-[68.8125rem]:gap-x-24">
+          {/* Graphite band: the intro cell stretched past both screen edges. */}
+          <div className="relative z-0 pt-12 pb-26 text-center text-white desk:col-start-1 desk:row-start-1 desk:pt-24 desk:pb-30 desk:text-left [--focus-ring:var(--color-mint)] before:absolute before:inset-y-0 before:-inset-x-[100vmax] before:-z-10 before:bg-graphite">
+            <h1 id="kainos-h" className="text-h1-m desk:text-display text-balance text-mint">
+              {c.title}
+            </h1>
+            <p className="mt-5 mx-auto max-w-[28ch] text-lead-m desk:mt-7 desk:mx-0 desk:text-lead-l">{c.lead}</p>
+            <Link href="/rezervacija" className="btn btn-mint mt-7 desk:mt-10">
+              {c.book}
+            </Link>
           </div>
 
-          {priceGroups.map((group, i) => (
-            <section
-              key={group.id}
-              aria-labelledby={`price-${group.id}`}
-              className={`pt-7.5 desk:pt-9 ${i < priceGroups.length - 1 ? `pb-8.5 desk:pb-10 ${rule}` : "pb-2"}`}
-            >
-              <h2 id={`price-${group.id}`} className={groupTitle}>
-                {group.title[lang]}
-              </h2>
-              <ul className="mt-5.5 flex flex-col gap-6.5">
-                {group.services.map((service) => (
-                  <li key={service.name.lt}>
-                    <Service service={service} lang={lang} />
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
-
-          <Link href="/rezervacija" className="btn btn-dark mt-8 flex w-full">
-            {c.book}
-          </Link>
-        </article>
-
-        {/* Piotr's own slip: mint-light, the same edges; on desktop it climbs 56px onto the band. */}
-        <section
-          aria-labelledby="price-piotr"
-          className="receipt-edges relative z-10 mt-10 bg-mint-light px-5 pt-10 pb-8.5 desk:col-start-1 desk:row-start-2 desk:self-start desk:max-w-[480px] desk:-mt-14 desk:px-10 desk:pt-11 desk:pb-10"
-        >
-          <div className="flex items-center gap-4">
-            {piotr?.photo && (
-              <Image
-                src={piotr.photo}
-                alt=""
-                width={64}
-                height={64}
-                className="size-14 desk:size-16 shrink-0 rounded-full object-cover object-[50%_16%]"
-              />
-            )}
-            <div>
-              <h2 id="price-piotr" className={groupTitle}>
-                {piotr?.name}
-              </h2>
-              <p className="mt-0.5 text-small">{lang === "en" ? piotr?.roleEn : piotr?.role}</p>
-            </div>
-          </div>
-          <div className="mt-7">
-            <Service service={specialistVisit.service} lang={lang} onMint />
-          </div>
-          <Link
-            href={`/specialistai/${specialistVisit.slug}`}
-            className="link-action decoration-ink inline-flex items-center min-h-11 mt-2 text-small"
+          <article
+            aria-labelledby="kainos-h"
+            className="receipt-edges relative z-10 -mt-16 bg-white px-5 pt-12 pb-10 desk:col-start-2 desk:row-start-1 desk:row-span-3 desk:self-start desk:mt-24 desk:px-14 desk:pt-15 desk:pb-14"
           >
-            {c.about}
-          </Link>
-        </section>
-
-        <section
-          aria-labelledby="price-notes"
-          className="pt-14 flex flex-col gap-7 desk:col-start-1 desk:row-start-3 desk:pt-16 desk:gap-9 desk:max-w-[440px]"
-        >
-          <h2 id="price-notes" className="text-h3">
-            {c.notesTitle}
-          </h2>
-          {c.notes.map((note) => (
-            <div key={note.title}>
-              <h3 className="text-body font-medium leading-[1.4]">{note.title}</h3>
-              <p className="mt-1.5 text-body">{note.text}</p>
+            <div className={`pb-9 ${rule}`}>
+              <Image
+                src="/brand/reamed-wordmark-graphite.svg"
+                alt="ReaMed"
+                width={132}
+                height={27}
+                className="mx-auto w-[112px] desk:w-[132px] h-auto"
+              />
             </div>
-          ))}
-        </section>
+
+            {priceGroups.map((group, i) => (
+              <section
+                key={group.id}
+                aria-labelledby={`price-${group.id}`}
+                className={`pt-7.5 desk:pt-9 ${i < priceGroups.length - 1 ? `pb-8.5 desk:pb-10 ${rule}` : "pb-2"}`}
+              >
+                <h2 id={`price-${group.id}`} className={groupTitle}>
+                  {group.title[lang]}
+                </h2>
+                <ul className="mt-5.5 flex flex-col gap-6.5">
+                  {group.services.map((service) => (
+                    <li key={service.name.lt}>
+                      <Service service={service} lang={lang} />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+
+            <Link href="/rezervacija" className="btn btn-dark mt-8 flex w-full">
+              {c.book}
+            </Link>
+          </article>
+
+          {/* Piotr's own slip: mint-light, the same edges; on desktop it climbs 56px onto the band. */}
+          <section
+            aria-labelledby="price-piotr"
+            className="receipt-edges relative z-10 mt-10 bg-mint-light px-5 pt-10 pb-8.5 desk:col-start-1 desk:row-start-2 desk:self-start desk:max-w-[480px] desk:-mt-14 desk:px-10 desk:pt-11 desk:pb-10"
+          >
+            <div className="flex items-center gap-4">
+              {piotr?.photo && (
+                <Image
+                  src={piotr.photo}
+                  alt=""
+                  width={64}
+                  height={64}
+                  className="size-14 desk:size-16 shrink-0 rounded-full object-cover object-[50%_16%]"
+                />
+              )}
+              <div>
+                <h2 id="price-piotr" className={groupTitle}>
+                  {piotr?.name}
+                </h2>
+                <p className="mt-0.5 text-small">{lang === "en" ? piotr?.roleEn : piotr?.role}</p>
+              </div>
+            </div>
+            <div className="mt-7">
+              <Service service={specialistVisit.service} lang={lang} onMint />
+            </div>
+            <Link
+              href={`/specialistai/${specialistVisit.slug}`}
+              className="link-action decoration-ink inline-flex items-center min-h-11 mt-2 text-small"
+            >
+              {c.about}
+            </Link>
+          </section>
+
+          <section
+            aria-labelledby="price-notes"
+            className="pt-14 flex flex-col gap-7 desk:col-start-1 desk:row-start-3 desk:pt-16 desk:gap-9 desk:max-w-[440px]"
+          >
+            <h2 id="price-notes" className="text-h3">
+              {c.notesTitle}
+            </h2>
+            {c.notes.map((note) => (
+              <div key={note.title}>
+                <h3 className="text-body font-medium leading-[1.4]">{note.title}</h3>
+                <p className="mt-1.5 text-body">{note.text}</p>
+              </div>
+            ))}
+          </section>
+        </div>
       </div>
-    </div>
+      {/* Insurance, ligonių kasos and the first visit as questions (Piotr 06.12.2026), read by Google Maps' "Ask". */}
+      <FaqSection faq={FAQ.kainos.map((f) => f[lang])} title={faqTitle[lang]} />
+    </>
   );
 }
