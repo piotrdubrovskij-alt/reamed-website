@@ -43,11 +43,11 @@ const stateFund: Bilingual = {
 const insurance: Bilingual = {
   lt: {
     q: "Ar išrašote sąskaitas faktūras privačiam sveikatos draudimui?",
-    a: "Atsiskaitant klinikoje išrašome oficialią sąskaitą faktūrą ir medicininį išrašą, tinkamą pateikti privačioms sveikatos draudimo bendrovėms („Lietuvos draudimas“, „Compensa“, „ERGO“, „Gjensidige“, „BTA“, „If“ ir kt.) išlaidų kompensavimui pagal Jūsų draudimo sutarties sąlygas. Tiesioginio atsiskaitymo draudimo kortele vietoje netaikome: su draudiku atsiskaito pats pacientas.",
+    a: "Atsiskaitant klinikoje išrašome oficialią sąskaitą faktūrą ir kineziterapeuto išrašą, tinkamą pateikti privačioms sveikatos draudimo bendrovėms („Lietuvos draudimas“, „Compensa“, „ERGO“, „Gjensidige“, „BTA“, „If“ ir kt.) išlaidų kompensavimui pagal Jūsų draudimo sutarties sąlygas. Tiesioginio atsiskaitymo draudimo kortele vietoje netaikome: su draudiku atsiskaito pats pacientas.",
   },
   en: {
     q: "Do you issue invoices for private health insurance?",
-    a: "When you pay at the clinic we issue an official invoice and a medical statement that you can submit to private health insurers (Lietuvos draudimas, Compensa, ERGO, Gjensidige, BTA, If and others) for reimbursement under the terms of your insurance policy. We do not accept direct payment with an insurance card on site: the patient settles with the insurer.",
+    a: "When you pay at the clinic we issue an official invoice and a physiotherapist’s statement that you can submit to private health insurers (Lietuvos draudimas, Compensa, ERGO, Gjensidige, BTA, If and others) for reimbursement under the terms of your insurance policy. We do not accept direct payment with an insurance card on site: the patient settles with the insurer.",
   },
 };
 
