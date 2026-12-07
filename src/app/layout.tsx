@@ -96,7 +96,7 @@ const jsonLd = {
     {
       "@type": "OpeningHoursSpecification",
       dayOfWeek: "Saturday",
-      opens: "09:00",
+      opens: "08:00",
       closes: "16:00",
     },
   ],
