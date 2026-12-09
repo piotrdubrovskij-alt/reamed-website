@@ -1,12 +1,12 @@
 import type { LegalDoc } from "@/components/legal/LegalDocument";
 
-// ReaMed slapukų politika, redakcija 2026-11-22: Piotr's text of 2026-11-21 without Meta Pixel (Piotr 2026-11-22:
-// «Метапиксель давай пока что убираем отовсюду»). The names below must match src/lib/analytics.ts,
+// ReaMed slapukų politika, redakcija 2026-12-06: Piotr's text of 2026-11-21 without Meta Pixel (Piotr 2026-11-22:
+// «Метапиксель давай пока что убираем отовсюду»); 2026-12-06 adds the booking steps (Piotr: one phrase, no more). The names below must match src/lib/analytics.ts,
 // src/contexts/LanguageContext.tsx and the reamed_patient cookie of the booking proxy.
 export const cookiePolicy: Record<"lt" | "en", LegalDoc> = {
   lt: {
     title: "Slapukų politika",
-    edition: "MB „Kineziterapija“ · Redakcija 2026-11-22",
+    edition: "MB „Kineziterapija“ · Redakcija 2026-12-06",
     sections: [
       {
         h: "Ką saugome jūsų įrenginyje",
@@ -65,7 +65,7 @@ export const cookiePolicy: Record<"lt" | "en", LegalDoc> = {
             },
           },
           {
-            p: "Taip matome, kiek lankytojų ateina, iš kur, kuriuos puslapius atidaro ir kiek jų paskambina, užduoda klausimą ar užsiregistruoja. Teikėjas gauna atidaryto puslapio adresą (taip pat puslapių apie sveikatos sutrikimus), įrenginio ir naršyklės duomenis bei IP adresą, pagal kurį nustatoma apytikslė vietovė. Vardo, kontaktų, formų turinio ir sveikatos duomenų neperduodame; apie apmokėtą registraciją ar dovanų kuponą perduodamas tik užsakymo numeris ir suma. Reklamos personalizavimas, pakartotinė rinkodara ir Google signalai išjungti. Google Analytics statistika saugoma 14 mėnesių.",
+            p: "Taip matome, kiek lankytojų ateina, iš kur, kuriuos puslapius atidaro, kiek jų paskambina, užduoda klausimą ar užsiregistruoja ir kuriame registracijos žingsnyje sustoja. Teikėjas gauna atidaryto puslapio adresą (taip pat puslapių apie sveikatos sutrikimus), įrenginio ir naršyklės duomenis bei IP adresą, pagal kurį nustatoma apytikslė vietovė. Vardo, kontaktų, formų turinio ir sveikatos duomenų neperduodame; apie apmokėtą registraciją ar dovanų kuponą perduodamas tik užsakymo numeris ir suma. Reklamos personalizavimas, pakartotinė rinkodara ir Google signalai išjungti. Google Analytics statistika saugoma 14 mėnesių.",
           },
           {
             p: "Teisinis pagrindas – jūsų sutikimas (BDAR 6 straipsnio 1 dalies a punktas); sutikimo saugoti informaciją jūsų įrenginyje reikalauja ir Elektroninių ryšių įstatymas. Google gali tvarkyti duomenis ir JAV; Google LLC dalyvauja ES ir JAV duomenų privatumo sistemoje, kitiems perdavimams taikomos BDAR V skyriaus garantijos.",
@@ -96,7 +96,7 @@ export const cookiePolicy: Record<"lt" | "en", LegalDoc> = {
   },
   en: {
     title: "Cookie policy",
-    edition: "MB Kineziterapija · Version of 22 November 2026",
+    edition: "MB Kineziterapija · Version of 6 December 2026",
     sections: [
       {
         h: "What we store on your device",
@@ -151,7 +151,7 @@ export const cookiePolicy: Record<"lt" | "en", LegalDoc> = {
             },
           },
           {
-            p: "This shows us how many visitors come, from where, which pages they open and how many of them call, ask a question or book. The provider receives the address of the page opened (including pages about health conditions), device and browser data and the IP address, from which an approximate location is determined. We do not pass on names, contact details, form contents or health data; for a paid booking or gift voucher only the order number and amount are passed on. Ad personalisation, remarketing and Google signals are switched off. Google Analytics statistics are kept for 14 months.",
+            p: "This shows us how many visitors come, from where, which pages they open, how many of them call, ask a question or book, and at which booking step they stop. The provider receives the address of the page opened (including pages about health conditions), device and browser data and the IP address, from which an approximate location is determined. We do not pass on names, contact details, form contents or health data; for a paid booking or gift voucher only the order number and amount are passed on. Ad personalisation, remarketing and Google signals are switched off. Google Analytics statistics are kept for 14 months.",
           },
           {
             p: "The legal basis is your consent (GDPR Article 6(1)(a)); Lithuania's Law on Electronic Communications also requires consent to store information on your device. Google may also process data in the United States; Google LLC participates in the EU-US Data Privacy Framework, and other transfers are covered by the safeguards of Chapter V of the GDPR.",

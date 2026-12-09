@@ -7,6 +7,7 @@ import { useSearchParams } from "next/navigation";
 import { ArrowLeft, ArrowRight, CalendarDays, Check, Phone, Plus, X } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { specialists } from "@/lib/specialists";
+import { trackStep } from "@/lib/analytics";
 import { api } from "@/lib/booking/client";
 import { bookingCopy } from "@/lib/booking/copy";
 import { suggestEmail } from "@/lib/booking/email-hint";
@@ -246,6 +247,7 @@ export default function BookingContent() {
     setSlot(null);
     setSelecting(false);
     setError(null);
+    trackStep("booking_time");
   };
   const removeLine = (index: number) => {
     setCart((prev) => prev.filter((_, i) => i !== index));
@@ -369,6 +371,7 @@ export default function BookingContent() {
     }
     const held = await hold();
     if (held) {
+      trackStep("booking_details");
       setStep(3);
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -377,6 +380,7 @@ export default function BookingContent() {
   const pay = async () => {
     const held = order && heldFor === payloadKey && order.expiresAt > Date.now() + 5_000 ? order : await hold();
     if (!held) return;
+    trackStep("begin_checkout");
     setBusy("pay");
     setError(null);
     try {

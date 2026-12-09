@@ -12,6 +12,12 @@ import {
   track,
 } from "@/lib/analytics";
 
+/** A «Registruotis» link: /rezervacija, also with ?specialistas=… from a specialist page or the full address. */
+function isBookingLink(href: string) {
+  const path = href.replace(/^https?:\/\/(www\.)?reamed\.lt/, "");
+  return path === "/rezervacija" || path.startsWith("/rezervacija?");
+}
+
 const copy = {
   lt: {
     label: "Slapukų sutikimas",
@@ -51,6 +57,10 @@ export default function ConsentBanner() {
       const href = link?.getAttribute("href") ?? "";
       if (href.startsWith("tel:")) track("phone_click");
       else if (href.startsWith("mailto:")) track("email_click");
+      else if (isBookingLink(href) && !window.location.pathname.startsWith("/rezervacija")) {
+        const area = link?.closest("header") ? "header" : link?.closest("footer") ? "footer" : "page";
+        track("booking_click", { link_area: area });
+      }
     };
     window.addEventListener(CONSENT_OPEN_EVENT, onOpen);
     document.addEventListener("click", onClick, true);
