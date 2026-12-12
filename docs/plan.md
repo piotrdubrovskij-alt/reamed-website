@@ -200,7 +200,7 @@ Search Console — в аккаунте info@reamed.lt (`sc-domain:reamed.lt`), �
   (H1, title, description), по две ссылки на услуги у каждого специалиста (`src/lib/specialist-services.ts`),
   «Pasirinkti kineziterapeutą» с главной и страниц услуг, виды визита у кнопки на kineziterapija, пример о čiurna
   на sporto, H1 pooperacinė, ссылки на услуги в прайсе; проверка `scripts/check-seo-pages.mjs` — PR #89.
-  Новые формулировки ждут согласования Piotr, `reviewed` не обновлён.
+  Новые формулировки Piotr одобрил 12.12.2026, `reviewed` четырёх услуг — 2026-12-12.
 - [ ] **Исследование запросов** (Keyword Planner в Google Ads) → таблица «запрос → страница», LT/EN/RU
 - [x] **Тексты в файлы данных** и один шаблон страницы болезни: прямой ответ, симптомы, красные флаги,
   оценка, лечение, цена, вопросы (`FAQPage`), литература, «Peržiūrėjo» — PR #25 (дерево разделов `sections.ts`,
