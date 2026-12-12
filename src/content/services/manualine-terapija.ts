@@ -3,7 +3,7 @@ import { BACK_PAIN_CPG, GROSS_2015, NECK_PAIN_CPG, RUBINSTEIN_2019 } from "@/con
 import { eur, minutes, packEur } from "./price-text";
 
 // Batch 6, draft of 07.11.2026. Plan: manual therapy by the Maitland concept. Piotr, 07.11.2026: Mangirdas and Erikas,
-// same price as kineziterapija.
+// same price as kineziterapija. Piotr, 12.12.2026: the team is Piotr first, then Mangirdas, then Erikas.
 export const manualineTerapija: ServicePage = {
   slug: "manualine-terapija",
   navTitle: "Manualinė terapija",
@@ -83,7 +83,7 @@ export const manualineTerapija: ServicePage = {
   },
   team: {
     title: "Manualinę terapiją atlieka",
-    specialists: ["mangirdas-kazacenko", "erikas-jatkauskas"],
+    specialists: ["piotr-dubrovskij", "mangirdas-kazacenko", "erikas-jatkauskas"],
     note: "Mangirdas Kazačenko baigė Maitland manualinės terapijos 1, 2A ir 2B lygių kursus, Erikas Jatkauskas 2022 m. dalyvavo Maitland seminare.",
   },
   faq: [
