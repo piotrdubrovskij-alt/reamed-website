@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { sectionPhotos } from "@/lib/procedure-photos";
 import type { ConditionPage } from "@/content/conditions/types";
 import { getSection, sectionInfo, sectionNeighbours } from "@/content/sections";
 import SectionTopics from "@/components/SectionTopics";
@@ -36,6 +37,7 @@ export default function ConditionPageContent({
   // A section's own page (/ka-gydome/kelio-skausmas): it lists the section's topics and leads back to «Ką gydome»,
   // which is the block on the home page, as in the menu (Piotr, 07.11.2026). /ka-gydome stays for breadcrumbs and the sitemap.
   const isSectionPage = page.slug === page.section;
+  const photos = sectionPhotos(page.section);
   const section = isSectionPage
     ? { title: "Ką gydome", href: "/#ka-gydome" }
     : sectionInfo(page.section);
@@ -109,7 +111,7 @@ export default function ConditionPageContent({
                 {page.when.note}
               </p>
             )}
-            <ArchPhoto />
+            <ArchPhoto photo={photos.arch} />
           </div>
           <div className="desk:mt-3">
             {page.when.items.length > 0 && <Dots items={page.when.items} />}
@@ -133,7 +135,7 @@ export default function ConditionPageContent({
             Kaip vertiname
           </h2>
           {/* Mockup G: phrases 7fr, round photo 5fr */}
-          <Phrases items={page.assess} />
+          <Phrases items={page.assess} photo={photos.round} />
           {page.assessNote && (
             <p className="mt-10 max-w-[62ch]">{page.assessNote}</p>
           )}
