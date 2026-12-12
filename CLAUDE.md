@@ -124,6 +124,10 @@
   главное и цену — в начало. У специалистов, которым не хватает шаблона, — поле `metaDescription` в `specialists.ts`.
 - Старые адреса прежнего WordPress-сайта → `src/data/legacy-redirects.ts` (подключён в `next.config.ts`).
   Появилась более точная страница (например, disko išvarža) — перенаправить старый адрес на неё.
+  Из этой же карты `next.config.ts` строит правила для www (сразу на конечный `https://reamed.lt/...`, один переход);
+  встроенный редирект Next.js «/x/ → /x» выключен (`skipTrailingSlashRedirect`) и повторён правилом в конце списка,
+  чтобы старый адрес со слешем тоже уходил одним переходом. Проверка на production-сборке —
+  `node scripts/check-redirects.mjs http://127.0.0.1:<порт>` (как запустить — в шапке скрипта; данные — `scripts/redirect-cases.json`).
 - Разделы `/ka-gydome`, `/paslaugos`, `/specialistai` — `HubPageContent`; списки берутся из
   `src/content/sections.ts`, `translations.services` и `specialists.ts`, sitemap — из тех же списков.
   В меню «Ką gydome» и «Paslaugos» ведут на блоки главной (`/#ka-gydome`, `/#paslaugos`), а не на эти страницы

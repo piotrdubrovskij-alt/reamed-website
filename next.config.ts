@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-import { legacyRedirects } from "./src/data/legacy-redirects";
+import { absoluteUrl, legacyRedirects, SITE_ORIGIN } from "./src/data/legacy-redirects";
 
 // Google tag (GA4 + Google Ads conversions), loaded only after cookie consent (Piotr 16.11.2026,
 // src/lib/analytics.ts). Hosts from Google's CSP guide for GA4 with Ads features; google.<TLD> must be
@@ -39,16 +39,24 @@ const nextConfig: NextConfig = {
   // 90: the team photo on the first screen and the room photo in «Pirmasis vizitas» (faces and detail;
   // the default 75 makes them visibly soft on a phone). Everything else stays at 75.
   images: { qualities: [75, 90] },
+  // Next's own "/x/ → /x" redirect runs before every custom rule, so an old address with a slash on
+  // www took three hops (slash, www, old page). It is switched off here and the same rule
+  // ("/:path+/" → "/:path+", 308, as Next writes it) is added at the end of redirects() instead, so
+  // each old address, with or without a slash, on either host, reaches its page in one redirect.
+  skipTrailingSlashRedirect: true,
   async redirects() {
+    const www = [{ type: "host" as const, value: "www.reamed.lt" }];
     return [
-      {
-        source: "/:path*",
-        has: [{ type: "host", value: "www.reamed.lt" }],
-        destination: "https://reamed.lt/:path*",
-        permanent: true,
-      },
+      // www: an old WordPress address goes straight to its final page on https://reamed.lt (the
+      // origin is fixed here, never taken from the request's Host).
+      ...legacyRedirects.map((r) => ({ ...r, destination: absoluteUrl(r.destination), has: www, permanent: true })),
+      // www: any other address → the same page on reamed.lt, without the trailing slash.
+      { source: "/:path+/", has: www, destination: `${SITE_ORIGIN}/:path+`, permanent: true },
+      { source: "/:path*", has: www, destination: `${SITE_ORIGIN}/:path*`, permanent: true },
       // Old WordPress addresses → current pages (see the file for the list).
       ...legacyRedirects.map((r) => ({ ...r, permanent: true })),
+      // Next's default trailing-slash redirect, now after the old addresses (see skipTrailingSlashRedirect).
+      { source: "/:path+/", destination: "/:path+", permanent: true },
     ];
   },
   async headers() {
