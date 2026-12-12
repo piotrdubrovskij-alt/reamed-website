@@ -4,7 +4,7 @@ import { eur, minutes, packEur } from "./price-text";
 
 // Batch 6, draft of 07.11.2026. Plan («Карта запросов»): one page for elektroterapija and ultragarso terapija under
 // «fizioterapija». Piotr, 07.11.2026: ultrasound, electrical stimulation during movement for strengthening (muscle
-// activation, not only TENS); add it to the services list.
+// activation, not only TENS); add it to the services list. Piotr, 12.12.2026: not in this team himself.
 export const fizioterapija: ServicePage = {
   slug: "fizioterapija",
   navTitle: "Fizioterapija",
@@ -82,7 +82,7 @@ export const fizioterapija: ServicePage = {
   },
   team: {
     title: "Fizioterapiją taiko",
-    specialists: ["kotryna-kairyte", "erikas-jatkauskas", "mangirdas-kazacenko", "edmundas-zlatkus", "piotr-dubrovskij"],
+    specialists: ["kotryna-kairyte", "erikas-jatkauskas", "mangirdas-kazacenko", "edmundas-zlatkus"],
   },
   faq: [
     {
