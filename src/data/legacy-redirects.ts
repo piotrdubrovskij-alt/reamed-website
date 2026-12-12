@@ -33,8 +33,15 @@ const rules: Array<[string, string]> = [
   ["/sausgysliu-skausmo-gydymas/:path*", TENDONS],
   ["/stuburo-diskas/:path*", "/ka-gydome/stuburo-isvarza"],
   ["/nugaros-skausmas/:path*", BACK],
+  // Old Google Ads sitelink «Nugaros skausmo gydymas» (PR #81). Exact address: no deeper pages are known.
+  ["/nugaros-skausmo-gydymas", BACK],
 
   // Services
+  // Short service addresses people type (PR #81); no page was ever there. Exact addresses, so
+  // /kineziterapija/anything stays 404 instead of guessing.
+  ["/kineziterapija", PHYSIO],
+  ["/manualine-terapija", "/paslaugos/manualine-terapija"],
+  ["/gydomasis-masazas", "/paslaugos/gydomasis-masazas"],
   ["/sporto-kineziterapija/:path*", "/paslaugos/sporto-reabilitacija"],
   ["/sporto-traumu-reabilitacija/:path*", "/paslaugos/sporto-reabilitacija"],
   ["/reabilitacija-po-operaciju/:path*", "/paslaugos/pooperacine-reabilitacija"],

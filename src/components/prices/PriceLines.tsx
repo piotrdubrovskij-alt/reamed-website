@@ -6,7 +6,8 @@ import { formatCount, formatPrice, serviceMeta, type PricedService } from "@/dat
 // Receipt lines of the price list (/kainos, mockup G), shared with the service pages.
 // No hooks: works in server and client components.
 
-// Name, dotted leader, price. The leader is empty, so reading or copying the text gives no dots.
+// Name, dotted leader, price. The leader is empty, so reading or copying the text gives no dots;
+// a visually hidden separator (" = " in package rows) keeps the extracted text readable.
 // Package rows never wrap; below 360px they lose the indent so "10 sessions × €60" still fits.
 export function PriceRow({
   name,
@@ -27,6 +28,9 @@ export function PriceRow({
     >
       <span className={`max-w-[78%] ${sub ? "whitespace-nowrap" : ""}`}>{name}</span>
       <span aria-hidden="true" className={`leader mx-2.5 ${sub ? "mb-[0.4em] max-[360px]:mx-2" : "mb-[0.42em]"} ${dots}`} />
+      {/* Text separator for copying, readers without CSS and text extraction: "5 kartai × 65 € = 325 €",
+          "Kineziterapija 70 €" instead of "65 €325 €". Hidden on screen, where the dotted leader does the job. */}
+      <span className="sr-only">{sub ? " = " : " "}</span>
       <span className="whitespace-nowrap tabular-nums">{price}</span>
     </div>
   );

@@ -90,7 +90,9 @@ for (const host of HOSTS) {
 
 // Must answer directly (no redirect on reamed.lt) or stay 404.
 const direct = ["/", "/kontaktai", "/kainos", "/specialistai", "/paslaugos/kineziterapija", "/rezervacija?specialistas=piotr-dubrovskij", "/robots.txt", "/sitemap.xml", "/llms.txt", "/icon.svg", "/og/reamed-og.png"];
-const notFound = ["/sitas-adresas-neegzistuoja", "/neegzistuoja/", "/_next/static/media/neegzistuoja.woff2", "/kineziterapija", "/kineziterapeutas-vilniuje"];
+const notFound = ["/sitas-adresas-neegzistuoja", "/neegzistuoja/", "/_next/static/media/neegzistuoja.woff2", "/kineziterapeutas-vilniuje",
+  // Exact rules (PR #81 addresses) do not swallow deeper paths.
+  "/kineziterapija/kazkas", "/nugaros-skausmo-gydymas/kazkas/", "/manualine-terapija/x"];
 
 const results = [];
 let failures = 0;
