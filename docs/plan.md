@@ -201,6 +201,10 @@ Search Console — в аккаунте info@reamed.lt (`sc-domain:reamed.lt`), �
   «Pasirinkti kineziterapeutą» с главной и страниц услуг, виды визита у кнопки на kineziterapija, пример о čiurna
   на sporto, H1 pooperacinė, ссылки на услуги в прайсе; проверка `scripts/check-seo-pages.mjs` — PR #89.
   Новые формулировки Piotr одобрил 12.12.2026, `reviewed` четырёх услуг — 2026-12-12.
+- [x] **После публикации 12.12.2026: редиректы, llms.txt, прайс.** Четыре адреса из PR #81 (`/nugaros-skausmo-gydymas`,
+  `/kineziterapija`, `/manualine-terapija`, `/gydomasis-masazas`) точными правилами, один 308; в `llms.txt` запись —
+  `/rezervacija`, первый визит, kineziterapija и визит Piotr из `prices.ts`; скрытый разделитель в строках пакетов
+  («5 kartai × 65 € = 325 €» в тексте); проверки в `check-redirects.mjs` и `check-seo-pages.mjs` — PR #93 (PR #81 закрыт).
 - [ ] **Исследование запросов** (Keyword Planner в Google Ads) → таблица «запрос → страница», LT/EN/RU
 - [x] **Тексты в файлы данных** и один шаблон страницы болезни: прямой ответ, симптомы, красные флаги,
   оценка, лечение, цена, вопросы (`FAQPage`), литература, «Peržiūrėjo» — PR #25 (дерево разделов `sections.ts`,
