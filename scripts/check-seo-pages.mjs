@@ -6,7 +6,13 @@
 //   npm run build && npx next start -p 3101
 //   node scripts/check-seo-pages.mjs http://127.0.0.1:3101
 //
+// Also reads the price list as plain text, the way a crawler without JavaScript or CSS gets it, and
+// /llms.txt: every package row must read "5 kartai × 65 € = 325 €" (numbers from src/data/prices.ts),
+// and the online booking address must be /rezervacija. Needs Node 22.18+ (imports prices.ts).
+//
 // Exit code 1 if anything fails. Prints one line per page and the sitemap size.
+
+import { formatCount, formatPrice, getPricedService, priceGroups, specialistVisit } from "../src/data/prices.ts";
 
 const base = (process.argv[2] ?? "http://127.0.0.1:3000").replace(/\/$/, "");
 
@@ -121,6 +127,40 @@ for (const [path, want] of Object.entries(PAGES)) {
   if (nestedLinks(html)) errors.push("<a> inside <a>");
 
   console.log(`${errors.length ? "FAIL" : "ok  "} ${path}  h1=«${h1s[0] ?? ""}»  title=«${title}»${errors.length ? "  → " + errors.join("; ") : ""}`);
+  if (errors.length) failed++;
+}
+
+// Price list as plain text: tags removed WITHOUT adding spaces (the worst case for glued numbers).
+const plain = (html) =>
+  decode(html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, "").replace(/<[^>]+>/g, ""))
+    .replace(/&nbsp;|&#160;|\u00a0/g, " ")
+    .replace(/\s+/g, " ");
+const packs = priceGroups.flatMap((g) => g.services).flatMap((s) => (s.packs ?? []).map((p) => ({ s, p })));
+for (const [path, lang] of [["/kainos", "lt"], ["/paslaugos/kineziterapija", "lt"]]) {
+  const text = plain(await (await fetch(base + path)).text());
+  const errors = [];
+  const here = path === "/kainos" ? packs : packs.filter(({ s }) => s.id === "kineziterapija");
+  for (const { p } of here) {
+    const want = `${formatCount(p.count, lang)} × ${formatPrice(p.unit, lang)} = ${formatPrice(p.total, lang)}`.replace(/\u00a0/g, " ");
+    if (!text.includes(want)) errors.push(`no «${want}»`);
+  }
+  const glued = text.match(/\d €\d+ €/);
+  if (glued) errors.push(`glued prices «${glued[0]}»`);
+  console.log(`${errors.length ? "FAIL" : "ok  "} ${path} price text (${here.length} package rows)${errors.length ? "  → " + errors.join("; ") : ""}`);
+  if (errors.length) failed++;
+}
+
+// /llms.txt: the booking address and the three prices people ask about, from prices.ts.
+{
+  const text = await (await fetch(`${base}/llms.txt`)).text();
+  const errors = [];
+  if (!text.includes("https://reamed.lt/rezervacija")) errors.push("no https://reamed.lt/rezervacija");
+  if (text.includes("/registracija")) errors.push("still names /registracija");
+  for (const s of [getPricedService("pirmasis-vizitas"), getPricedService("kineziterapija"), specialistVisit.service]) {
+    const want = `${s.duration}, ${formatPrice(s.price, "lt")}`;
+    if (!text.includes(want) || !text.includes(s.id === "piotr" ? s.name.lt : "")) errors.push(`no «${want}» (${s.id})`);
+  }
+  console.log(`${errors.length ? "FAIL" : "ok  "} /llms.txt booking address and prices${errors.length ? "  → " + errors.join("; ") : ""}`);
   if (errors.length) failed++;
 }
 

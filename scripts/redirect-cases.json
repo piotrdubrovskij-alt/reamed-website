@@ -256,6 +256,42 @@
   [
    "/default-sitemap.xsl?sitemap=post",
    "/sitemap.xml?sitemap=post"
+  ],
+  [
+   "/nugaros-skausmo-gydymas/?utm_source=google&utm_medium=cpc&utm_campaign=test",
+   "/ka-gydome/nugaros-skausmas?utm_source=google&utm_medium=cpc&utm_campaign=test"
+  ],
+  [
+   "/nugaros-skausmo-gydymas?utm_source=google&utm_medium=cpc",
+   "/ka-gydome/nugaros-skausmas?utm_source=google&utm_medium=cpc"
+  ],
+  [
+   "/kineziterapija/?utm_source=google&utm_medium=cpc&utm_campaign=test",
+   "/paslaugos/kineziterapija?utm_source=google&utm_medium=cpc&utm_campaign=test"
+  ],
+  [
+   "/kineziterapija?utm_source=google&utm_medium=cpc",
+   "/paslaugos/kineziterapija?utm_source=google&utm_medium=cpc"
+  ],
+  [
+   "/manualine-terapija/?utm_source=google&utm_medium=cpc&utm_campaign=test",
+   "/paslaugos/manualine-terapija?utm_source=google&utm_medium=cpc&utm_campaign=test"
+  ],
+  [
+   "/manualine-terapija?utm_source=google&utm_medium=cpc",
+   "/paslaugos/manualine-terapija?utm_source=google&utm_medium=cpc"
+  ],
+  [
+   "/gydomasis-masazas/?utm_source=google&utm_medium=cpc&utm_campaign=test",
+   "/paslaugos/gydomasis-masazas?utm_source=google&utm_medium=cpc&utm_campaign=test"
+  ],
+  [
+   "/gydomasis-masazas?utm_source=google&utm_medium=cpc",
+   "/paslaugos/gydomasis-masazas?utm_source=google&utm_medium=cpc"
+  ],
+  [
+   "/kontaktai",
+   "/kontaktai"
   ]
  ]
 }

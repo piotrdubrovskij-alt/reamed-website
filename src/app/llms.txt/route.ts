@@ -1,7 +1,8 @@
 import { SECTIONS } from "@/content/sections";
 import { conditionPages } from "@/content/conditions";
 import { servicePages } from "@/content/services";
-import { eur } from "@/content/services/price-text";
+import { eur, minutes } from "@/content/services/price-text";
+import { getPricedService, specialistVisit } from "@/data/prices";
 import { specialists } from "@/lib/specialists";
 import { SITE_URL } from "@/lib/seo";
 
@@ -11,6 +12,8 @@ export const dynamic = "force-static";
 
 export function GET() {
   const titles = new Map(conditionPages.map((p) => [p.slug, p.hero.h1]));
+  const piotr = getPricedService("piotr");
+  const piotrName = specialists.find((s) => s.slug === specialistVisit.slug)!.name;
   const line = (title: string, path: string) => `- [${title}](${SITE_URL}${path})`;
 
   const sections = SECTIONS.map((s) => {
@@ -29,8 +32,11 @@ export function GET() {
 > Privati kineziterapijos, manualinės terapijos ir osteopatijos klinika Vilniaus centre. Olimpiečių g. 1A-7, Vilnius. Tel. +370 601 34304, info@reamed.lt. I–V 8:00–19:00, VI 8:00–16:00. Kalbos: lietuvių, anglų, rusų.
 
 - Paslaugos mokamos, siuntimo nereikia, su ligonių kasomis nedirbame.
-- Pirmasis vizitas: konsultacija, ištyrimas ir gydymo planas, 60 min, ${eur("pirmasis-vizitas")}. Kineziterapija ${eur("kineziterapija")}. Visos kainos: ${SITE_URL}/kainos
-- Registracija: ${SITE_URL}/registracija
+- Pirmasis vizitas: konsultacija, ištyrimas ir gydymo planas, ${minutes("pirmasis-vizitas")}, ${eur("pirmasis-vizitas")}.
+- Įprastas užsiėmimas: kineziterapija, ${minutes("kineziterapija")}, ${eur("kineziterapija")}.
+- ${piotr.name.lt} (${piotrName}): ${minutes("piotr")}, ${eur("piotr")}.
+- Visos kainos: ${SITE_URL}/kainos
+- Registracija internetu: ${SITE_URL}/rezervacija
 - Vaikų kineziterapija ir skoliozė: ne ReaMed, o FitKid klinika (https://fitkid.lt).
 
 ## Paslaugos
