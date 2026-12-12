@@ -101,4 +101,11 @@ const rules: Array<[string, string]> = [
   ["/default-sitemap.xsl", "/sitemap.xml"],
 ];
 
+// Where www and old addresses end. Fixed here: a redirect's origin is never built from the
+// request's Host header.
+export const SITE_ORIGIN = "https://reamed.lt";
+
+// "/kainos" → "https://reamed.lt/kainos"; external destinations (FitKid) stay as they are.
+export const absoluteUrl = (destination: string) => (destination.startsWith("/") ? `${SITE_ORIGIN}${destination}` : destination);
+
 export const legacyRedirects: LegacyRedirect[] = rules.map(([source, destination]) => ({ source, destination }));
