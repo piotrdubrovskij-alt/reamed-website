@@ -7,6 +7,7 @@ import { sourceHref, type Source } from "@/content/conditions/types";
 import type { Review, SpecialistSlug } from "@/data/reviews";
 import { GOOGLE_REVIEWS } from "@/data/reviews";
 import { getSpecialistBySlug } from "@/lib/specialists";
+import { SPECIALIST_SLUGS } from "@/lib/booking/format";
 import { translations } from "@/lib/translations";
 import { SPECIALIST_NAMES, firstSentences, formatRating, reviewsCountLabel, specialistPhoto } from "@/components/reviews/format";
 
@@ -44,7 +45,7 @@ export function PageHero({
   back: { href: string; label: string };
   h1: string;
   lead: string;
-  /** Optional words under the booking button (service pages). Other pages leave it out and look as before. */
+  /** Optional visit details under the booking button. */
   note?: ReactNode;
 }) {
   return (
@@ -138,12 +139,15 @@ export function TeamSection({
   specialists,
   note,
   catalogLink = false,
+  bookingLinks = false,
 }: {
   title: string;
   specialists: SpecialistSlug[];
   note?: string;
   /** "Pasirinkti kineziterapeutą" → /specialistai under the photos (service pages). */
   catalogLink?: boolean;
+  /** Offer the existing profile booking route only on selected articles. */
+  bookingLinks?: boolean;
 }) {
   return (
     <section aria-labelledby="komanda-h" className="bg-graphite text-white section-y [--focus-ring:var(--color-mint)]">
@@ -156,7 +160,7 @@ export function TeamSection({
             const p = getSpecialistBySlug(slug);
             if (!p) return null;
             return (
-              <li key={slug}>
+              <li key={slug} className={bookingLinks ? "flex flex-col" : undefined}>
                 <Link href={`/specialistai/${slug}`} className="group flex flex-col gap-1.5 no-underline">
                   <Image
                     src={specialistPhoto(slug)}
@@ -171,6 +175,17 @@ export function TeamSection({
                   </span>
                   <span className="text-small text-on-dark">{p.role}</span>
                 </Link>
+                {bookingLinks && Object.values(SPECIALIST_SLUGS).includes(slug) && (
+                  <div className="mt-auto pt-4">
+                    <Link
+                      href={`/rezervacija?specialistas=${slug}`}
+                      className="btn btn-mint min-h-11 w-full px-3 text-small sm:w-auto sm:px-6"
+                      aria-label={`Rinktis laiką – ${SPECIALIST_NAMES[slug]}`}
+                    >
+                      Rinktis laiką
+                    </Link>
+                  </div>
+                )}
               </li>
             );
           })}
