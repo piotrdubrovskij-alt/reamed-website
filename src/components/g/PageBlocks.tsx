@@ -1,4 +1,5 @@
 import Image from "next/image";
+import type { ProcedurePhoto } from "@/lib/procedure-photos";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ChevronDown, Phone } from "lucide-react";
@@ -73,8 +74,8 @@ export function PageHero({
   );
 }
 
-/** Phrases with bold opening words next to a round photo of the clinic ("Kaip vertiname", "Kaip vyksta vizitas"). */
-export function Phrases({ items }: { items: { lead: string; text: string }[] }) {
+/** Phrases with bold opening words next to a round procedure photo ("Kaip vertiname", "Kaip vyksta vizitas"). */
+export function Phrases({ items, photo }: { items: { lead: string; text: string }[]; photo: ProcedurePhoto }) {
   return (
     <div className="grid gap-10 desk:grid-cols-[7fr_5fr] desk:gap-18 desk:items-center">
       <div className="flex flex-col gap-4.5 max-w-[34ch] desk:max-w-none">
@@ -86,29 +87,29 @@ export function Phrases({ items }: { items: { lead: string; text: string }[] }) 
       </div>
       <div className="w-[80vw] max-w-[480px] justify-self-end aspect-square rounded-full overflow-hidden desk:w-full">
         <Image
-          src="/photos/clinic.jpg"
-          alt="ReaMed kineziterapeutai aptaria paciento tyrimus"
-          width={1024}
-          height={354}
+          src={photo.src}
+          alt={photo.alt}
+          width={1200}
+          height={1200}
           sizes="(min-width: 821px) 480px, 80vw"
-          className="size-full object-cover object-[62%_50%]"
+          className="size-full object-cover"
         />
       </div>
     </div>
   );
 }
 
-/** The arched clinic photo under a left-column heading (desktop only). */
-export function ArchPhoto() {
+/** The arched procedure photo under a left-column heading (desktop only). */
+export function ArchPhoto({ photo }: { photo: ProcedurePhoto }) {
   return (
     <div className="hidden desk:block mt-12 w-full max-w-[440px] aspect-[11/13] rounded-t-full overflow-hidden">
       <Image
-        src="/photos/clinic.jpg"
-        alt="ReaMed klinika Vilniuje"
-        width={880}
-        height={1040}
+        src={photo.src}
+        alt={photo.alt}
+        width={1200}
+        height={1200}
         sizes="440px"
-        className="size-full object-cover object-[100%_0] scale-[1.18] origin-top-right"
+        className="size-full object-cover"
       />
     </div>
   );

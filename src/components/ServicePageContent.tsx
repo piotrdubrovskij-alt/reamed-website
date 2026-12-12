@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { servicePhotos } from "@/lib/procedure-photos";
 import type { ServicePage } from "@/content/services/types";
 import { getConditionPage } from "@/content/conditions";
 import { formatPrice, getPricedService } from "@/data/prices";
@@ -25,6 +26,7 @@ import {
 // when it does not fit, who does it, questions, sources. Server component, Lithuanian only for now.
 
 export default function ServicePageContent({ page }: { page: ServicePage }) {
+  const photos = servicePhotos(page.slug);
   const reviews = page.reviews ? getReviews({ service: page.reviews }) : [];
   const conditions = page.helps.pages.flatMap((slug) => {
     const p = getConditionPage(slug);
@@ -76,7 +78,7 @@ export default function ServicePageContent({ page }: { page: ServicePage }) {
               Kam tai padeda?
             </h2>
             {page.helps.note && <p className="mt-4 text-small text-graphite max-w-[36ch]">{page.helps.note}</p>}
-            <ArchPhoto />
+            <ArchPhoto photo={photos.arch} />
           </div>
           <div className="desk:mt-3 flex flex-col gap-12">
             <Dots items={page.helps.items} />
@@ -104,7 +106,7 @@ export default function ServicePageContent({ page }: { page: ServicePage }) {
           <h2 id="vizitas-h" className={`${h2} mb-10 desk:mb-14`}>
             Kaip vyksta vizitas
           </h2>
-          <Phrases items={page.visit} />
+          <Phrases items={page.visit} photo={photos.round} />
           {page.visitNote && <p className="mt-10 max-w-[62ch]">{page.visitNote}</p>}
         </div>
       </section>
