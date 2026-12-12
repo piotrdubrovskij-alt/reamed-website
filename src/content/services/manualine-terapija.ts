@@ -16,6 +16,7 @@ export const manualineTerapija: ServicePage = {
   hero: {
     h1: "Manualinė terapija Vilniuje",
     lead: "Manualinė terapija yra gydymas rankomis: specialistas mobilizuoja sąnarius ir minkštuosius audinius, kad sumažėtų skausmas ir judesiai taptų laisvesni. ReaMed klinikoje dirbame pagal Maitland koncepciją: techniką renkamės pagal ištyrimą ir iš karto patikriname, ar judesys pagerėjo. Manualinę terapiją visada deriname su pratimais.",
+    bookingNote: "Manualinė terapija taikoma kineziterapijos vizito metu.",
   },
   about: {
     paragraphs: [

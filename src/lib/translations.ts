@@ -59,6 +59,7 @@ export const translations = {
     team: {
       title: "ReaMed specialistai",
       lead: "Trys mūsų kineziterapeutai dirba su Lietuvos ledo ritulio ir futbolo rinktinėmis.",
+      catalog: "Pasirinkti kineziterapeutą",
     },
     visit: {
       title: "Pirmasis vizitas",
@@ -155,6 +156,7 @@ export const translations = {
     team: {
       title: "ReaMed specialists",
       lead: "Three of our physiotherapists work with Lithuania's national ice hockey and football teams.",
+      catalog: "Choose a physiotherapist",
     },
     visit: {
       title: "First visit",

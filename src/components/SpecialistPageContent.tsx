@@ -9,6 +9,7 @@ import { specialists, type Specialist } from "@/lib/specialists";
 import type { Language } from "@/lib/translations";
 import { GOOGLE_REVIEWS, getReviews, type SpecialistSlug } from "@/data/reviews";
 import { SPECIALIST_NAMES, firstSentences, specialistPhoto } from "@/components/reviews/format";
+import { specialistServiceLinks } from "@/lib/specialist-services";
 
 // Specialist page, mockup G: docs/design/redesign-g/specialistas.html and the
 // «Страница специалиста» section of its README. One component for all five;
@@ -30,6 +31,7 @@ const copy = {
     book: "Registruotis pas {name}",
     help: "Kuo gali padėti",
     methods: "Metodai",
+    services: "Paslaugos",
     education: "Išsilavinimas ir kvalifikacija",
     studies: "Studijos",
     courses: "Kvalifikacijos tobulinimas",
@@ -46,6 +48,7 @@ const copy = {
     book: "Book with {name}",
     help: "How {name} can help",
     methods: "Methods",
+    services: "Services",
     education: "Education and qualifications",
     studies: "Studies",
     courses: "Professional development",
@@ -242,6 +245,17 @@ export default function SpecialistPageContent({ specialist: s }: { specialist: S
             <div>
               <h2 className="text-lead font-medium leading-[1.4]">{c.methods}</h2>
               <DotList items={expertise} />
+              {/* Two service pages this specialist works on (src/lib/specialist-services.ts). */}
+              <h2 className="mt-8 text-lead font-medium leading-[1.4]">{c.services}</h2>
+              <ul className="mt-2 flex flex-wrap gap-x-7">
+                {specialistServiceLinks(slug, lang).map((l) => (
+                  <li key={l.href}>
+                    <Link href={l.href} className="link-action inline-flex items-center min-h-11 text-body">
+                      {l.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         </div>

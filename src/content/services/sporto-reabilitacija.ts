@@ -65,6 +65,10 @@ export const sportoReabilitacija: ServicePage = {
       "Jėgos, pusiausvyros ir judesių valdymo programos gali sumažinti tam tikrų sporto traumų riziką, o vien tempimas traumų nesumažina. Todėl jėgos pratimai yra kiekvieno mūsų plano dalis. Poveikis priklauso nuo sporto šakos, programos ir jos laikymosi, todėl vieno rizikos sumažėjimo procento negalima taikyti kiekvienam žmogui.",
       "Trukmė priklauso nuo traumos: lengvas raumens patempimas dažnai užgyja per kelias savaites, o po raiščio plyšimo ar operacijos reabilitacija trunka mėnesius.",
     ],
+    example: {
+      q: "Kaip vertiname pasirengimą grįžti į treniruotes po čiurnos traumos?",
+      text: "Lyginame sveiką ir pažeistą koją: jėgą, šuolius ir judesius keičiant kryptį. Kartu stebime krūvį ir simptomus, o į kitą etapą pereiname tik tada, kai testai tai leidžia. Apie pačią traumą plačiau: [čiurnos patempimas](/ka-gydome/ciurnos-patempimas).",
+    },
   },
   price: {
     lines: ["pirmasis-vizitas", "kineziterapija", "kompleksine"],

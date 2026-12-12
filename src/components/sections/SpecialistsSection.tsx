@@ -47,6 +47,10 @@ export default function SpecialistsSection() {
             );
           })}
         </ul>
+        {/* The catalogue /specialistai, outside the cards (the cards keep their own profile links). */}
+        <Link href="/specialistai" className="link-action mt-10 md:mt-12 inline-flex items-center min-h-11 text-body md:text-lead">
+          {t.team.catalog}
+        </Link>
       </div>
     </section>
   );

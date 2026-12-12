@@ -1,7 +1,8 @@
 import Link from "next/link";
 import type { ServicePage } from "@/content/services/types";
 import { getConditionPage } from "@/content/conditions";
-import { getPricedService } from "@/data/prices";
+import { formatPrice, getPricedService } from "@/data/prices";
+import LinkedText from "@/components/g/LinkedText";
 import { getReviews } from "@/data/reviews";
 import { Service } from "@/components/prices/PriceLines";
 import {
@@ -34,7 +35,12 @@ export default function ServicePageContent({ page }: { page: ServicePage }) {
   return (
     <>
       {/* «← Paslaugos» goes to the services block on the home page, as the menu does (Piotr, 07.11.2026). */}
-      <PageHero back={{ href: "/#paslaugos", label: "Paslaugos" }} h1={page.hero.h1} lead={page.hero.lead} />
+      <PageHero
+        back={{ href: "/#paslaugos", label: "Paslaugos" }}
+        h1={page.hero.h1}
+        lead={page.hero.lead}
+        note={<HeroNote hero={page.hero} />}
+      />
 
       {/* What it is */}
       <section aria-labelledby="kas-tai-h" className="bg-paper section-y">
@@ -123,6 +129,14 @@ export default function ServicePageContent({ page }: { page: ServicePage }) {
             {page.methods.paragraphs.map((p) => (
               <p key={p}>{p}</p>
             ))}
+            {page.methods.example && (
+              <div className="mt-2 rounded-[24px] bg-paper px-6 py-6 desk:px-8 desk:py-7">
+                <h3 className="text-body desk:text-lead font-medium">{page.methods.example.q}</h3>
+                <p className="mt-3">
+                  <LinkedText text={page.methods.example.text} />
+                </p>
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -162,7 +176,7 @@ export default function ServicePageContent({ page }: { page: ServicePage }) {
         items={page.limits.items}
       />
 
-      <TeamSection title={page.team.title} specialists={page.team.specialists} note={page.team.note} />
+      <TeamSection title={page.team.title} specialists={page.team.specialists} note={page.team.note} catalogLink />
 
       <FaqSection faq={page.faq} />
 
@@ -170,5 +184,31 @@ export default function ServicePageContent({ page }: { page: ServicePage }) {
 
       <SourcesSection sources={page.sources} reviewed={page.reviewed} related={page.related} />
     </>
+  );
+}
+
+// Under the booking button: which visit to book (name, duration and price from prices.ts), or one plain line.
+function HeroNote({ hero }: { hero: ServicePage["hero"] }) {
+  if (!hero.visitChoices && !hero.bookingNote) return null;
+  return (
+    <div className="flex flex-col gap-3 max-w-[62ch]">
+      {hero.visitChoices && (
+        <ul className="flex flex-col gap-2.5">
+          {hero.visitChoices.map((v) => {
+            const priced = getPricedService(v.price);
+            const facts = [priced.duration, formatPrice(priced.price, "lt")].filter(Boolean).join(", ");
+            return (
+              <li key={v.label} className={`${dot} before:bg-mint`}>
+                <span>
+                  <b className="font-medium">{v.label}</b>{" "}
+                  <span className="whitespace-nowrap">({facts})</span>: {v.text}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {hero.bookingNote && <p className="text-body text-graphite">{hero.bookingNote}</p>}
+    </div>
   );
 }

@@ -8,6 +8,12 @@ import { priceGroups, specialistVisit } from "@/data/prices";
 import { Service } from "@/components/prices/PriceLines";
 import { FaqSection } from "@/components/g/PageBlocks";
 import { FAQ, faqTitle } from "@/content/faq/practical";
+import { SERVICE_LINK_NAMES, type LinkedService } from "@/lib/specialist-services";
+
+// Price lines whose name links to their service page. Only kineziterapija has its own line;
+// the other services are linked below the notes, without a price of their own.
+const PRICE_LINKS: Partial<Record<string, LinkedService>> = { kineziterapija: "kineziterapija" };
+const MORE_SERVICES: LinkedService[] = ["manualine-terapija", "sporto-reabilitacija", "pooperacine-reabilitacija"];
 
 const content = {
   lt: {
@@ -16,6 +22,7 @@ const content = {
     book: "Registruotis vizitui",
     about: "Apie Piotrą",
     notesTitle: "Paketai ir apmokėjimas",
+    moreTitle: "Plačiau apie paslaugas",
     notes: [
       // Package and cancellation terms: decision of 04–05.11.2026, updated to the patient document
       // redakcija 2026-11-22 (Piotr 2026-11-21; klinika-system docs/DECISIONS.md).
@@ -43,6 +50,7 @@ const content = {
     book: "Book a visit",
     about: "About Piotr",
     notesTitle: "Packages and payment",
+    moreTitle: "More about our services",
     notes: [
       {
         title: "Validity",
@@ -117,7 +125,11 @@ export default function KainosContent() {
                 <ul className="mt-5.5 flex flex-col gap-6.5">
                   {group.services.map((service) => (
                     <li key={service.name.lt}>
-                      <Service service={service} lang={lang} />
+                      <Service
+                        service={service}
+                        lang={lang}
+                        href={service.id && PRICE_LINKS[service.id] ? `/paslaugos/${PRICE_LINKS[service.id]}` : undefined}
+                      />
                     </li>
                   ))}
                 </ul>
@@ -175,6 +187,21 @@ export default function KainosContent() {
                 <p className="mt-1.5 text-body">{note.text}</p>
               </div>
             ))}
+          </section>
+
+          <section aria-labelledby="price-more" className="pt-12 desk:col-start-1 desk:row-start-4 desk:pt-14 desk:max-w-[440px]">
+            <h2 id="price-more" className="text-h3">
+              {c.moreTitle}
+            </h2>
+            <ul className="mt-3 flex flex-col">
+              {MORE_SERVICES.map((s) => (
+                <li key={s}>
+                  <Link href={`/paslaugos/${s}`} className="link-action inline-flex items-center min-h-11 text-body">
+                    {SERVICE_LINK_NAMES[s][lang]}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </section>
         </div>
       </div>

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
 import type { Language } from "@/lib/translations";
 import { formatCount, formatPrice, serviceMeta, type PricedService } from "@/data/prices";
 
@@ -31,12 +32,31 @@ export function PriceRow({
   );
 }
 
-export function Service({ service, lang, onMint = false }: { service: PricedService; lang: Language; onMint?: boolean }) {
+export function Service({
+  service,
+  lang,
+  onMint = false,
+  href,
+}: {
+  service: PricedService;
+  lang: Language;
+  onMint?: boolean;
+  /** Only /kainos passes it: the name links to the service page. On a service page the name stays plain text. */
+  href?: string;
+}) {
   const meta = serviceMeta(service, lang);
   return (
     <>
       <PriceRow
-        name={service.name[lang]}
+        name={
+          href ? (
+            <Link href={href} className="link-action font-medium">
+              {service.name[lang]}
+            </Link>
+          ) : (
+            service.name[lang]
+          )
+        }
         price={formatPrice(service.price, lang)}
         dots={onMint ? "text-graphite" : undefined}
       />
