@@ -196,6 +196,11 @@ Search Console — в аккаунте info@reamed.lt (`sc-domain:reamed.lt`), �
   canonical и og:image на каждой странице (`pageMetadata()` в `src/lib/seo.ts`), страницы-разделы
   `/ka-gydome`, `/paslaugos`, `/specialistai` (меню и «хлебные крошки» ведут туда), sitemap без поддельных дат
   и с Edmundas, литовская 404 — PR #23
+- [x] **Аудит 12.12.2026, задача 1: услуги и внутренние ссылки.** `/specialistai` под «kineziterapeutas Vilniuje»
+  (H1, title, description), по две ссылки на услуги у каждого специалиста (`src/lib/specialist-services.ts`),
+  «Pasirinkti kineziterapeutą» с главной и страниц услуг, виды визита у кнопки на kineziterapija, пример о čiurna
+  на sporto, H1 pooperacinė, ссылки на услуги в прайсе; проверка `scripts/check-seo-pages.mjs` — PR #89.
+  Новые формулировки ждут согласования Piotr, `reviewed` не обновлён.
 - [ ] **Исследование запросов** (Keyword Planner в Google Ads) → таблица «запрос → страница», LT/EN/RU
 - [x] **Тексты в файлы данных** и один шаблон страницы болезни: прямой ответ, симптомы, красные флаги,
   оценка, лечение, цена, вопросы (`FAQPage`), литература, «Peržiūrėjo» — PR #25 (дерево разделов `sections.ts`,
