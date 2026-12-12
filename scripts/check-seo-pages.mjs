@@ -1,0 +1,132 @@
+#!/usr/bin/env node
+// Checks the server HTML of the main pages: HTTP 200, one <h1>, own title/description/canonical/og:url,
+// no noindex, valid JSON-LD, internal links as plain <a href> (no www, UTM or trailing slash), no link inside a link,
+// and the links each page must carry. No dependencies.
+//
+//   npm run build && npx next start -p 3101
+//   node scripts/check-seo-pages.mjs http://127.0.0.1:3101
+//
+// Exit code 1 if anything fails. Prints one line per page and the sitemap size.
+
+const base = (process.argv[2] ?? "http://127.0.0.1:3000").replace(/\/$/, "");
+
+const SPECIALISTS = ["piotr-dubrovskij", "kotryna-kairyte", "mangirdas-kazacenko", "erikas-jatkauskas", "edmundas-zlatkus"];
+const SERVICE_LINKS = {
+  "piotr-dubrovskij": ["kineziterapija", "sporto-reabilitacija"],
+  "kotryna-kairyte": ["sporto-reabilitacija", "pooperacine-reabilitacija"],
+  "mangirdas-kazacenko": ["manualine-terapija", "pooperacine-reabilitacija"],
+  "erikas-jatkauskas": ["manualine-terapija", "kineziterapija"],
+  "edmundas-zlatkus": ["sporto-reabilitacija", "kineziterapija"],
+};
+
+/** path → { h1, links that must be in the HTML, links that must not } */
+const PAGES = {
+  "/": { h1: "Kineziterapijos klinika Vilniuje", must: ["/specialistai", ...SPECIALISTS.map((s) => `/specialistai/${s}`)] },
+  "/specialistai": {
+    h1: "Kineziterapeutai Vilniuje",
+    title: "Kineziterapeutai Vilniuje | ReaMed",
+    must: [
+      ...SPECIALISTS.map((s) => `/specialistai/${s}`),
+      ...Object.values(SERVICE_LINKS).flat().map((s) => `/paslaugos/${s}`),
+    ],
+  },
+  "/paslaugos/kineziterapija": { h1: "Kineziterapija Vilniuje", must: ["/specialistai", "/rezervacija"] },
+  "/paslaugos/manualine-terapija": { h1: "Manualinė terapija Vilniuje", must: ["/specialistai", "/rezervacija"] },
+  "/paslaugos/sporto-reabilitacija": {
+    h1: "Sporto reabilitacija Vilniuje",
+    must: ["/specialistai", "/rezervacija", "/ka-gydome/ciurnos-patempimas"],
+  },
+  "/paslaugos/pooperacine-reabilitacija": {
+    h1: "Pooperacinė reabilitacija Vilniuje",
+    must: ["/specialistai", "/rezervacija", "/ka-gydome/reabilitacija-po-kryzminio-raiscio-operacijos"],
+  },
+  "/kainos": {
+    h1: "Kainos",
+    must: [
+      "/paslaugos/kineziterapija",
+      "/paslaugos/manualine-terapija",
+      "/paslaugos/sporto-reabilitacija",
+      "/paslaugos/pooperacine-reabilitacija",
+    ],
+  },
+};
+for (const s of SPECIALISTS) {
+  PAGES[`/specialistai/${s}`] = {
+    must: [`/rezervacija?specialistas=${s}`, "/specialistai", ...SERVICE_LINKS[s].map((x) => `/paslaugos/${x}`)],
+  };
+}
+
+const decode = (s) =>
+  s.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+const meta = (html, attr, name) =>
+  decode(html.match(new RegExp(`<meta[^>]*${attr}="${name}"[^>]*content="([^"]*)"`))?.[1] ?? "");
+
+/** Nested <a>: walk open/close tags of <a>. */
+function nestedLinks(html) {
+  let depth = 0;
+  for (const m of html.matchAll(/<(\/?)a(?=[\s>])/g)) {
+    depth += m[1] ? -1 : 1;
+    if (depth > 1) return true;
+  }
+  return false;
+}
+
+let failed = 0;
+const titles = new Map();
+const descriptions = new Map();
+
+for (const [path, want] of Object.entries(PAGES)) {
+  const res = await fetch(base + path, { redirect: "manual" });
+  const html = await res.text();
+  const errors = [];
+  if (res.status !== 200) errors.push(`HTTP ${res.status}`);
+
+  const h1s = [...html.matchAll(/<h1[\s>][\s\S]*?<\/h1>/g)].map((m) => decode(m[0].replace(/<[^>]+>/g, "")).trim());
+  if (h1s.length !== 1) errors.push(`${h1s.length} × h1`);
+  if (want.h1 && h1s[0] !== want.h1) errors.push(`h1 «${h1s[0]}»`);
+
+  const title = decode(html.match(/<title>([^<]*)<\/title>/)?.[1] ?? "");
+  const description = meta(html, "name", "description");
+  if (want.title && title !== want.title) errors.push(`title «${title}»`);
+  if (description.length < 110 || description.length > 160) errors.push(`description ${description.length} zn.`);
+  if (titles.has(title)) errors.push(`title as on ${titles.get(title)}`);
+  if (descriptions.has(description)) errors.push(`description as on ${descriptions.get(description)}`);
+  titles.set(title, path);
+  descriptions.set(description, path);
+
+  const canonical = html.match(/<link rel="canonical" href="([^"]*)"/)?.[1];
+  const ogUrl = meta(html, "property", "og:url");
+  const own = `https://reamed.lt${path === "/" ? "" : path}`;
+  if (canonical !== own && canonical !== `${own}/`) errors.push(`canonical ${canonical}`);
+  if (ogUrl !== own && ogUrl !== `${own}/`) errors.push(`og:url ${ogUrl}`);
+  if (/<meta[^>]*name="robots"[^>]*noindex/.test(html)) errors.push("noindex");
+
+  for (const m of html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)) {
+    try {
+      JSON.parse(m[1]);
+    } catch {
+      errors.push("JSON-LD does not parse");
+    }
+  }
+
+  const hrefs = new Set([...html.matchAll(/<a\b[^>]*\shref="([^"]*)"/g)].map((m) => decode(m[1])));
+  for (const h of want.must ?? []) if (!hrefs.has(h)) errors.push(`no <a href="${h}">`);
+  for (const h of hrefs) {
+    if (!h.startsWith("/") || h.startsWith("//")) continue;
+    if (/utm_/.test(h)) errors.push(`UTM in ${h}`);
+    const p = h.split(/[?#]/)[0];
+    if (p.length > 1 && p.endsWith("/")) errors.push(`trailing slash ${h}`);
+  }
+  if ([...hrefs].some((h) => /^https?:\/\/(www\.)?reamed\.lt/.test(h))) errors.push("absolute reamed.lt link");
+  if (nestedLinks(html)) errors.push("<a> inside <a>");
+
+  console.log(`${errors.length ? "FAIL" : "ok  "} ${path}  h1=«${h1s[0] ?? ""}»  title=«${title}»${errors.length ? "  → " + errors.join("; ") : ""}`);
+  if (errors.length) failed++;
+}
+
+const sitemap = await (await fetch(`${base}/sitemap.xml`)).text();
+const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+console.log(`sitemap.xml: ${urls.length} URL`);
+if (process.argv.includes("--sitemap")) console.log(urls.join("\n"));
+
+process.exit(failed ? 1 : 0);

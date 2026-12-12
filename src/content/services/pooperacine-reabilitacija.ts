@@ -13,10 +13,11 @@ export const pooperacineReabilitacija: ServicePage = {
   },
   therapyName: "Pooperacinė reabilitacija",
   hero: {
-    h1: "Reabilitacija po operacijos",
+    h1: "Pooperacinė reabilitacija Vilniuje",
     lead: "Po ortopedinės ar stuburo operacijos reabilitaciją verta pradėti anksti: dažniausiai maždaug po savaitės arba kai leidžia chirurgas. Pirmiausia saugiai atkuriame judesį ir mažiname tinimą, vėliau stipriname raumenis ir ruošiame grįžti prie darbo bei sporto. ReaMed yra privati klinika: reabilitacija be siuntimo ir be eilių.",
   },
   about: {
+    title: "Kaip vyksta reabilitacija po operacijos?",
     paragraphs: [
       "Operacija sutvarko pažeistą struktūrą: susiuva raištį, sausgyslę ar meniską, sutvirtina lūžį. Judesys, jėga ir pasitikėjimas koja ar ranka grįžta per reabilitaciją. Kuo anksčiau ir nuosekliau ji pradedama, tuo mažiau sustingimo ir raumenų silpnumo.",
       "Reabilitacija įmanoma ir su gipsu ar įtvaru: dirbame su laisvais sąnariais, mažiname tinimą, mokome saugiai judėti ir vaikščioti su ramentais.",

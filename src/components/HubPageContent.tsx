@@ -10,6 +10,7 @@ import { SPECIALIST_NAMES, specialistPhoto } from "@/components/reviews/format";
 import SectionTopics from "@/components/SectionTopics";
 import ServiceButtons from "@/components/ServiceButtons";
 import { SECTIONS } from "@/content/sections";
+import { specialistServiceLinks } from "@/lib/specialist-services";
 
 export type HubKind = "areas" | "services" | "specialists";
 
@@ -24,10 +25,12 @@ const content = {
       lead: "Kineziterapija, manualinė terapija, osteopatija, fizioterapija ir gydomasis masažas Vilniaus centre. Privati klinika: siuntimo nereikia, eilių nėra.",
     },
     specialists: {
-      title: "Specialistai",
-      lead: "Kineziterapeutai, dirbantys su Lietuvos ledo ritulio ir futbolo rinktinėmis, ir osteopatas, dėstantis Vilniaus universitete.",
+      title: "Kineziterapeutai Vilniuje",
+      lead: "Ieškote kineziterapeuto Vilniuje? Pasirinkite specialistą pagal tai, dėl ko kreipiatės.",
+      extra: "Trys mūsų kineziterapeutai dirba su Lietuvos ledo ritulio ir futbolo rinktinėmis, osteopatas dėsto Vilniaus universitete.",
     },
     more: "Plačiau",
+    servicesLabel: "Paslaugos",
     unsure: "Nežinote, nuo ko pradėti?",
     firstVisit: "Pirmojo vizito metu įvertiname būklę ir sudarome gydymo planą",
     book: "Registruotis vizitui",
@@ -42,10 +45,12 @@ const content = {
       lead: "Physiotherapy, manual therapy, osteopathy, electrotherapy and therapeutic massage in central Vilnius. A private clinic: no referral, no waiting list.",
     },
     specialists: {
-      title: "Specialists",
-      lead: "Physiotherapists who work with Lithuania's national ice hockey and football teams, and an osteopath who teaches at Vilnius University.",
+      title: "Physiotherapists in Vilnius",
+      lead: "Looking for a physiotherapist in Vilnius? Choose a specialist based on what you need help with.",
+      extra: "Three of our physiotherapists work with Lithuania's national ice hockey and football teams, and our osteopath teaches at Vilnius University.",
     },
     more: "Read more",
+    servicesLabel: "Services",
     unsure: "Not sure where to start?",
     firstVisit: "At the first visit we assess your condition and draw up a treatment plan",
     book: "Book a visit",
@@ -79,8 +84,10 @@ function SectionRows() {
   );
 }
 
+// Card: photo and name link to the profile; under it the tagline and, as separate links, two services.
 function SpecialistList() {
   const { lang } = useLanguage();
+  const c = content[lang];
   return (
     <ul className="grid grid-cols-2 gap-x-3.5 gap-y-7 md:grid-cols-3 md:gap-6 lg:grid-cols-5">
       {specialists.map((p) => {
@@ -101,6 +108,15 @@ function SpecialistList() {
               </span>
             </Link>
             <p className="mt-1.5 text-small text-graphite">{lang === "en" ? p.taglineEn : p.tagline}</p>
+            <ul aria-label={`${c.servicesLabel}: ${SPECIALIST_NAMES[slug]}`} className="mt-2 flex flex-col">
+              {specialistServiceLinks(slug, lang).map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href} className="link-action inline-flex items-center min-h-11 text-small">
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </li>
         );
       })}
@@ -125,6 +141,7 @@ export default function HubPageContent({ kind }: { kind: HubKind }) {
             {page.title}
           </h1>
           <p className="mt-5 max-w-[46ch] text-lead-m text-on-dark desk:mt-7 desk:text-lead-l">{page.lead}</p>
+          {"extra" in page && <p className="mt-4 max-w-[52ch] text-body text-on-dark">{page.extra}</p>}
         </div>
       </section>
 

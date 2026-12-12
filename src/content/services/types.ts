@@ -18,6 +18,10 @@ export type ServicePage = {
     h1: string;
     /** Two or three sentences: the direct answer Google and AI assistants quote. */
     lead: string;
+    /** One line under the booking button, e.g. that the service is part of a kinesitherapy visit. */
+    bookingNote?: string;
+    /** Which visit to book: name, then duration and price from src/data/prices.ts by id, then a short text. */
+    visitChoices?: { label: string; price: PriceId; text: string }[];
   };
   about: { title?: string; paragraphs: string[]; list?: { intro: string; items: string[] } };
   /** "Kam tai padeda": complaints in plain words, then links to the problem pages (/ka-gydome/<slug>). */
@@ -30,6 +34,8 @@ export type ServicePage = {
     intro?: string;
     items: { title: string; text: string }[];
     paragraphs: string[];
+    /** A worked example under the methods: a question from search and the answer, may link to /ka-gydome/<slug>. */
+    example?: { q: string; text: string };
   };
   /** Lines from src/data/prices.ts, the same numbers as /kainos. */
   price: { lines: PriceId[]; note?: string };

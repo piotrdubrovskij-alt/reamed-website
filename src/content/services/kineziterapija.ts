@@ -14,6 +14,19 @@ export const kineziterapija: ServicePage = {
   hero: {
     h1: "Kineziterapija Vilniuje",
     lead: "Kineziterapija yra gydymas judesiu: kineziterapeutas ištiria, kas sukelia skausmą ar riboja judesį, ir parenka pratimus, rankų technikas ir krūvį, kurie padeda atkurti funkciją. Tai pagrindinis nugaros, kaklo ir sąnarių skausmo gydymo būdas, taip pat reabilitacija po traumų ir operacijų. ReaMed yra privati klinika Vilniaus centre: siuntimo nereikia, eilių nėra.",
+    visitChoices: [
+      {
+        label: "Pirmasis vizitas",
+        price: "pirmasis-vizitas",
+        text: "konsultacija, ištyrimas ir gydymo planas, jei pas mus lankotės pirmą kartą.",
+      },
+      { label: "Kineziterapija", price: "kineziterapija", text: "tolesni vizitai po pirmojo, pagal sudarytą planą." },
+      {
+        label: "Individualus vizitas pas Piotr Dubrovskij",
+        price: "piotr",
+        text: "vizito pobūdis parenkamas pagal būklę, paketai jo vizitams netaikomi.",
+      },
+    ],
   },
   about: {
     paragraphs: [

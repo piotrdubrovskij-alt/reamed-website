@@ -6,9 +6,9 @@ import HubPageContent from "@/components/HubPageContent";
 
 export const metadata: Metadata = pageMetadata({
   path: "/specialistai",
-  title: "Specialistai — ReaMed kineziterapeutai ir osteopatas Vilniuje",
+  title: "Kineziterapeutai Vilniuje | ReaMed",
   description:
-    "ReaMed kineziterapeutai, dirbantys su Lietuvos ledo ritulio ir futbolo rinktinėmis, ir osteopatas, dėstantis Vilniaus universitete. Registracija vizitui.",
+    "Susipažinkite su ReaMed kineziterapeutais Vilniuje. Pasirinkite specialistą pagal savo poreikius ir registruokitės vizitui internetu.",
 });
 
 export default function SpecialistaiPage() {

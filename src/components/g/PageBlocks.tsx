@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { ChevronDown, Phone } from "lucide-react";
 import { sourceHref, type Source } from "@/content/conditions/types";
 import type { Review, SpecialistSlug } from "@/data/reviews";
@@ -33,7 +34,18 @@ export function Dots({ items, dark = false }: { items: string[]; dark?: boolean 
 
 /** First screen: back link, title, direct answer, booking. No specialist photo here (Piotr, 07.11.2026):
  *  the circle read like a passport photo. If a photo comes back, it is an arch as on the home page. */
-export function PageHero({ back, h1, lead }: { back: { href: string; label: string }; h1: string; lead: string }) {
+export function PageHero({
+  back,
+  h1,
+  lead,
+  note,
+}: {
+  back: { href: string; label: string };
+  h1: string;
+  lead: string;
+  /** Optional words under the booking button (service pages). Other pages leave it out and look as before. */
+  note?: ReactNode;
+}) {
   return (
     <section aria-labelledby="h1" className="bg-ground">
       <div className="wrap pt-8 pb-16 desk:pt-14 desk:pb-24">
@@ -54,6 +66,7 @@ export function PageHero({ back, h1, lead }: { back: { href: string; label: stri
               {t.contact.phone}
             </a>
           </div>
+          {note}
         </div>
       </div>
     </section>
@@ -119,7 +132,18 @@ export function WarningSection({ id, title, note, items }: { id: string; title: 
 }
 
 /** Who works with it: graphite block with arched photos. */
-export function TeamSection({ title, specialists, note }: { title: string; specialists: SpecialistSlug[]; note?: string }) {
+export function TeamSection({
+  title,
+  specialists,
+  note,
+  catalogLink = false,
+}: {
+  title: string;
+  specialists: SpecialistSlug[];
+  note?: string;
+  /** "Pasirinkti kineziterapeutą" → /specialistai under the photos (service pages). */
+  catalogLink?: boolean;
+}) {
   return (
     <section aria-labelledby="komanda-h" className="bg-graphite text-white section-y [--focus-ring:var(--color-mint)]">
       <div className="wrap">
@@ -151,6 +175,11 @@ export function TeamSection({ title, specialists, note }: { title: string; speci
           })}
         </ul>
         {note && <p className="mt-10 max-w-[62ch] text-on-dark">{note}</p>}
+        {catalogLink && (
+          <Link href="/specialistai" className="link-action mt-6 inline-flex items-center min-h-11 text-body">
+            Pasirinkti kineziterapeutą
+          </Link>
+        )}
       </div>
     </section>
   );
