@@ -68,7 +68,7 @@ export const ciurnosPatempimas: ConditionPage = {
   },
   team: {
     title: "Su čiurnos traumomis dirba",
-    specialists: ["kotryna-kairyte", "erikas-jatkauskas", "edmundas-zlatkus", "piotr-dubrovskij"],
+    specialists: ["kotryna-kairyte", "erikas-jatkauskas", "piotr-dubrovskij"],
   },
   faq: [
     {

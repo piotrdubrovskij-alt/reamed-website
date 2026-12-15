@@ -86,7 +86,6 @@ export const reabilitacijaPoKluboArtroskopijos: ConditionPage = {
     title: "Su atsistatymu po klubo operacijos dirba",
     specialists: [
       "kotryna-kairyte",
-      "edmundas-zlatkus",
       "piotr-dubrovskij",
       "mangirdas-kazacenko",
     ],

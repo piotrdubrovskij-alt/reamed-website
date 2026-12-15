@@ -16,7 +16,7 @@ export const blauzdosRaumensPlysimas: ConditionPage = {
   hero: {
     h1: "Blauzdos raumens plyšimas",
     lead: "Blauzdos raumens patempimas ar plyšimas yra dvilypio arba plekšninio raumens skaidulų pažeidimas. Jis įvyksta bėgant, šokant ar staiga startuojant, o žmonės dažnai sako, kad pajuto lyg smūgį į blauzdą. Dažniau taip nutinka vyresniems sportuojantiems ir tiems, kurie blauzdą jau buvo patempę. Gydymo pagrindas yra palaipsniui sunkinami blauzdos jėgos pratimai ir bėgimo programa.",
-    specialist: "edmundas-zlatkus",
+    specialist: "erikas-jatkauskas",
   },
   about: {
     paragraphs: [
@@ -72,7 +72,7 @@ export const blauzdosRaumensPlysimas: ConditionPage = {
   },
   team: {
     title: "Su blauzdos traumomis dirba",
-    specialists: ["edmundas-zlatkus", "erikas-jatkauskas", "kotryna-kairyte"],
+    specialists: ["erikas-jatkauskas", "kotryna-kairyte"],
   },
   faq: [
     {

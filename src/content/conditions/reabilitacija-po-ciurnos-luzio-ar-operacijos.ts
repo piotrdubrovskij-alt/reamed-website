@@ -89,7 +89,6 @@ export const reabilitacijaPoCiurnosLuzioArOperacijos: ConditionPage = {
     specialists: [
       "kotryna-kairyte",
       "mangirdas-kazacenko",
-      "edmundas-zlatkus",
       "erikas-jatkauskas",
     ],
     note: "Po sporto traumų operacijų dažniausiai dirba Kotryna, vyresniems pacientams po operacijų padeda Mangirdas.",

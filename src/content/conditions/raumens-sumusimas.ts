@@ -76,7 +76,6 @@ export const raumensSumusimas: ConditionPage = {
     specialists: [
       "kotryna-kairyte",
       "erikas-jatkauskas",
-      "edmundas-zlatkus",
       "piotr-dubrovskij"
     ]
   },

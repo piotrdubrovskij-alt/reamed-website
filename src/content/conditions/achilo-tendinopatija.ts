@@ -79,7 +79,7 @@ export const achiloTendinopatija: ConditionPage = {
   },
   team: {
     title: "Su Achilo sausgysle dirba",
-    specialists: ["kotryna-kairyte", "edmundas-zlatkus", "erikas-jatkauskas"],
+    specialists: ["kotryna-kairyte", "erikas-jatkauskas"],
   },
   faq: [
     {

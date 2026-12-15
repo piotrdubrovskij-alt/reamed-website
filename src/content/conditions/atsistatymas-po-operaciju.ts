@@ -70,7 +70,7 @@ export const atsistatymasPoOperaciju: ConditionPage = {
   },
   team: {
     title: "Su atsistatymu po operacijų dirba",
-    specialists: ["kotryna-kairyte", "mangirdas-kazacenko", "piotr-dubrovskij", "edmundas-zlatkus"],
+    specialists: ["kotryna-kairyte", "mangirdas-kazacenko", "piotr-dubrovskij"],
     note: "Po sporto traumų operacijų dažniausiai dirba Kotryna, vyresniems pacientams po operacijų padeda Mangirdas.",
   },
   faq: [

@@ -91,7 +91,6 @@ export const reabilitacijaPoAchiloSausgyslesPlysimo: ConditionPage = {
     title: "Su atsistatymu po Achilo sausgyslės plyšimo dirba",
     specialists: [
       "kotryna-kairyte",
-      "edmundas-zlatkus",
       "erikas-jatkauskas",
       "piotr-dubrovskij",
     ],

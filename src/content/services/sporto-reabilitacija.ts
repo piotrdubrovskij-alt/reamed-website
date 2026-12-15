@@ -86,7 +86,7 @@ export const sportoReabilitacija: ServicePage = {
   },
   team: {
     title: "Sporto reabilitaciją veda",
-    specialists: ["kotryna-kairyte", "erikas-jatkauskas", "edmundas-zlatkus", "piotr-dubrovskij", "mangirdas-kazacenko"],
+    specialists: ["kotryna-kairyte", "erikas-jatkauskas", "piotr-dubrovskij", "mangirdas-kazacenko"],
     note: "Piotr Dubrovskij ir Kotryna Kairytė dirba su Lietuvos nacionaline ir jaunimo ledo ritulio rinktinėmis, Kotryna dar ir su nacionaline moterų futbolo rinktine, Erikas Jatkauskas su jaunimo ledo ritulio rinktine.",
   },
   faq: [

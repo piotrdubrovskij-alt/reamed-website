@@ -19,14 +19,13 @@ const SITE = process.env.WEBSITE_ORIGIN ?? "http://localhost:3000";
 const HOLD_MINUTES = 20;
 const TZ = "Europe/Vilnius";
 
-const team = ["rm-kotryna", "rm-mangirdas", "rm-erikas", "rm-edmundas"];
-const massageTeam = ["rm-mangirdas", "rm-erikas", "rm-edmundas"];
+const team = ["rm-kotryna", "rm-mangirdas", "rm-erikas"];
+const massageTeam = ["rm-mangirdas", "rm-erikas"];
 const people = {
   "rm-kotryna": "Kotryna Kairytė",
   "rm-mangirdas": "Mangirdas Kazačenko",
   "rm-piotr": "Piotr Dubrovskij",
   "rm-erikas": "Erikas Jatkauskas",
-  "rm-edmundas": "Edmundas Zlatkus",
 };
 const services = [
   ["reamed-consultation", "consultation", "Pirminė konsultacija + ištyrimas + planas", 8000, 60, 60, team, true],

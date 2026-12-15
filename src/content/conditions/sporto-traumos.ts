@@ -70,7 +70,7 @@ export const sportoTraumos: ConditionPage = {
   },
   team: {
     title: "Su sporto traumomis dirba",
-    specialists: ["kotryna-kairyte", "erikas-jatkauskas", "edmundas-zlatkus", "piotr-dubrovskij"],
+    specialists: ["kotryna-kairyte", "erikas-jatkauskas", "piotr-dubrovskij"],
     note: "Po sporto traumų operacijų dažniausiai dirba Kotryna.",
   },
   faq: [

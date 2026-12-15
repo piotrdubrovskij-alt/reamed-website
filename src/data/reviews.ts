@@ -29,8 +29,7 @@ export type SpecialistSlug =
   | "piotr-dubrovskij"
   | "kotryna-kairyte"
   | "erikas-jatkauskas"
-  | "mangirdas-kazacenko"
-  | "edmundas-zlatkus";
+  | "mangirdas-kazacenko";
 
 export interface Review {
   id: string;

@@ -70,7 +70,7 @@ export const reabilitacijaPoKryzminioRaiscioOperacijos: ConditionPage = {
   },
   team: {
     title: "Su reabilitacija po kryžminio raiščio operacijos dirba",
-    specialists: ["kotryna-kairyte", "edmundas-zlatkus", "piotr-dubrovskij", "mangirdas-kazacenko"],
+    specialists: ["kotryna-kairyte", "piotr-dubrovskij", "mangirdas-kazacenko"],
     note: "Po sporto traumų operacijų dažniausiai dirba Kotryna, vyresniems pacientams po operacijų padeda Mangirdas.",
   },
   faq: [

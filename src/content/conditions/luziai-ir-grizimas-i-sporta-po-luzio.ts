@@ -72,7 +72,6 @@ export const luziaiIrGrizimasISportaPoLuzio: ConditionPage = {
     specialists: [
       "kotryna-kairyte",
       "erikas-jatkauskas",
-      "edmundas-zlatkus",
       "piotr-dubrovskij"
     ],
     note: "Po sporto traumų operacijų dažniausiai dirba Kotryna."

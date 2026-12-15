@@ -69,7 +69,7 @@ export const gydomasisMasazas: ServicePage = {
   },
   team: {
     title: "Gydomąjį masažą atlieka",
-    specialists: ["mangirdas-kazacenko", "erikas-jatkauskas", "edmundas-zlatkus"],
+    specialists: ["mangirdas-kazacenko", "erikas-jatkauskas"],
   },
   faq: [
     {

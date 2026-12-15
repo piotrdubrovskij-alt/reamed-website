@@ -65,7 +65,7 @@ export const plantarinisFascitas: ConditionPage = {
   },
   team: {
     title: "Su kulno skausmu dirba",
-    specialists: ["kotryna-kairyte", "erikas-jatkauskas", "edmundas-zlatkus", "piotr-dubrovskij"],
+    specialists: ["kotryna-kairyte", "erikas-jatkauskas", "piotr-dubrovskij"],
   },
   faq: [
     {

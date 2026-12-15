@@ -72,7 +72,7 @@ export const raumenuPatempimas: ConditionPage = {
   },
   team: {
     title: "Su raumenų traumomis dirba",
-    specialists: ["erikas-jatkauskas", "kotryna-kairyte", "edmundas-zlatkus"],
+    specialists: ["erikas-jatkauskas", "kotryna-kairyte"],
   },
   faq: [
     {

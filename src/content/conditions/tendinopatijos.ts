@@ -84,7 +84,7 @@ export const tendinopatijos: ConditionPage = {
   },
   team: {
     title: "Su sausgyslių skausmu dirba",
-    specialists: ["erikas-jatkauskas", "kotryna-kairyte", "mangirdas-kazacenko", "edmundas-zlatkus"],
+    specialists: ["erikas-jatkauskas", "kotryna-kairyte", "mangirdas-kazacenko"],
   },
   faq: [
     {

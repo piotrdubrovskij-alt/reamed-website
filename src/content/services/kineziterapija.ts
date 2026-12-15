@@ -104,7 +104,7 @@ export const kineziterapija: ServicePage = {
   },
   team: {
     title: "Kineziterapiją atlieka",
-    specialists: ["piotr-dubrovskij", "kotryna-kairyte", "erikas-jatkauskas", "mangirdas-kazacenko", "edmundas-zlatkus"],
+    specialists: ["piotr-dubrovskij", "kotryna-kairyte", "erikas-jatkauskas", "mangirdas-kazacenko"],
     note: "Trys mūsų kineziterapeutai dirba su Lietuvos ledo ritulio ir futbolo rinktinėmis.",
   },
   faq: [

@@ -455,56 +455,6 @@ export const specialists: Specialist[] = [
       '2026.02|Dry Needling TOP30 muscles|David G. Simons Academy, Switzerland',
     ],
   },
-  {
-    slug: "edmundas-zlatkus",
-    name: "Edmundas Zlatkus",
-    nameAccusative: "Edmundą",
-    initials: "EZ",
-    photo: "/photos/specialist-edmundas-zlatkus.jpg",
-    role: "Kineziterapeutas",
-    roleEn: "Physiotherapist",
-    tagline: "Gydomasis masažas, atsistatymas po sporto traumų, grįžimas į sportą",
-    taglineEn: "Therapeutic massage, recovery after sports injuries, return to sport",
-    about: [
-      "Edmundas Zlatkus – kineziterapeutas, 2026 m. baigęs kineziterapijos bakalauro studijas Vilniaus universiteto Medicinos fakultete.",
-      "ReaMed klinikoje jo darbas labiausiai susijęs su gydomuoju masažu ir reabilitacija po sporto traumų: padeda sumažinti skausmą, atkurti judesį ir saugiai grįžti į treniruotes bei kasdienį aktyvumą.",
-    ],
-    aboutEn: [
-      "Edmundas Zlatkus is a physiotherapist who completed his bachelor's studies in physiotherapy at Vilnius University Faculty of Medicine in 2026.",
-      "At ReaMed his work centres on therapeutic massage and rehabilitation after sports injuries: reducing pain, restoring movement and returning safely to training and everyday activity.",
-    ],
-    conditions: [
-      "Sportinės traumos ir atsistatymas po jų",
-      "Raumenų perkrova ir įtampa",
-      "Skausmas po fizinio krūvio",
-      "Grįžimas į sportą po traumos",
-    ],
-    conditionsEn: [
-      "Sports injuries and recovery after them",
-      "Muscle overload and tension",
-      "Pain after physical exertion",
-      "Return to sport after injury",
-    ],
-    expertise: [
-      "Kineziterapija",
-      "Gydomasis masažas",
-      "Sporto kineziterapija",
-      "Atsistatymas po sporto traumų",
-    ],
-    expertiseEn: [
-      "Physiotherapy",
-      "Therapeutic massage",
-      "Sports physiotherapy",
-      "Recovery after sports injuries",
-    ],
-    license: "ASL-17935",
-    education: [
-      "2022–2026 · Kineziterapijos bakalauras, Vilniaus universiteto Medicinos fakultetas",
-    ],
-    educationEn: [
-      "2022–2026 · Bachelor's in Physiotherapy, Vilnius University Faculty of Medicine",
-    ],
-  },
 ];
 
 export function getSpecialistBySlug(slug: string): Specialist | undefined {
