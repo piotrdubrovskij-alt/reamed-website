@@ -68,7 +68,7 @@ export const grizimasISportaPoTraumos: ConditionPage = {
   },
   team: {
     title: "Grįžti į sportą padeda",
-    specialists: ["kotryna-kairyte", "erikas-jatkauskas", "edmundas-zlatkus"],
+    specialists: ["kotryna-kairyte", "erikas-jatkauskas"],
     note: "Po sporto traumų operacijų dažniausiai dirba Kotryna.",
   },
   faq: [

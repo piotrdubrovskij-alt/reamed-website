@@ -76,7 +76,6 @@ export const traumuPrevencija: ConditionPage = {
     specialists: [
       "kotryna-kairyte",
       "erikas-jatkauskas",
-      "edmundas-zlatkus",
       "piotr-dubrovskij"
     ]
   },

@@ -74,7 +74,7 @@ export const slauniesDvigalvioRaumensPatempimas: ConditionPage = {
   },
   team: {
     title: "Su šlaunies raumenų traumomis dirba",
-    specialists: ["kotryna-kairyte", "erikas-jatkauskas", "edmundas-zlatkus"],
+    specialists: ["kotryna-kairyte", "erikas-jatkauskas"],
   },
   faq: [
     {

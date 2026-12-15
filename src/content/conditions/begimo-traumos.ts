@@ -79,7 +79,6 @@ export const begimoTraumos: ConditionPage = {
     specialists: [
       "kotryna-kairyte",
       "erikas-jatkauskas",
-      "edmundas-zlatkus",
       "piotr-dubrovskij"
     ]
   },

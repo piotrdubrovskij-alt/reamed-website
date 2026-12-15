@@ -61,7 +61,7 @@ export const patelofemoralinisSkausmas: ConditionPage = {
   },
   team: {
     title: "Su patelofemoraliniu skausmu dirba",
-    specialists: ["erikas-jatkauskas", "kotryna-kairyte", "edmundas-zlatkus"],
+    specialists: ["erikas-jatkauskas", "kotryna-kairyte"],
   },
   faq: [
     {

@@ -16,13 +16,12 @@ import { formatCount, formatPrice, getPricedService, priceGroups, specialistVisi
 
 const base = (process.argv[2] ?? "http://127.0.0.1:3000").replace(/\/$/, "");
 
-const SPECIALISTS = ["piotr-dubrovskij", "kotryna-kairyte", "mangirdas-kazacenko", "erikas-jatkauskas", "edmundas-zlatkus"];
+const SPECIALISTS = ["piotr-dubrovskij", "kotryna-kairyte", "mangirdas-kazacenko", "erikas-jatkauskas"];
 const SERVICE_LINKS = {
   "piotr-dubrovskij": ["kineziterapija", "sporto-reabilitacija"],
   "kotryna-kairyte": ["sporto-reabilitacija", "pooperacine-reabilitacija"],
   "mangirdas-kazacenko": ["manualine-terapija", "pooperacine-reabilitacija"],
   "erikas-jatkauskas": ["manualine-terapija", "kineziterapija"],
-  "edmundas-zlatkus": ["sporto-reabilitacija", "kineziterapija"],
 };
 
 /** path → { h1, links that must be in the HTML, links that must not } */

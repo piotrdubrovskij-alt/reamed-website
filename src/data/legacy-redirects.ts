@@ -24,6 +24,8 @@ const rules: Array<[string, string]> = [
   ["/kotryna-kairyte/:path*", "/specialistai/kotryna-kairyte"],
   ["/erikas-jatkauskas/:path*", "/specialistai/erikas-jatkauskas"],
   ["/mangirdas-kazacenko/:path*", "/specialistai/mangirdas-kazacenko"],
+  // Edmundas Zlatkus no longer works at ReaMed (Piotr 16.12.2026): his page leads to the team.
+  ["/specialistai/edmundas-zlatkus", "/specialistai"],
   // Image attachments that WordPress published as pages under /specialistai/
   ["/specialistai/_62_9862", "/specialistai"],
   ["/specialistai/axcsgiy7-inettools-net-resize-image", "/specialistai"],

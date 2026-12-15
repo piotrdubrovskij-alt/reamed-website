@@ -64,7 +64,7 @@ export const priekinioKryzminioRaiscioPlysimas: ConditionPage = {
   },
   team: {
     title: "Su kryžminio raiščio traumomis dirba",
-    specialists: ["kotryna-kairyte", "edmundas-zlatkus", "piotr-dubrovskij"],
+    specialists: ["kotryna-kairyte", "piotr-dubrovskij"],
     note: "Po sporto traumų operacijų dažniausiai dirba Kotryna.",
   },
   faq: [

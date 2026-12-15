@@ -82,7 +82,7 @@ export const fizioterapija: ServicePage = {
   },
   team: {
     title: "Fizioterapiją taiko",
-    specialists: ["kotryna-kairyte", "erikas-jatkauskas", "mangirdas-kazacenko", "edmundas-zlatkus", "piotr-dubrovskij"],
+    specialists: ["kotryna-kairyte", "erikas-jatkauskas", "mangirdas-kazacenko", "piotr-dubrovskij"],
   },
   faq: [
     {

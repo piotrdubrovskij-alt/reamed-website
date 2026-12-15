@@ -22,7 +22,6 @@ export const SPECIALIST_SERVICES: Record<SpecialistSlug, readonly [LinkedService
   "kotryna-kairyte": ["sporto-reabilitacija", "pooperacine-reabilitacija"],
   "mangirdas-kazacenko": ["manualine-terapija", "pooperacine-reabilitacija"],
   "erikas-jatkauskas": ["manualine-terapija", "kineziterapija"],
-  "edmundas-zlatkus": ["sporto-reabilitacija", "kineziterapija"],
 };
 
 /** Links for one specialist: [{ href: "/paslaugos/…", label }]. */
