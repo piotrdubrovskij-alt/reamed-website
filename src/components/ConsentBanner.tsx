@@ -3,6 +3,7 @@
 import { startTransition, useEffect, useState } from "react";
 import Link from "next/link";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { captureAds } from "@/lib/booking/ad-attribution";
 import {
   acceptConsent,
   CONSENT_OPEN_EVENT,
@@ -44,10 +45,14 @@ export default function ConsentBanner() {
 
   useEffect(() => {
     const choice = readConsent();
+    captureAds(choice === "granted");
     if (choice === "granted") loadGoogleTag();
     else if (choice === null) startTransition(() => setOpen(true));
 
     const onOpen = () => setOpen(true);
+    const onConsentChange = () => {
+      if (readConsent() !== "granted") captureAds(false);
+    };
     const onClick = (e: MouseEvent) => {
       const link = e.target instanceof Element ? e.target.closest("a[href]") : null;
       const href = link?.getAttribute("href") ?? "";
@@ -58,9 +63,13 @@ export default function ConsentBanner() {
       }
     };
     window.addEventListener(CONSENT_OPEN_EVENT, onOpen);
+    window.addEventListener("storage", onConsentChange);
+    window.addEventListener("pageshow", onConsentChange);
     document.addEventListener("click", onClick, true);
     return () => {
       window.removeEventListener(CONSENT_OPEN_EVENT, onOpen);
+      window.removeEventListener("storage", onConsentChange);
+      window.removeEventListener("pageshow", onConsentChange);
       document.removeEventListener("click", onClick, true);
     };
   }, []);
@@ -69,8 +78,13 @@ export default function ConsentBanner() {
 
   const answer = (granted: boolean) => {
     setOpen(false);
-    if (granted) acceptConsent();
-    else declineConsent();
+    if (granted) {
+      acceptConsent();
+      captureAds(readConsent() === "granted");
+    } else {
+      captureAds(false);
+      declineConsent();
+    }
   };
 
   return (

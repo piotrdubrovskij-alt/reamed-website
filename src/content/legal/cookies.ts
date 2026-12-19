@@ -57,6 +57,11 @@ export const cookiePolicy: Record<"lt" | "en", LegalDoc> = {
                   "Iki 90 dienų",
                 ],
                 [
+                  "reamed-ads-v1 (sessionStorage) – reamed.lt",
+                  "Jums sutikus, kuriant vizito užsakymą klinikos sistemai perduodami „Google Ads“ kampanijos, skelbimų grupės ir skelbimo numeriai. Jei klinikoje įjungta ši apskaita, numeriai su užsakymu susiejami iki 60 dienų nuo jo sukūrimo, paskui ryšys pašalinamas. Taip vertiname, kurie skelbimai paskatino apmokėti registraciją.",
+                  "Šiame naršyklės skirtuke iki 30 min. arba iki sutikimo atšaukimo",
+                ],
+                [
                   "reamed-tracked-* (localStorage) – reamed.lt",
                   "Pažymi, kad apie apmokėtą užsakymą jau pranešta, kad jis nebūtų suskaičiuotas du kartus",
                   "Iki naršyklės duomenų išvalymo",
@@ -141,6 +146,11 @@ export const cookiePolicy: Record<"lt" | "en", LegalDoc> = {
                   "_gcl_* – Google Ads, Google Ireland Limited",
                   "Shows which ads brought calls, enquiries and bookings",
                   "Up to 90 days",
+                ],
+                [
+                  "reamed-ads-v1 (sessionStorage) – reamed.lt",
+                  "With your consent, the website sends the Google Ads campaign, ad group and ad numbers to the clinic system when creating a visit order. When enabled in the clinic system, the link between these numbers and the order is kept for up to 60 days from order creation and then removed. This helps us see which ads led to paid bookings.",
+                  "In this tab for up to 30 minutes or until you withdraw consent",
                 ],
                 [
                   "reamed-tracked-* (localStorage) – reamed.lt",

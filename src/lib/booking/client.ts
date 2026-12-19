@@ -1,3 +1,5 @@
+import { readConsent } from "@/lib/analytics";
+import { ADS_HEADER, adsForHold } from "./ad-attribution";
 import type {
   VoucherBalance,
   VoucherConfig,
@@ -26,9 +28,15 @@ export class BookingError extends Error {
 async function call<T>(method: "GET" | "POST", route: string, body?: unknown): Promise<T> {
   let res: Response;
   try {
+    const headers: Record<string, string> = {};
+    if (body !== undefined) headers["Content-Type"] = "application/json";
+    if (method === "POST" && route === "orders") {
+      const source = adsForHold(readConsent() === "granted");
+      if (source) headers[ADS_HEADER] = source;
+    }
     res = await fetch(`/api/booking/${route}`, {
       method,
-      headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+      headers,
       body: body === undefined ? undefined : JSON.stringify(body),
       credentials: "same-origin",
       cache: "no-store",
