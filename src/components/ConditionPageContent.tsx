@@ -5,7 +5,7 @@ import { getSection, sectionInfo, sectionNeighbours } from "@/content/sections";
 import SectionTopics from "@/components/SectionTopics";
 import LinkedText from "@/components/g/LinkedText";
 import { translations } from "@/lib/translations";
-import { FIRST_VISIT, formatPrice } from "@/data/prices";
+import { FIRST_VISIT, formatPrice, specialistVisit } from "@/data/prices";
 import { getReviews } from "@/data/reviews";
 import {
   ArchPhoto,
@@ -29,6 +29,30 @@ import {
 
 const t = translations.lt;
 
+// Keep the other articles and service pages unchanged during the booking pilot.
+const bookingPilot = new Set([
+  "reabilitacija-po-menisko-operacijos",
+  "reabilitacija-po-kelio-artroskopijos",
+  "reabilitacija-po-kryzminio-raiscio-operacijos",
+  "ciurnos-patempimas",
+]);
+
+function FirstVisitPrices() {
+  const individual = specialistVisit.service;
+  return (
+    <div className="text-small text-graphite flex flex-col gap-1">
+      <p>
+        Pirmasis vizitas –{" "}
+        <span className="whitespace-nowrap">{FIRST_VISIT.duration}, {formatPrice(FIRST_VISIT.price, "lt")}.</span>
+      </p>
+      <p>
+        Individualus vizitas pas Piotrą Dubrovskij –{" "}
+        <span className="whitespace-nowrap">{individual.duration}, {formatPrice(individual.price, "lt")}.</span>
+      </p>
+    </div>
+  );
+}
+
 export default function ConditionPageContent({
   page,
 }: {
@@ -37,6 +61,7 @@ export default function ConditionPageContent({
   // A section's own page (/ka-gydome/kelio-skausmas): it lists the section's topics and leads back to «Ką gydome»,
   // which is the block on the home page, as in the menu (Piotr, 07.11.2026). /ka-gydome stays for breadcrumbs and the sitemap.
   const isSectionPage = page.slug === page.section;
+  const showBooking = bookingPilot.has(page.slug);
   const photos = sectionPhotos(page.section);
   const section = isSectionPage
     ? { title: "Ką gydome", href: "/#ka-gydome" }
@@ -60,6 +85,7 @@ export default function ConditionPageContent({
         }}
         h1={page.hero.h1}
         lead={page.hero.lead}
+        note={showBooking && <FirstVisitPrices />}
       />
 
       {/* What it is */}
@@ -222,6 +248,7 @@ export default function ConditionPageContent({
         title={page.team.title}
         specialists={page.team.specialists}
         note={page.team.note}
+        bookingLinks={showBooking}
       />
 
       <FaqSection faq={page.faq} />
