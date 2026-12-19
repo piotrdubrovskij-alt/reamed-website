@@ -7,9 +7,11 @@ import {
   acceptConsent,
   CONSENT_OPEN_EVENT,
   declineConsent,
+  isBookingLink,
   loadGoogleTag,
   readConsent,
   track,
+  trackBooking,
 } from "@/lib/analytics";
 
 const copy = {
@@ -51,6 +53,9 @@ export default function ConsentBanner() {
       const href = link?.getAttribute("href") ?? "";
       if (href.startsWith("tel:")) track("phone_click");
       else if (href.startsWith("mailto:")) track("email_click");
+      else if (link && !link.hasAttribute("download") && isBookingLink(href, window.location.href)) {
+        trackBooking("booking_click");
+      }
     };
     window.addEventListener(CONSENT_OPEN_EVENT, onOpen);
     document.addEventListener("click", onClick, true);
