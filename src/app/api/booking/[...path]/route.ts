@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { ADS_HEADER, validAdsHeader } from "@/lib/booking/ad-attribution";
 
 /**
  * The only door between the browser and the clinic system's website API
@@ -91,6 +92,10 @@ async function handle(req: NextRequest, params: Promise<{ path: string[] }>): Pr
     "X-Website-Key": cfg.key,
     Accept: matched.file ? `${matched.file}, application/json` : "application/json",
   };
+  if (method === "POST" && route === "orders") {
+    const source = validAdsHeader(req.headers.get(ADS_HEADER));
+    if (source) headers[ADS_HEADER] = source;
+  }
   const ip = clientIp(req);
   if (ip) headers["X-Website-Client-Ip"] = ip;
   const session = req.cookies.get(SESSION_COOKIE)?.value;
