@@ -6,7 +6,7 @@ import type { LegalDoc } from "@/components/legal/LegalDocument";
 export const privacyPolicy: Record<"lt" | "en", LegalDoc> = {
   lt: {
     title: "Privatumo politika",
-    edition: "MB „Kineziterapija“ · Redakcija 2026-11-22",
+    edition: "MB „Kineziterapija“ · Redakcija 2026-12-19",
     sections: [
       {
         h: "Kam skirta ši politika",
@@ -265,7 +265,7 @@ export const privacyPolicy: Record<"lt" | "en", LegalDoc> = {
         id: "slapukai",
         blocks: [
           {
-            p: "Naršyklėje saugoma pasirinkta svetainės kalba, jūsų sprendimas dėl slapukų, o prisijungus – sesijos slapukas. Statistikos ir reklamos matavimo slapukai naudojami tik gavus jūsų sutikimą. Išsamus sąrašas pateiktas [ReaMed slapukų politikoje](/slapukai).",
+            p: "Naršyklėje saugoma pasirinkta svetainės kalba, jūsų sprendimas dėl slapukų, o prisijungus – sesijos slapukas. Statistikos ir reklamos matavimo slapukai naudojami tik gavus jūsų sutikimą. Skaičiuojame, kiek lankytojų paspaudžia registracijos mygtuką ir kuriuos registracijos bei mokėjimo žingsnius pasiekia. Šių veiksmų statistikai neperduodame, kokį specialistą, paslaugą ar laiką pasirinkote. Išsamus sąrašas pateiktas [ReaMed slapukų politikoje](/slapukai).",
           },
           {
             p: "Aktuali privatumo informacija skelbiama reamed.lt/privatumas. Esminius tvarkymo pakeitimus paaiškiname prieš juos taikydami. Ankstesnių redakcijų archyvą ir informaciją apie konkrečiam dokumentui taikytą redakciją galima gauti info@reamed.lt. Nauja politika nekeičia anksčiau pasirašytų dokumentų ar pirkimo sąlygų atgaline data.",
@@ -276,7 +276,7 @@ export const privacyPolicy: Record<"lt" | "en", LegalDoc> = {
   },
   en: {
     title: "Privacy policy",
-    edition: "MB Kineziterapija · Version of 22 November 2026",
+    edition: "MB Kineziterapija · Version of 19 December 2026",
     sections: [
       {
         h: "Who this policy is for",
@@ -537,7 +537,7 @@ export const privacyPolicy: Record<"lt" | "en", LegalDoc> = {
         id: "slapukai",
         blocks: [
           {
-            p: "Your browser stores the chosen website language, your cookie decision and, after you sign in, a session cookie. Statistics and ad measurement cookies are used only with your consent. The full list is in the [ReaMed cookie policy](/slapukai).",
+            p: "Your browser stores the chosen website language, your cookie decision and, after you sign in, a session cookie. Statistics and ad measurement cookies are used only with your consent. We count clicks on booking links and measure how far visitors get through booking and payment. These step counts do not include your choice of specialist, service or appointment time. The full list is in the [ReaMed cookie policy](/slapukai).",
           },
           {
             p: "The current privacy information is published at reamed.lt/privatumas. We explain material processing changes before applying them. An archive of earlier versions and information on the version applied to a specific document are available from info@reamed.lt. A new policy does not retroactively change previously signed documents or purchase terms.",

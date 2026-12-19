@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ArrowLeft, ArrowRight, CalendarDays, Check, Phone, Plus, X } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { specialists } from "@/lib/specialists";
+import { trackBooking } from "@/lib/analytics";
 import { api } from "@/lib/booking/client";
 import { bookingCopy } from "@/lib/booking/copy";
 import { suggestEmail } from "@/lib/booking/email-hint";
@@ -213,6 +214,23 @@ export default function BookingContent() {
   const service =
     serviceOptions.find((s) => s.id === serviceId) ?? (serviceOptions.length === 1 ? serviceOptions[0] : null);
 
+  // A deep link can preselect both steps. A single compatible service is also
+  // selected automatically. Record the first automatic resolution separately
+  // from real changes, never during render or again on a catalogue refresh.
+  const resolved = useRef({ specialist: false, service: false });
+  const specialistReady = Boolean(visitType && specialistId && serviceOptions.length);
+  const serviceReady = Boolean(service);
+  useEffect(() => {
+    if (specialistReady && !resolved.current.specialist) {
+      resolved.current.specialist = true;
+      trackBooking("booking_specialist_auto");
+    }
+    if (serviceReady && !resolved.current.service) {
+      resolved.current.service = true;
+      trackBooking("booking_service_auto");
+    }
+  }, [specialistReady, serviceReady]);
+
   const total = cart.reduce((sum, line) => sum + line.amountCents, 0);
   const specialistName = (id: string) =>
     services.flatMap((s) => s.specialists).find((p) => p.id === id)?.name ?? "";
@@ -223,6 +241,7 @@ export default function BookingContent() {
 
   const chooseVisitType = (type: VisitType) => {
     if (type === visitType) return;
+    trackBooking("booking_visit_type_selected");
     setVisitType(type);
     setServiceId(null);
     setSlot(null);
@@ -345,6 +364,7 @@ export default function BookingContent() {
         acceptedTerms: true,
         invoice: invoiceInput(invoice),
       });
+      trackBooking("booking_order_created");
       setOrder(held);
       setHeldFor(payloadKey);
       return held;
@@ -381,6 +401,7 @@ export default function BookingContent() {
     setError(null);
     try {
       const { checkoutUrl } = await api.pay(held.id);
+      if (checkoutUrl) trackBooking("booking_payment_started");
       window.location.assign(checkoutUrl);
     } catch (e) {
       setError(errorText(e, lang));
@@ -527,6 +548,10 @@ export default function BookingContent() {
                               type="button"
                               aria-pressed={chosen}
                               onClick={() => {
+                                if (!chosen) {
+                                  resolved.current.specialist = true;
+                                  trackBooking("booking_specialist_selected");
+                                }
                                 setSpecialistId(id);
                                 setSlot(null);
                               }}
@@ -578,6 +603,10 @@ export default function BookingContent() {
                                   type="button"
                                   aria-pressed={chosen}
                                   onClick={() => {
+                                    if (!chosen) {
+                                      resolved.current.service = true;
+                                      trackBooking("booking_service_selected");
+                                    }
                                     setServiceId(option.id);
                                     setSlot(null);
                                   }}
@@ -607,7 +636,10 @@ export default function BookingContent() {
                         specialistId={specialistId}
                         lang={lang}
                         selected={slot}
-                        onPick={setSlot}
+                        onPick={(next) => {
+                          if (slot?.start !== next.start) trackBooking("booking_slot_selected");
+                          setSlot(next);
+                        }}
                       />
                       {slot && (
                         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white p-4">

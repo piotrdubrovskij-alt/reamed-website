@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { CalendarDays, Check, MapPin } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { trackOnce } from "@/lib/analytics";
+import { trackBooking, trackOnce } from "@/lib/analytics";
 import { api, BookingError } from "@/lib/booking/client";
 import { bookingCopy } from "@/lib/booking/copy";
 import { money, visitWhen } from "@/lib/booking/format";
@@ -83,6 +83,7 @@ export default function ResultContent() {
     setError(null);
     try {
       const { checkoutUrl } = await api.pay(orderId);
+      if (checkoutUrl) trackBooking("booking_payment_retry");
       window.location.assign(checkoutUrl);
     } catch (e) {
       setError(errorText(e, lang));

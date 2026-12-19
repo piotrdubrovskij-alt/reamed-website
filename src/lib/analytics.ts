@@ -7,6 +7,7 @@
  * Google Ads 564-428-8303, and the Ads conversions are imported from its key events.
  *
  * Events we send ourselves (page views come from the tag; enhanced measurement follows client-side navigation):
+ * - booking_* — booking link clicks and progress, without any form values or IDs;
  * - phone_click, email_click — any tel: / mailto: link on the site (ConsentBanner listens on the document);
  * - generate_lead — the /registracija and /kontaktai forms after the server accepted them;
  * - purchase — a booking the clinic system reports as paid (order id, sum, EUR; no names, no services);
@@ -123,6 +124,51 @@ function clearGoogleCookies() {
 /** Opens the consent banner again (footer «Slapukų nustatymai», privacy policy). */
 export function openConsentSettings() {
   window.dispatchEvent(new Event(CONSENT_OPEN_EVENT));
+}
+
+/** Booking steps are ordinary GA4 events. Only the existing paid purchase is a sale. */
+type BookingEvent =
+  | "booking_click"
+  | "booking_visit_type_selected"
+  | "booking_specialist_selected"
+  | "booking_specialist_auto"
+  | "booking_service_selected"
+  | "booking_service_auto"
+  | "booking_slot_selected"
+  | "booking_order_created"
+  | "booking_payment_started"
+  | "booking_payment_retry";
+
+/** Count only the action. Never pass the actual choice, form, order ID, link or appointment. */
+export function trackBooking(event: BookingEvent) {
+  try {
+    if (!tagLoaded || !window.gtag || readConsent() !== "granted") return;
+    // Override the tag's page context for these events. A page URL can include a
+    // specialist, condition, query string or a signed order link, even in the referrer.
+    const section = window.location.pathname.split("/")[1];
+    const page = ["ka-gydome", "paslaugos", "specialistai", "kainos", "rezervacija", "kontaktai"].includes(section)
+      ? section
+      : "";
+    track(event, {
+      send_to: GA_MEASUREMENT_ID,
+      page_location: window.location.origin + "/" + page,
+      page_referrer: "",
+      page_title: "ReaMed",
+    });
+  } catch {
+    // Metrics must never interrupt a selection, a successful hold or the payment redirect.
+  }
+}
+
+/** Covers both languages, nested icons and prefilled links. No order, terms or management links. */
+export function isBookingLink(href: string, base: string): boolean {
+  if (!href || href.startsWith("#") || href.startsWith("?")) return false;
+  try {
+    const url = new URL(href, base);
+    return url.origin === new URL(base).origin && /^\/rezervacija\/?$/.test(url.pathname);
+  } catch {
+    return false;
+  }
 }
 
 type Params = Record<string, string | number>;
