@@ -8,7 +8,8 @@ registerHooks({
   },
 });
 const {
-  GA_MEASUREMENT_ID, acceptConsent, declineConsent, enterForm, isBookingLink, leaveForm, track, trackBooking, trackOnce,
+  GA_MEASUREMENT_ID, acceptConsent, declineConsent, enterForm, isBookingLink, keepUnfinished, leaveForm, loadGoogleTag,
+  stopAnalytics, track, trackBooking, trackOnce,
   trackPageView,
 } = await import("../src/lib/analytics.ts");
 
@@ -211,5 +212,67 @@ assert.equal(views().length, seen + 2);
 leaveForm();
 declineConsent();
 
+// Consent withdrawn. Without a booking in progress the page reloads, as before. With an unfinished form it
+// stays: Google's own switch is set, cookies go, and this document sends and loads nothing more, also after
+// consent is given again (no second tag, no repeated views). Last block: the silence lasts until a page load.
+let reloads = 0;
+at("/paslaugos/test-only");
+window.location.reload = () => { reloads += 1; };
+const disabled = () => window["ga-disable-" + GA_MEASUREMENT_ID];
+delete window["ga-disable-" + GA_MEASUREMENT_ID]; // The earlier withdrawals above "reloaded" the page.
+acceptConsent();
+assert.equal(disabled(), undefined);
+declineConsent();
+assert.equal(reloads, 1);
+assert.equal(disabled(), true);
+delete window["ga-disable-" + GA_MEASUREMENT_ID]; // What the reload does.
+const done = keepUnfinished();
+done(); done(); // Taking the mark back twice counts once.
+acceptConsent();
+declineConsent();
+assert.equal(reloads, 2, "a finished form does not hold the page");
+delete window["ga-disable-" + GA_MEASUREMENT_ID];
+
+window.location.reload = () => { reloads += 1; };
+acceptConsent();
+const release = keepUnfinished();
+enterForm(7);
+document.cookie = "_ga=GA1.1.test; _ga_MLXMMHFZZY=GS1.1.test; _gcl_au=1.1.test; reamed=keep";
+const cleared = [];
+Object.defineProperty(document, "cookie", { configurable: true, get: () => "_ga=GA1.1.test; _gcl_au=1.1.test; reamed=keep", set: value => cleared.push(value) });
+const tags = scripts.length, sent = commands.length;
+stopAnalytics(); // As from another tab: the storage event calls this.
+storage.set("reamed-consent", JSON.stringify({ choice: "denied", at: new Date().toISOString() }));
+assert.equal(reloads, 2, "an unfinished booking is not reloaded");
+assert.equal(disabled(), true);
+assert.deepEqual(Array.from(commands.at(-1)).slice(0, 2), ["consent", "update"]);
+assert.equal(commands.at(-1)[2].analytics_storage, "denied");
+assert.equal(commands.at(-1)[2].ad_storage, "denied");
+assert.ok(cleared.some(c => c.startsWith("_ga=;")) && cleared.some(c => c.startsWith("_gcl_au=;")));
+assert.ok(!cleared.some(c => c.startsWith("reamed=")));
+// A repeated withdrawal may repeat the denial to the tag; nothing else may follow.
+const besidesDenial = () => commands.filter(c => !(c[0] === "consent" && c[1] === "update" && c[2].analytics_storage === "denied" && c[2].ad_storage === "denied")).length;
+assert.equal(commands.length, sent + 1);
+const quiet = besidesDenial();
+const nothing = label => {
+  trackBooking("booking_slot_selected"); track("phone_click"); trackPageView(); enterForm(7); leaveForm(); enterForm(8);
+  trackOnce("purchase-quiet-" + label, "purchase", purchase); loadGoogleTag();
+  assert.equal(besidesDenial(), quiet, label);
+  assert.equal(scripts.length, tags, label);
+  assert.equal(disabled(), true, label);
+};
+nothing("after the withdrawal");
+declineConsent();
+nothing("withdrawn again");
+assert.equal(reloads, 2);
+acceptConsent();
+nothing("consent given again in the same document");
+acceptConsent();
+nothing("and once more");
+release();
+nothing("the form is finished, the document stays quiet until the next load");
+declineConsent();
+assert.equal(reloads, 2, "nothing left to reload for");
+
 assert.doesNotMatch(JSON.stringify(commands), /hidden|rm_|22980271360|206516771967|834614875145|gclid|utm_/);
-console.log("PASS: consent, anonymous page views, Google and AI-assistant channels, booking child paths, one form view per form, 10 booking events, purchase deduplication and tag failure");
+console.log("PASS: consent, anonymous page views, Google and AI-assistant channels, booking child paths, one form view per form, 10 booking events, purchase deduplication, tag failure, withdrawal with an unfinished booking");

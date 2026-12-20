@@ -66,6 +66,10 @@ function saveConsent(choice: Consent) {
 }
 
 let tagLoaded = false;
+/** Consent was withdrawn while a booking was unfinished: this document sends nothing more, whatever is pressed later. */
+let silenced = false;
+/** Booking forms on this page with something to lose (a chosen time, the contacts step, a held order). */
+let unfinished = 0;
 const sections = new Set(["ka-gydome", "paslaugos", "specialistai", "kainos", "rezervacija", "kontaktai"]);
 const FORM_PATH = "/rezervacija";
 // The result, the order by its link, the account and the rules are not the form. A fixed list of their
@@ -159,7 +163,7 @@ export function trackPageView(entry = false) {
 
 /** Loads the Google tag. Call only after consent. */
 export function loadGoogleTag() {
-  if (tagLoaded || typeof window === "undefined" || readConsent() !== "granted") return;
+  if (tagLoaded || silenced || typeof window === "undefined" || readConsent() !== "granted") return;
   tagLoaded = true;
   window.dataLayer = window.dataLayer || [];
   // gtag.js reads the arguments object itself, so this must stay a plain function, not an arrow with an array.
@@ -202,10 +206,31 @@ export function declineConsent() {
   stopAnalytics();
 }
 
+/**
+ * A booking form with something to lose is on this page (BookingContent, on /rezervacija and in the panel).
+ * Returns the function that takes the mark back.
+ */
+export function keepUnfinished() {
+  unfinished += 1;
+  let kept = true;
+  return () => {
+    if (kept) unfinished -= 1;
+    kept = false;
+  };
+}
+
+/**
+ * The tag was loaded in this document and consent is withdrawn. Normally the page reloads, which removes the
+ * tag from memory. With an unfinished booking the page stays (a reload would lose the form, and the clinic
+ * system would keep the held time): Google's own switch `ga-disable-<ID>` and the denied consent stop the tag,
+ * and this document sends and loads nothing more until the next ordinary page load, even if consent is given
+ * again meanwhile. So no second tag and no repeated views.
+ */
 export function stopAnalytics() {
   const loaded = tagLoaded;
   tagLoaded = false;
   try {
+    if (loaded) (window as unknown as Record<string, unknown>)[`ga-disable-${GA_MEASUREMENT_ID}`] = true;
     window.gtag?.("consent", "update", {
       analytics_storage: "denied",
       ad_storage: "denied",
@@ -214,7 +239,10 @@ export function stopAnalytics() {
     });
   } finally {
     clearGoogleCookies();
-    if (loaded) window.location.reload();
+    if (loaded) {
+      if (unfinished > 0) silenced = true;
+      else window.location.reload();
+    }
   }
 }
 

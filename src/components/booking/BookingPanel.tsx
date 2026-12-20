@@ -236,7 +236,7 @@ function Kept({ status, className }: { status: FormStatus; className?: string })
   return (
     <p className={className}>
       {status.start !== null && (
-        <span className="block tabular-nums">
+        <span className="block tabular-nums tight:hidden">
           {longDate(status.start, lang)}, {clockTime(status.start, lang)}
           {status.who && ` · ${status.who}`}
         </span>
@@ -338,7 +338,9 @@ function Panel({ session, open, status, other, trigger, fold, onContinue, onNew,
   );
 }
 
-/** The folded, unfinished form: a bar at the bottom of every page of this tab until it is continued or dropped. */
+/** The folded, unfinished form: a bar at the bottom of every page of this tab until it is continued or dropped.
+ * On a low screen with the cookie banner under it (`tight:`, globals.css) only the deadline and «Tęsti» stay;
+ * the rest is back once the banner is answered, and in the form itself. */
 export function BookingResume() {
   const store = useContext(StoreContext);
   const { lang } = useLanguage();
@@ -352,18 +354,17 @@ export function BookingResume() {
     <section
       data-booking-resume
       aria-label={c.resumeTitle}
-      className="pointer-events-auto mx-auto desk:mx-0 w-full max-w-[760px] rounded-[20px] bg-graphite p-4 desk:px-5 text-white [--focus-ring:var(--color-mint)] flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5"
+      className="pointer-events-auto mx-auto desk:mx-0 w-full max-w-[760px] rounded-[20px] bg-graphite p-4 desk:px-5 tight:p-3 tight:pl-4 text-white [--focus-ring:var(--color-mint)] flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5 tight:flex-row tight:items-center"
     >
       <div className="flex-1 text-small text-on-dark" role="status">
-        <p className="text-body font-medium text-white">{c.resumeTitle}</p>
-        {sure ? (
-          <p>
+        <p className={`text-body font-medium text-white ${held || status.expired ? "tight:hidden" : ""}`}>{c.resumeTitle}</p>
+        {sure && (
+          <p className="tight:hidden">
             {c.resumeDiscardAsk}
             {held && ` ${c.resumeDiscardHeld(clockTime(status.heldUntil!, lang))}`}
           </p>
-        ) : (
-          <Kept status={status} />
         )}
+        <Kept status={status} className={sure ? "hidden tight:block" : undefined} />
         {status.busy && <p>{c.resumeWait}</p>}
       </div>
       <div className="flex flex-wrap items-center gap-x-5 gap-y-1 sm:shrink-0">
@@ -373,7 +374,7 @@ export function BookingResume() {
         <button
           type="button"
           disabled={status.busy}
-          className="link-action inline-flex items-center min-h-11 text-small cursor-pointer disabled:opacity-40"
+          className="link-action inline-flex items-center min-h-11 text-small cursor-pointer disabled:opacity-40 tight:hidden"
           onClick={() => (sure ? store.discard() : setAsking(session.id))}
         >
           {sure ? c.resumeDiscardYes : c.resumeDiscard}

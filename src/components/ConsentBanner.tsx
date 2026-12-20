@@ -106,6 +106,7 @@ export default function ConsentBanner() {
 
   return (
     <section
+      data-consent
       aria-label={c.label}
       className="pointer-events-none"
     >

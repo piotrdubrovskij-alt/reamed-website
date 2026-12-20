@@ -1,5 +1,15 @@
 @import "tailwindcss";
 
+/* `tight:` — a low screen (up to 600 px high, such as 375×560) where the cookie banner stands under the bar of an unfinished
+   booking: the bar keeps only the deadline and «Tęsti» (BookingResume), both banner buttons stay in reach. */
+@custom-variant tight {
+  @media (max-height: 600px) {
+    [data-dock]:has([data-consent]) & {
+      @slot;
+    }
+  }
+}
+
 @theme inline {
   --font-sans: var(--font-onest);
 
@@ -207,5 +217,16 @@ html {
       padding-top: 7rem;
       padding-bottom: 7rem;
     }
+  }
+}
+
+/* The bar of an unfinished booking is fixed to the bottom of the screen: the footer's last line
+   («Slapukų nustatymai») must be able to scroll out from under it. */
+body:has([data-booking-resume]) footer {
+  padding-bottom: 13.5rem;
+}
+@media (min-width: 40rem) {
+  body:has([data-booking-resume]) footer {
+    padding-bottom: 9.5rem;
   }
 }

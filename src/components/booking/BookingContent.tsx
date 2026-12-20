@@ -7,7 +7,7 @@ import { useSearchParams } from "next/navigation";
 import { ArrowLeft, ArrowRight, CalendarDays, Check, Phone, Plus, X } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { specialists } from "@/lib/specialists";
-import { trackBooking } from "@/lib/analytics";
+import { keepUnfinished, trackBooking } from "@/lib/analytics";
 import { api } from "@/lib/booking/client";
 import { bookingCopy } from "@/lib/booking/copy";
 import { suggestEmail } from "@/lib/booking/email-hint";
@@ -535,6 +535,9 @@ export default function BookingContent({ scope }: { scope?: BookingScope }) {
   useEffect(() => {
     report?.({ dirty, busy: busy !== null, start: firstStart, who, heldUntil, expired });
   }, [report, dirty, busy, firstStart, who, heldUntil, expired]);
+
+  // Consent withdrawn (here or in another tab) must not reload a page with an unfinished booking.
+  useEffect(() => (dirty ? keepUnfinished() : undefined), [dirty]);
 
   // A reload or a closed tab loses the form, while the system keeps the time until the hold ends: ask first.
   const guard = heldUntil !== null && !expired;
