@@ -26,6 +26,8 @@ function statusOf(item: OrderItem, now: number, lang: Language): { label: string
   const c = bookingCopy[lang];
   if (item.status === "canceled") return { label: c.statusCanceled, done: true };
   if (item.status === "paid_conflict") return { label: c.statusConflict, done: true };
+  if (item.status === "expired") return { label: c.resultExpired, done: true };
+  if (item.status !== "confirmed") return { label: c.resultPending, done: true };
   if (item.end <= now) return { label: c.statusPast, done: true };
   return { label: c.statusConfirmed, done: false };
 }
@@ -147,7 +149,7 @@ export default function OrderItems({
                       </Button>
                     </>
                   )}
-                  {status.done && SPECIALIST_SLUGS[item.specialistId] && (
+                  {status.done && item.status !== "paid_conflict" && SPECIALIST_SLUGS[item.specialistId] && (
                     <Link
                       href={`/rezervacija?specialistas=${SPECIALIST_SLUGS[item.specialistId]}&paslauga=${encodeURIComponent(item.serviceId)}`}
                       className="inline-flex min-h-11 items-center gap-2 rounded-full px-4 py-2 text-small font-medium text-ink hover:bg-ground-hover"

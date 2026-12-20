@@ -1,8 +1,10 @@
+import { BookingLink } from "@/components/booking/BookingPanel";
+import type { BookingScope } from "@/lib/booking/options";
 import Image from "next/image";
 import type { ProcedurePhoto } from "@/lib/procedure-photos";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ChevronDown, Phone } from "lucide-react";
+import { ArrowDown, ChevronDown, Phone } from "lucide-react";
 import { sourceHref, type Source } from "@/content/conditions/types";
 import type { Review, SpecialistSlug } from "@/data/reviews";
 import { GOOGLE_REVIEWS } from "@/data/reviews";
@@ -34,40 +36,75 @@ export function Dots({ items, dark = false }: { items: string[]; dark?: boolean 
 }
 
 /** First screen: back link, title, direct answer, booking. No specialist photo here (Piotr, 07.11.2026):
- *  the circle read like a passport photo. If a photo comes back, it is an arch as on the home page. */
+ *  the circle read like a passport photo. If a photo comes back, it is an arch as on the home page.
+ *  One button: it opens the booking panel on this page with the earliest times of the page's team.
+ *  With `facts`, from 1024 px the title and text stand left, prices and the button right; the phone order stays. */
 export function PageHero({
   back,
   h1,
   lead,
   note,
+  scope,
+  facts,
+  picker = false,
 }: {
   back: { href: string; label: string };
   h1: string;
   lead: string;
+  /** Who can be booked from this page (src/lib/booking/options.ts). */
+  scope: BookingScope;
+  /** Price lines and the address between the text and the button (service pages with `hero.firstVisit`). */
+  facts?: ReactNode;
+  /** A link down to the operation picker (#operacijos). */
+  picker?: boolean;
   /** Optional words under the booking button (service pages). Other pages leave it out and look as before. */
   note?: ReactNode;
 }) {
+  const stack = "flex flex-col gap-6 desk:gap-7";
   return (
     <section aria-labelledby="h1" className="bg-ground">
       <div className="wrap pt-8 pb-16 desk:pt-14 desk:pb-24">
-        <div className="flex flex-col gap-6 desk:gap-7 desk:max-w-[800px]">
-          <Link href={back.href} className="self-start inline-flex items-center min-h-11 text-small font-medium text-graphite no-underline hover:text-ink">
-            ← {back.label}
-          </Link>
-          <h1 id="h1" className="text-h1-m desk:text-h1 text-balance">
-            {h1}
-          </h1>
-          <p className="max-w-[52ch] text-lead-m desk:text-lead">{lead}</p>
-          <div className="flex flex-wrap items-center gap-x-7 gap-y-4">
-            <Link href="/rezervacija" className="btn btn-dark w-full sm:w-auto">
-              Registruotis vizitui
+        <div
+          className={`${stack} ${facts ? "lg:grid lg:grid-cols-2 lg:items-end lg:gap-x-[72px]" : "desk:max-w-[800px]"}`}
+        >
+          <div className={stack}>
+            <Link
+              href={back.href}
+              className="self-start inline-flex items-center min-h-11 text-small font-medium text-graphite no-underline hover:text-ink"
+            >
+              ← {back.label}
             </Link>
-            <a href={t.contact.phoneHref} className="link-action inline-flex items-center gap-2.5 min-h-11 text-body">
-              <Phone size={20} aria-hidden="true" />
-              {t.contact.phone}
-            </a>
+            <h1 id="h1" className="text-h1-m desk:text-h1 text-balance">
+              {h1}
+            </h1>
+            <p className="max-w-[52ch] text-lead-m desk:text-lead">{lead}</p>
           </div>
-          {note}
+          <div className={stack}>
+            {facts}
+            <div className="flex flex-wrap items-center gap-x-7 gap-y-3">
+              <BookingLink
+                scope={{ ...scope, nearest: true }}
+                className="btn btn-dark w-full sm:w-auto"
+              />
+              <a
+                href={t.contact.phoneHref}
+                className="link-action inline-flex items-center gap-2.5 min-h-11 text-body"
+              >
+                <Phone size={20} aria-hidden="true" />
+                {t.contact.phone}
+              </a>
+              {picker && (
+                <a
+                  href="#operacijos"
+                  className="link-action inline-flex items-center gap-2 min-h-11 text-body"
+                >
+                  Pasirinkti operaciją ar lūžį
+                  <ArrowDown size={16} aria-hidden="true" />
+                </a>
+              )}
+            </div>
+            {note}
+          </div>
         </div>
       </div>
     </section>
@@ -138,19 +175,34 @@ export function TeamSection({
   specialists,
   note,
   catalogLink = false,
+  scope,
+  lead,
 }: {
   title: string;
   specialists: SpecialistSlug[];
   note?: string;
   /** "Pasirinkti kineziterapeutą" → /specialistai under the photos (service pages). */
   catalogLink?: boolean;
+  /** «Rinktis laiką» under each specialist opens the booking panel with that person and this page's visits. */
+  scope: BookingScope;
+  /** Paragraphs under the title, as on the home page; the specialists then show their short line, not the role. */
+  lead?: string[];
 }) {
   return (
     <section aria-labelledby="komanda-h" className="bg-graphite text-white section-y [--focus-ring:var(--color-mint)]">
       <div className="wrap">
-        <h2 id="komanda-h" className={`${h2} text-mint mb-10 desk:mb-14`}>
-          {title}
-        </h2>
+        <div className="mb-10 desk:mb-14">
+          <h2 id="komanda-h" className={`${h2} text-mint`}>
+            {title}
+          </h2>
+          {lead && (
+            <div className="mt-4 flex flex-col gap-3 max-w-[52ch] text-lead-m desk:text-lead text-on-dark">
+              {lead.map((p) => (
+                <p key={p}>{p}</p>
+              ))}
+            </div>
+          )}
+        </div>
         <ul className="grid grid-cols-2 gap-x-3.5 gap-y-7 md:grid-cols-4 md:gap-6">
           {specialists.map((slug) => {
             const p = getSpecialistBySlug(slug);
@@ -169,8 +221,14 @@ export function TeamSection({
                   <span className="text-body md:text-lead font-medium group-hover:underline group-hover:decoration-mint group-hover:decoration-2 group-hover:underline-offset-[5px]">
                     {SPECIALIST_NAMES[slug]}
                   </span>
-                  <span className="text-small text-on-dark">{p.role}</span>
+                  <span className="text-small text-on-dark">
+                    {lead ? p.tagline : p.role}
+                  </span>
                 </Link>
+                <BookingLink
+                  scope={{ ...scope, specialist: slug }}
+                  className="link-action mt-1 inline-flex items-center min-h-11 text-small"
+                />
               </li>
             );
           })}

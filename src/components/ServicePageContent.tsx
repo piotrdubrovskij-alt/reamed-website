@@ -1,11 +1,14 @@
 import Link from "next/link";
+import { MapPin } from "lucide-react";
+import OperationPicker from "@/components/OperationPicker";
+import { translations } from "@/lib/translations";
 import { servicePhotos } from "@/lib/procedure-photos";
 import type { ServicePage } from "@/content/services/types";
-import { getConditionPage } from "@/content/conditions";
+import { getConditionPage, operationAreas } from "@/content/conditions";
 import { formatPrice, getPricedService } from "@/data/prices";
 import LinkedText from "@/components/g/LinkedText";
 import { getReviews } from "@/data/reviews";
-import { Service } from "@/components/prices/PriceLines";
+import { PriceRow, Service } from "@/components/prices/PriceLines";
 import {
   ArchPhoto,
   Dots,
@@ -24,12 +27,39 @@ import {
 // Service page (/paslaugos/<slug>), mockup G: the same blocks as the problem pages, in the order a person
 // choosing a service asks: what it is, what it helps with, how a visit goes, methods and time, price,
 // when it does not fit, who does it, questions, sources. Server component, Lithuanian only for now.
+// Three optional things come from the page's data (src/content/services/types.ts): `hero.firstVisit` (the first
+// screen says what the first visit gives, with prices and the address), `team.first` (the team right after the
+// first screen) and `picker` (the operation picker above «Kas tai yra»).
 
 export default function ServicePageContent({ page }: { page: ServicePage }) {
   const photos = servicePhotos(page.slug);
+  const scope = { team: page.team.specialists, service: page.slug };
+  const { firstVisit } = page.hero;
+  const { first } = page.team;
+  const team = (
+    <TeamSection
+      title={first?.title ?? page.team.title}
+      lead={first?.lead}
+      note={first ? undefined : page.team.note}
+      specialists={page.team.specialists}
+      scope={scope}
+      catalogLink
+    />
+  );
   const reviews = page.reviews ? getReviews({ service: page.reviews }) : [];
+  // The picker already links to every operation: «Plačiau apie būkles» and «Susiję puslapiai» do not repeat them.
+  const areas = page.picker ? operationAreas() : null;
+  const picked = new Set(
+    areas?.flatMap((a) =>
+      a.groups.flatMap((g) =>
+        g.topics.map((topic) => `/ka-gydome/${topic.slug}`),
+      ),
+    ),
+  );
   const conditions = page.helps.pages.flatMap((slug) => {
-    const p = getConditionPage(slug);
+    const p = picked.has(`/ka-gydome/${slug}`)
+      ? undefined
+      : getConditionPage(slug);
     return p ? [p] : [];
   });
   const prices = page.price.lines.map(getPricedService);
@@ -40,17 +70,25 @@ export default function ServicePageContent({ page }: { page: ServicePage }) {
       <PageHero
         back={{ href: "/#paslaugos", label: "Paslaugos" }}
         h1={page.hero.h1}
-        lead={page.hero.lead}
-        note={<HeroNote hero={page.hero} />}
+        lead={firstVisit ?? page.hero.lead}
+        scope={scope}
+        facts={
+          firstVisit && <VisitFacts choices={page.hero.visitChoices ?? []} />
+        }
+        picker={page.picker}
+        note={!firstVisit && <HeroNote hero={page.hero} />}
       />
+      {first && team}
 
-      {/* What it is */}
+      {/* The operation picker, then what it is: one paper band, as a section page with its topics. */}
       <section aria-labelledby="kas-tai-h" className="bg-paper section-y">
-        <div className={`wrap ${twoCols}`}>
+        {areas && <OperationPicker areas={areas} />}
+        <div className={`wrap ${twoCols} ${areas ? "mt-16 desk:mt-24" : ""}`}>
           <h2 id="kas-tai-h" className={h2}>
             {page.about.title ?? "Kas tai yra"}
           </h2>
           <div className="flex flex-col gap-5 max-w-[62ch]">
+            {firstVisit && <p>{page.hero.lead}</p>}
             {page.about.paragraphs.map((p) => (
               <p key={p}>{p}</p>
             ))}
@@ -178,14 +216,54 @@ export default function ServicePageContent({ page }: { page: ServicePage }) {
         items={page.limits.items}
       />
 
-      <TeamSection title={page.team.title} specialists={page.team.specialists} note={page.team.note} catalogLink />
+      {!first && team}
 
       <FaqSection faq={page.faq} />
 
       <ReviewsSection reviews={reviews} />
 
-      <SourcesSection sources={page.sources} reviewed={page.reviewed} related={page.related} />
+      <SourcesSection
+        sources={page.sources}
+        reviewed={page.reviewed}
+        related={page.related.filter((r) => !picked.has(r.href))}
+      />
     </>
+  );
+}
+
+// Between the text and the button: the visits as receipt lines (name and duration, dots, price from prices.ts), then where.
+function VisitFacts({
+  choices,
+}: {
+  choices: NonNullable<ServicePage["hero"]["visitChoices"]>;
+}) {
+  return (
+    <div className="flex flex-col gap-4 max-w-[640px]">
+      <ul className="flex flex-col gap-2">
+        {choices.map((v) => {
+          const priced = getPricedService(v.price);
+          return (
+            <li key={v.label}>
+              <PriceRow
+                name={[v.label, priced.duration?.replace(" ", "\u00a0")]
+                  .filter(Boolean)
+                  .join(", ")}
+                price={formatPrice(priced.price, "lt")}
+              />
+            </li>
+          );
+        })}
+      </ul>
+      <p className="flex items-start gap-2.5 text-small">
+        <MapPin size={20} aria-hidden="true" className="mt-px shrink-0" />
+        <span>
+          <Link className="link-action" href="/kontaktai#rasti-h">
+            {translations.lt.contact.address}
+          </Link>
+          . Privati klinika, siuntimo nereikia.
+        </span>
+      </p>
+    </div>
   );
 }
 
@@ -203,7 +281,8 @@ function HeroNote({ hero }: { hero: ServicePage["hero"] }) {
               <li key={v.label} className={`${dot} before:bg-mint`}>
                 <span>
                   <b className="font-medium">{v.label}</b>{" "}
-                  <span className="whitespace-nowrap">({facts})</span>: {v.text}
+                  <span className="whitespace-nowrap">({facts})</span>
+                  {v.text && `: ${v.text}`}
                 </span>
               </li>
             );

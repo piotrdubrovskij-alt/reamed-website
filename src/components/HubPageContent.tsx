@@ -1,5 +1,6 @@
 "use client";
 
+import { BookingLink } from "@/components/booking/BookingPanel";
 import Image from "next/image";
 import Link from "next/link";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -117,6 +118,7 @@ function SpecialistList() {
                 </li>
               ))}
             </ul>
+            <BookingLink scope={{ specialist: slug }} />
           </li>
         );
       })}
@@ -166,9 +168,9 @@ export default function HubPageContent({ kind }: { kind: HubKind }) {
               {c.firstVisit}: {FIRST_VISIT.duration}, {formatPrice(FIRST_VISIT.price, lang)}.
             </p>
           </div>
-          <Link href="/rezervacija" className="btn btn-dark self-start desk:self-auto">
+          <BookingLink scope={{ nearest: true }} className="btn btn-dark self-start desk:self-auto">
             {c.book}
-          </Link>
+          </BookingLink>
         </div>
       </section>
     </>

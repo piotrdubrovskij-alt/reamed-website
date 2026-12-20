@@ -7,7 +7,7 @@ import { useSearchParams } from "next/navigation";
 import { ArrowLeft, ArrowRight, CalendarDays, Check, Phone, Plus, X } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { specialists } from "@/lib/specialists";
-import { trackBooking } from "@/lib/analytics";
+import { keepUnfinished, trackBooking } from "@/lib/analytics";
 import { api } from "@/lib/booking/client";
 import { bookingCopy } from "@/lib/booking/copy";
 import { suggestEmail } from "@/lib/booking/email-hint";
@@ -18,13 +18,16 @@ import {
   durationLabel,
   money,
   serviceName,
-  visitWhen,
+  longDate,
 } from "@/lib/booking/format";
-import type { CartItem, CatalogueService, InvoiceBuyerInput, OrderView, VisitType } from "@/lib/booking/types";
+import { offers, type BookingScope, type TimedPair } from "@/lib/booking/options";
+import { useFormBridge } from "./BookingPanel";
+import NearestTimes from "./NearestTimes";
+import type { CartItem, InvoiceBuyerInput, OrderView, VisitType } from "@/lib/booking/types";
 import { useCatalogue } from "@/lib/booking/useCatalogue";
 import { errorText } from "./OrderItems";
 import SlotPicker, { type Slot } from "./SlotPicker";
-import { Button, Card, CardTitle, Field, Notice, inputClass } from "./ui";
+import { Button, Card, CardTitle, Choice, Field, Notice, Spinner, inputClass } from "./ui";
 
 type Step = 1 | 2 | 3;
 type Contacts = { firstName: string; lastName: string; phone: string; email: string };
@@ -55,42 +58,28 @@ const MAX_ITEMS = 10;
 
 type CartLine = CartItem & { end: number; amountCents: number; durationMinutes: number };
 
-function offers(service: CatalogueService, specialistId: string, visitType: VisitType): boolean {
-  if (service.status !== "enabled" || !service.amountCents || !service.durationMinutes) return false;
-  if (!service.specialists.some((s) => s.id === specialistId && s.status === "enabled")) return false;
-  return visitType === "first_visit" ? service.category === "consultation" : service.category !== "consultation";
-}
+const idOf = (slug: string) => Object.keys(SPECIALIST_SLUGS).find((key) => SPECIALIST_SLUGS[key] === slug) ?? "";
 
 function Steps({ step, labels }: { step: Step; labels: readonly string[] }) {
-  // Phone: the three steps on one line, spread left / centre / right, the current one in a mint
-  // pill (Piotr 02.11.2026); 14px is the one deliberate exception to the type scale. From sm up:
-  // 16px, numbered circles, the current one mint.
+  // Numbered circles, 16px (the site standard of 20.12.2026: no text under 16px). The current step is
+  // graphite, as every chosen thing on the site. On the phone only the current step shows its name.
   return (
-    <ol className="flex flex-nowrap items-center justify-between sm:justify-start gap-x-1 sm:gap-x-3 text-[14px] sm:text-small whitespace-nowrap">
+    <ol className="flex items-center gap-x-3 text-small whitespace-nowrap">
       {labels.map((label, i) => {
         const n = (i + 1) as Step;
-        const state = n === step ? "current" : n < step ? "done" : "todo";
+        const current = n === step;
         return (
-          <li
-            key={label}
-            className={`flex items-center gap-1.5 sm:gap-2 rounded-full px-2.5 py-1 -mx-2.5 sm:mx-0 sm:px-0 sm:py-0 sm:bg-transparent ${
-              state === "current" ? "bg-mint text-ink" : ""
-            }`}
-            aria-current={state === "current" ? "step" : undefined}
-          >
+          <li key={label} className="flex items-center gap-2" aria-current={current ? "step" : undefined}>
             <span
-              className={`inline-flex items-center justify-center tabular-nums sm:size-7 sm:rounded-full ${
-                state === "current"
-                  ? "font-medium sm:bg-mint sm:text-ink"
-                  : state === "done"
-                    ? "text-ink sm:bg-graphite sm:text-white"
-                    : "text-graphite sm:bg-ground"
+              className={`inline-flex size-8 items-center justify-center rounded-full font-medium tabular-nums ${
+                current ? "bg-graphite text-white" : n < step ? "bg-paper text-ink" : "bg-paper text-graphite"
               }`}
             >
               {n}
             </span>
-            <span className={state === "todo" ? "text-graphite" : "text-ink font-medium"}>{label}</span>
-            {i < labels.length - 1 && <span aria-hidden="true" className="hidden sm:block ml-1 h-px w-5 bg-ground-hover" />}
+            <span className={current ? "font-medium text-ink" : `sr-only sm:not-sr-only ${n < step ? "text-ink" : "text-graphite"}`}>
+              {label}
+            </span>
           </li>
         );
       })}
@@ -98,11 +87,34 @@ function Steps({ step, labels }: { step: Step; labels: readonly string[] }) {
   );
 }
 
-export default function BookingContent() {
+export default function BookingContent({ scope }: { scope?: BookingScope }) {
+  const [nearest, setNearest] = useState(scope?.nearest ?? false);
+  const [showTeam, setShowTeam] = useState(!scope?.specialist);
+  const root = useRef<HTMLDivElement>(null);
+  const request = useRef<{ payload: string; id: string } | null>(null);
+  const mounted = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
+  // In the panel the form outlives its closing: folded, it keeps the time, the step and the order (BookingPanel).
+  const bridge = useFormBridge();
+  const visible = bridge?.visible ?? true;
+  const shown = useRef(visible);
+  useEffect(() => {
+    shown.current = visible;
+  }, [visible]);
+  // The panel's fields have names of their own: a folded form and the form of /rezervacija can meet on one page.
+  const ids = scope ? "visit" : "booking";
+  /** The order for which a payment link has already been asked. */
+  const started = useRef<string | null>(null);
+  /** On the way to the bank or to the result: no «leave the page?» question. */
+  const leaving = useRef(false);
   const { lang } = useLanguage();
   const c = bookingCopy[lang];
   const catalogue = useCatalogue();
 
+  const [editType, setEditType] = useState(false);
   const [step, setStep] = useState<Step>(1);
   const [visitType, setVisitType] = useState<VisitType | null>(null);
   const [specialistId, setSpecialistId] = useState<string | null>(null);
@@ -138,16 +150,37 @@ export default function BookingContent() {
   // shows the previous page when this mounts.)
   const searchParams = useSearchParams();
   const [preselect, setPreselect] = useState<{ specialist: string; service: string | null } | null>(() => {
+    if (scope) return scope.specialist ? { specialist: scope.specialist, service: null } : null;
     const specialist = searchParams.get("specialistas");
     const service = searchParams.get("paslauga");
     return specialist ? { specialist, service } : null;
   });
 
   useEffect(() => {
-    if (step !== 3) return;
-    const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, [step]);
+    if (scope && visible && root.current) {
+      root.current.closest("dialog")?.scrollTo(0, 0);
+      root.current.focus({ preventScroll: true });
+    }
+  }, [step, scope, visible]);
+
+  // The hold ends at the clinic system's `expiresAt`. One timer until that moment and none after it;
+  // a tab that slept through it looks at the clock when it is shown again.
+  const holdEnds = order?.expiresAt ?? null;
+  useEffect(() => {
+    if (holdEnds === null) return;
+    const left = holdEnds - Date.now();
+    if (left <= 0) return;
+    const look = () => setNow(Date.now());
+    const timer = setTimeout(look, left + 250);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") look();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [holdEnds]);
 
   // A signed-in patient (Mano vizitai) gets the form filled in from the latest order (0.9.24);
   // without a session the request answers 403 and nothing changes.
@@ -180,7 +213,9 @@ export default function BookingContent() {
     const found = preselect.service ? services.find((s) => s.id === preselect.service) : undefined;
     const id = Object.keys(SPECIALIST_SLUGS).find((key) => SPECIALIST_SLUGS[key] === preselect.specialist);
     setPreselect(null);
-    if (found && id) {
+    if (scope?.specialist && id) {
+      setSpecialistId(id);
+    } else if (found && id) {
       const type: VisitType = found.category === "consultation" ? "first_visit" : "returning";
       if (offers(found, id, type)) {
         setVisitType(type);
@@ -197,19 +232,19 @@ export default function BookingContent() {
     }
   }
 
-  const availableSpecialists = useMemo(() => {
+  const pairs = useMemo(() => {
     if (!visitType) return [];
-    return specialists.filter((person) => {
-      const id = Object.keys(SPECIALIST_SLUGS).find((key) => SPECIALIST_SLUGS[key] === person.slug);
-      return id && services.some((service) => offers(service, id, visitType));
+    return specialists.flatMap((person) => {
+      if (scope?.team && !scope.team.some((slug) => slug === person.slug)) return [];
+      const specialistId = idOf(person.slug);
+      if (!specialistId) return [];
+      return services.filter((s) => offers(s, specialistId, visitType, scope))
+        .map((service) => ({ service, specialistId, name: person.name }));
     });
-  }, [services, visitType]);
-  const idOf = (slug: string) => Object.keys(SPECIALIST_SLUGS).find((key) => SPECIALIST_SLUGS[key] === slug) ?? "";
-
-  const serviceOptions = useMemo(
-    () => (visitType && specialistId ? services.filter((s) => offers(s, specialistId, visitType)) : []),
-    [services, specialistId, visitType],
-  );
+  }, [services, visitType, scope]);
+  const availableSpecialists = specialists.filter((person) => pairs.some((p) => p.specialistId === idOf(person.slug)));
+  const serviceOptions = pairs.filter((p) => p.specialistId === specialistId).map((p) => p.service);
+  const en = lang === "en";
   // A specialist change keeps a compatible service; a single option is taken at once.
   const service =
     serviceOptions.find((s) => s.id === serviceId) ?? (serviceOptions.length === 1 ? serviceOptions[0] : null);
@@ -218,8 +253,8 @@ export default function BookingContent() {
   // selected automatically. Record the first automatic resolution separately
   // from real changes, never during render or again on a catalogue refresh.
   const resolved = useRef({ specialist: false, service: false });
-  const specialistReady = Boolean(visitType && specialistId && serviceOptions.length);
-  const serviceReady = Boolean(service);
+  const specialistReady = Boolean(!nearest && visitType && specialistId && serviceOptions.length);
+  const serviceReady = Boolean(!nearest && service);
   useEffect(() => {
     if (specialistReady && !resolved.current.specialist) {
       resolved.current.specialist = true;
@@ -240,9 +275,11 @@ export default function BookingContent() {
   };
 
   const chooseVisitType = (type: VisitType) => {
+    setEditType(false);
     if (type === visitType) return;
     trackBooking("booking_visit_type_selected");
     setVisitType(type);
+    setError(null);
     setServiceId(null);
     setSlot(null);
     setCart([]);
@@ -251,21 +288,38 @@ export default function BookingContent() {
     setHeldFor(null);
   };
 
-  const addToCart = () => {
-    if (!service || !specialistId || !slot) return;
+  function selectTime(choice: TimedPair) {
+    const { service, specialistId, start, end } = choice;
+    if (start <= Date.now()) {
+      setError(c.slotsUnavailable);
+      return;
+    }
+    if (nearest) {
+      if (!resolved.current.specialist) trackBooking("booking_specialist_auto");
+      if (!resolved.current.service) trackBooking("booking_service_auto");
+      resolved.current = { specialist: true, service: true };
+      setSpecialistId(specialistId);
+      setServiceId(service.id);
+    }
+    trackBooking("booking_slot_selected");
+    setSlot({ start, end });
+    if (scope) {
+      addToCart(choice);
+      goTo(2);
+    }
+  }
+
+  function addToCart(choice: TimedPair) {
+    const { service, specialistId, start, end } = choice;
     const line: CartLine = {
-      serviceId: service.id,
-      specialistId,
-      start: slot.start,
-      end: slot.end,
-      amountCents: service.amountCents ?? 0,
-      durationMinutes: service.durationMinutes ?? 0,
+      serviceId: service.id, specialistId, start, end,
+      amountCents: service.amountCents!, durationMinutes: service.durationMinutes!,
     };
     setCart((prev) => [...prev.filter((l) => l.start !== line.start || l.specialistId !== line.specialistId), line]);
     setSlot(null);
     setSelecting(false);
     setError(null);
-  };
+  }
   const removeLine = (index: number) => {
     setCart((prev) => prev.filter((_, i) => i !== index));
     if (cart.length <= 1) setSelecting(true);
@@ -278,6 +332,7 @@ export default function BookingContent() {
   const emailVerified = emailShape && (verifiedEmail === emailValue || sessionEmail === emailValue);
 
   const sendCode = async (continueAfter: boolean) => {
+    if (verify.phase === "sending" || verify.phase === "checking") return;
     if (!emailShape) {
       setErrors((prev) => ({ ...prev, email: contacts.email.trim() ? c.invalidEmail : c.required }));
       return;
@@ -293,7 +348,7 @@ export default function BookingContent() {
 
   const confirmCode = async () => {
     const code = verify.code.replace(/\s+/g, "");
-    if (!verify.sentTo) return;
+    if (!verify.sentTo || verify.phase !== "code" || verify.sentTo !== emailValue) return;
     if (!/^\d{6}$/.test(code)) {
       setVerify((prev) => ({ ...prev, error: c.emailCodeRequired }));
       return;
@@ -301,6 +356,7 @@ export default function BookingContent() {
     setVerify((prev) => ({ ...prev, phase: "checking", error: null }));
     try {
       const signedIn = await api.verifyCode(verify.sentTo, code);
+      if (!mounted.current) return;
       const email = signedIn.email.toLowerCase();
       setVerifiedEmail(email);
       setSessionEmail(email);
@@ -345,13 +401,17 @@ export default function BookingContent() {
   });
 
   const hold = async (): Promise<OrderView | null> => {
-    if (!visitType) return null;
+    if (!visitType || !cart.length || busy || !mounted.current || !data?.paymentsEnabled) return null;
     if (order && heldFor === payloadKey && order.expiresAt > Date.now() + 30_000) return order;
     setBusy("hold");
     setError(null);
     try {
+      // A retry after a lost response must refer to the same hold.
+      if (request.current?.payload !== payloadKey || (order && order.expiresAt <= Date.now())) {
+        request.current = { payload: payloadKey, id: crypto.randomUUID() };
+      }
       const held = await api.hold({
-        requestId: crypto.randomUUID(),
+        requestId: request.current.id,
         visitType,
         locale: lang,
         patient: {
@@ -364,6 +424,15 @@ export default function BookingContent() {
         acceptedTerms: true,
         invoice: invoiceInput(invoice),
       });
+      if (!mounted.current) return null;
+      if (held.status !== "held" || held.items.length !== cart.length ||
+          held.items.some((item) => !cart.some((line) => line.start === item.start && line.serviceId === item.serviceId &&
+            line.specialistId === item.specialistId && line.amountCents === item.amountCents &&
+            line.durationMinutes === item.durationMinutes)) || held.totalCents !== total) {
+        setError(en ? "The booking details changed. Please check the time and price again." :
+          "Pasikeitė vizito duomenys. Dar kartą patikrinkite laiką ir kainą.");
+        return null;
+      }
       trackBooking("booking_order_created");
       setOrder(held);
       setHeldFor(payloadKey);
@@ -377,7 +446,7 @@ export default function BookingContent() {
   };
 
   const toPayment = async (justVerified?: string) => {
-    if (!validateContacts()) return;
+    if (busy || !mounted.current || !validateContacts()) return;
     if (!emailVerified && justVerified !== emailValue) {
       // Everything else is fine: ask for the code now and carry on by itself once it is right.
       if (verify.phase === "code" && verify.sentTo === emailValue) {
@@ -390,8 +459,36 @@ export default function BookingContent() {
     const held = await hold();
     if (held) {
       setStep(3);
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (!scope) window.scrollTo({ top: 0, behavior: "smooth" });
     }
+  };
+
+  /** Drops everything typed and chosen: the panel's form is removed, the page's form starts again. */
+  const wipe = () => {
+    leaving.current = true;
+    if (bridge) bridge.discard();
+    else window.location.reload();
+  };
+
+  /**
+   * What the clinic system says about an order whose payment was started earlier. True when it no longer
+   * waits for the payment: a paid order goes to its result page (the form is gone, nobody is offered to pay
+   * twice), an ended hold is shown as ended.
+   */
+  const settled = async (id: string) => {
+    const brief = await api.status(id);
+    if (!mounted.current) return true;
+    if (brief.status === "held" || brief.status === "awaiting_payment") return false;
+    if (brief.status === "paid" || brief.status === "paid_conflict") {
+      leaving.current = true;
+      bridge?.discard();
+      window.location.replace(`/rezervacija/rezultatas?order=${id}`);
+      return true;
+    }
+    setOrder((prev) => (prev && prev.id === id ? { ...prev, expiresAt: Math.min(prev.expiresAt, Date.now()) } : prev));
+    setNow(Date.now());
+    setBusy(null);
+    return true;
   };
 
   const pay = async () => {
@@ -400,8 +497,20 @@ export default function BookingContent() {
     setBusy("pay");
     setError(null);
     try {
+      // Coming back to an order whose payment was already started (the panel was folded meanwhile, or
+      // «back» from the bank): ask the system first.
+      if (started.current === held.id && (await settled(held.id))) return;
+      started.current = held.id;
       const { checkoutUrl } = await api.pay(held.id);
-      if (checkoutUrl) trackBooking("booking_payment_started");
+      if (!mounted.current) return;
+      if (!checkoutUrl) throw new Error("Missing checkout link");
+      if (!shown.current) {
+        // Folded while the link was on its way: closing the form is not a wish to go to the bank.
+        setBusy(null);
+        return;
+      }
+      trackBooking("booking_payment_started");
+      leaving.current = true;
       window.location.assign(checkoutUrl);
     } catch (e) {
       setError(errorText(e, lang));
@@ -412,10 +521,64 @@ export default function BookingContent() {
   const goTo = (next: Step) => {
     setStep(next);
     setError(null);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (!scope) window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const expired = order !== null && heldFor === payloadKey && order.expiresAt <= now;
+  const heldUntil = order !== null && heldFor === payloadKey ? order.expiresAt : null;
+
+  // What the page around the panel may know: is there something to continue, which time, until when it is held.
+  const firstStart = cart[0]?.start ?? null;
+  const who = cart[0] ? specialistName(cart[0].specialistId) : "";
+  const dirty = cart.length > 0 || step > 1 || order !== null;
+  const report = bridge?.report;
+  useEffect(() => {
+    report?.({ dirty, busy: busy !== null, start: firstStart, who, heldUntil, expired });
+  }, [report, dirty, busy, firstStart, who, heldUntil, expired]);
+
+  // Consent withdrawn (here or in another tab) must not reload a page with an unfinished booking.
+  useEffect(() => (dirty ? keepUnfinished() : undefined), [dirty]);
+
+  // A reload or a closed tab loses the form, while the system keeps the time until the hold ends: ask first.
+  const guard = heldUntil !== null && !expired;
+  useEffect(() => {
+    if (!guard) return;
+    const ask = (event: BeforeUnloadEvent) => {
+      const link = document.activeElement;
+      const call = link instanceof HTMLAnchorElement && /^(tel|mailto):/.test(link.getAttribute("href") ?? "");
+      if (!leaving.current && !call) event.preventDefault();
+    };
+    window.addEventListener("beforeunload", ask);
+    return () => window.removeEventListener("beforeunload", ask);
+  }, [guard]);
+
+  // «Back» from the bank can bring this page out of the browser's cache exactly as it was left, with the
+  // contacts and the «pay» button. Before anything can be pressed: what became of the order, and is the
+  // same person still signed in (someone else may sit at this tab after «Atsijungti»).
+  const back = useRef<() => Promise<void>>(async () => undefined);
+  useEffect(() => {
+    back.current = async () => {
+      leaving.current = false;
+      setBusy(null);
+      setNow(Date.now());
+      try {
+        if (order && started.current === order.id && (await settled(order.id))) return;
+        const known = sessionEmail ?? verifiedEmail;
+        if (!known) return;
+        const me = await api.me();
+        if (mounted.current && (me.email ?? "").toLowerCase() !== known) wipe();
+      } catch {
+        // Offline: the order is asked about again before any payment.
+      }
+    };
+  });
+  useEffect(() => {
+    const onShow = (event: PageTransitionEvent) => {
+      if (event.persisted) void back.current();
+    };
+    window.addEventListener("pageshow", onShow);
+    return () => window.removeEventListener("pageshow", onShow);
+  }, []);
 
   // ---------------------------------------------------------------------------------------------
 
@@ -437,8 +600,10 @@ export default function BookingContent() {
     );
   }
 
+  if (data && !data.paymentsEnabled) return <Notice>{c.paymentsOff} <a className="link-action" href={c.phoneHref}>{c.phone}</a></Notice>;
+
   const summary = (
-    <Card className="flex flex-col gap-4">
+    <Card className="flex flex-col gap-4 min-w-0">
       <div className="flex items-baseline justify-between gap-3">
         <CardTitle>{c.yourOrder}</CardTitle>
         {cart.length > 0 && (
@@ -454,7 +619,7 @@ export default function BookingContent() {
               <div className="flex flex-col gap-0.5 min-w-0">
                 <p className="text-body font-medium text-ink">{serviceLabel(line.serviceId)}</p>
                 <p className="text-small text-graphite">{specialistName(line.specialistId)}</p>
-                <p className="text-small text-ink mt-1">{visitWhen(line.start, line.end, lang)}</p>
+                <p className="text-small text-ink mt-1">{longDate(line.start, lang)}, {clockTime(line.start, lang)} · {durationLabel(line.durationMinutes, lang)}</p>
                 <p className="text-small text-graphite">{money(line.amountCents, lang)}</p>
               </div>
               {step === 1 && (
@@ -495,21 +660,88 @@ export default function BookingContent() {
     </Card>
   );
 
+  // In the panel, once the visit type is known: what was answered, with «Keisti», and how to look for a time.
+  const visitTypeName =
+    visitType === "first_visit" ? (en ? "First visit" : "Pirmasis vizitas") : en ? "Follow-up visit" : "Pakartotinis vizitas";
+  const panelHead = scope && visitType && selecting && !editType && (
+    <div className="flex flex-col gap-3">
+      <p className="flex flex-wrap items-center justify-between gap-x-4 text-body font-medium">
+        {visitTypeName}
+        <button type="button" className="link-action inline-flex min-h-11 min-w-11 items-center justify-end text-small cursor-pointer" onClick={() => setEditType(true)}>
+          {en ? "Change" : "Keisti"}
+          <span className="sr-only">: {visitTypeName}</span>
+        </button>
+      </p>
+      {pairs.length > 0 && (
+        <div className="grid grid-cols-2 gap-2">
+          {(
+            [
+              [true, en ? "Earliest time" : "Artimiausias laikas"],
+              [false, en ? "By specialist" : "Pagal specialistą"],
+            ] as const
+          ).map(([mode, label]) => (
+            <Choice
+              key={label}
+              selected={nearest === mode}
+              className="px-3 text-small sm:text-body text-center leading-tight"
+              onClick={() => {
+                if (nearest === mode) return;
+                setNearest(mode);
+                setShowTeam(true);
+                setSlot(null);
+                setError(null);
+              }}
+            >
+              {label}
+            </Choice>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+  // In the panel the order is one block above the form and above the payment, not a card beside them.
+  const panelOrder = scope && cart.length > 0 && (
+    <ul className="flex flex-col gap-4 rounded-[20px] bg-ground p-4 text-small">
+      {cart.map((line) => (
+        <li key={`${line.specialistId}-${line.start}`}>
+          <p className="flex items-baseline justify-between gap-4 text-body font-medium">
+            {serviceLabel(line.serviceId)}
+            <span className="whitespace-nowrap tabular-nums">{money(line.amountCents, lang)}</span>
+          </p>
+          <p>{specialistName(line.specialistId)}</p>
+          <p className="tabular-nums">
+            {longDate(line.start, lang)}, {clockTime(line.start, lang)} · {durationLabel(line.durationMinutes, lang)}
+          </p>
+        </li>
+      ))}
+      {cart.length > 1 && (
+        <li className="flex items-baseline justify-between gap-4 text-body font-medium">
+          {c.total}
+          <span className="whitespace-nowrap tabular-nums">{money(total, lang)}</span>
+        </li>
+      )}
+    </ul>
+  );
+
   return (
-    <div className="flex flex-col gap-6">
+    <div ref={root} tabIndex={-1} className="flex flex-col gap-4 focus:outline-none">
       <Steps step={step} labels={c.steps} />
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
-        <div className="flex flex-col gap-6 min-w-0">
+      {/* In the panel everything is one column; the booking page keeps the order beside the steps. */}
+      <div className={scope ? "flex flex-col gap-4" : "grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start"}>
+        <div className={scope ? "flex flex-col gap-4 min-w-0" : "flex flex-col gap-6 min-w-0"}>
           {step === 1 && (
             <>
-              <Card className="flex flex-col gap-5">
+              {!panelHead && (!scope || selecting) && <Card className="flex flex-col gap-4">
+                {scope?.specialist && !showTeam && <p className="font-medium text-body">{specialists.find((p) => p.slug === scope.specialist)?.name}</p>}
                 <CardTitle>{c.visitTypeQuestion}</CardTitle>
                 <div className="grid gap-3 sm:grid-cols-2">
                   {(
                     [
                       ["first_visit", c.firstVisit, c.firstVisitHint],
-                      ["returning", c.returning, c.returningHint],
+                      ["returning", c.returning, scope?.service && scope.service !== "gydomasis-masazas"
+                        ? en ? "Follow-up according to your plan" : "Tolesnis vizitas pagal gydymo planą"
+                        : c.returningHint],
                     ] as const
                   ).map(([type, title, hint]) => (
                     <button
@@ -517,7 +749,7 @@ export default function BookingContent() {
                       type="button"
                       aria-pressed={visitType === type}
                       onClick={() => chooseVisitType(type)}
-                      className={`flex flex-col items-start gap-1 rounded-[22px] px-5 py-4 text-left transition-colors ${
+                      className={`flex flex-col items-start gap-1 rounded-[20px] px-5 py-4 text-left transition-colors ${
                         visitType === type ? "bg-graphite text-white" : "bg-ground text-ink hover:bg-ground-hover"
                       }`}
                     >
@@ -527,23 +759,38 @@ export default function BookingContent() {
                   ))}
                 </div>
                 {visitType === "first_visit" && <p className="text-small text-graphite max-w-[60ch]">{c.firstVisitNote}</p>}
-              </Card>
+              </Card>}
 
-              {visitType && selecting && (
+              {visitType && !editType && selecting && catalogue.status === "loading" && <Spinner label={c.loadingSlots} />}
+              {visitType && !editType && selecting && data && !pairs.length && (
+                <Card className="flex flex-col gap-5">
+                  {panelHead}
+                  <Notice>
+                    {en ? "There are no bookable options for this visit. Please call us." : "Šiam vizitui registracija internetu negalima. Paskambinkite mums."}
+                    {" "}<a className="link-action" href={c.phoneHref}>{c.phone}</a>
+                  </Notice>
+                </Card>
+              )}
+              {visitType && !editType && selecting && nearest && pairs.length > 0 && (
+                <Card className="flex flex-col gap-5">
+                  {panelHead}
+                  <NearestTimes key={visitType} pairs={pairs} onPick={selectTime} />
+                </Card>
+              )}
+              {visitType && !editType && selecting && !nearest && pairs.length > 0 && (
                 <Card className="flex flex-col gap-6">
-                  <div className="flex flex-col gap-4">
+                  {panelHead}
+                  {showTeam ? <div className="flex flex-col gap-4">
                     <CardTitle>{c.specialist}</CardTitle>
-                    {/* On the phone the grid bleeds to the card edge so two cards get room for a full
-                        name on one line; name and each role part are sized to the card (container units)
-                        and never wrap (Piotr 02.11.2026). Three to a row from the tablet up, so the cards keep
-                        their size (four specialists since 16.12.2026). */}
-                    <ul className="grid grid-cols-2 gap-2 -mx-3 sm:mx-0 sm:gap-3 sm:grid-cols-3">
+                    {/* Rows with a small arch: the name at 18px and the role at 16px fit on any phone
+                        (the site standard of 20.12.2026 replaced the photo cards with 11–14px text). */}
+                    <ul className="grid gap-2 sm:grid-cols-2">
                       {availableSpecialists.map((person) => {
                         const id = idOf(person.slug);
                         const chosen = specialistId === id;
                         const role = bookingRole(id, lang) ?? (lang === "en" ? person.roleEn : person.role);
                         return (
-                          <li key={person.slug} className="@container">
+                          <li key={person.slug}>
                             <button
                               type="button"
                               aria-pressed={chosen}
@@ -555,7 +802,7 @@ export default function BookingContent() {
                                 setSpecialistId(id);
                                 setSlot(null);
                               }}
-                              className={`group flex w-full flex-col items-center gap-2 rounded-[22px] p-1.5 pb-3 text-center transition-colors ${
+                              className={`flex h-full w-full items-center gap-4 rounded-[20px] p-2 pr-4 text-left transition-colors ${
                                 chosen ? "bg-graphite text-white" : "bg-ground text-ink hover:bg-ground-hover"
                               }`}
                             >
@@ -565,28 +812,27 @@ export default function BookingContent() {
                                   alt=""
                                   width={320}
                                   height={400}
-                                  sizes="(min-width: 640px) 20vw, 45vw"
-                                  className="w-full aspect-[4/5] object-cover rounded-t-full"
+                                  sizes="56px"
+                                  className="w-14 shrink-0 aspect-[4/5] object-cover rounded-t-full"
                                 />
                               )}
-                              <span className="block whitespace-nowrap font-medium leading-tight text-[clamp(12px,9cqw,16px)]">
-                                {person.name}
-                              </span>
-                              <span
-                                className={`block leading-snug text-[clamp(11px,7.8cqw,14px)] ${chosen ? "text-on-dark" : "text-graphite"}`}
-                              >
-                                {role.split(", ").map((part, i) => (
-                                  <span key={part} className="block whitespace-nowrap">
-                                    {i === 0 && role.includes(", ") ? `${part},` : part}
-                                  </span>
-                                ))}
+                              <span className="min-w-0">
+                                <span className="block text-body font-medium leading-[1.3]">{person.name}</span>
+                                <span className={`block text-small ${chosen ? "text-on-dark" : "text-graphite"}`}>{role}</span>
                               </span>
                             </button>
                           </li>
                         );
                       })}
                     </ul>
-                  </div>
+                  </div> : (
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <p className="text-body font-medium">{specialists.find((p) => p.slug === scope?.specialist)?.name}</p>
+                      <button className="link-action text-small min-h-11 cursor-pointer" type="button" onClick={() => setShowTeam(true)}>
+                        {en ? "Change specialist" : "Keisti specialistą"}
+                      </button>
+                    </div>
+                  )}
 
                   {specialistId && (
                     <div className="flex flex-col gap-4">
@@ -610,7 +856,7 @@ export default function BookingContent() {
                                     setServiceId(option.id);
                                     setSlot(null);
                                   }}
-                                  className={`flex w-full flex-wrap items-baseline justify-between gap-x-4 gap-y-1 rounded-2xl px-5 py-3.5 text-left transition-colors ${
+                                  className={`flex w-full flex-wrap items-baseline justify-between gap-x-4 gap-y-1 rounded-[20px] px-5 py-3.5 text-left transition-colors ${
                                     chosen ? "bg-graphite text-white" : "bg-ground text-ink hover:bg-ground-hover"
                                   }`}
                                 >
@@ -636,18 +882,18 @@ export default function BookingContent() {
                         specialistId={specialistId}
                         lang={lang}
                         selected={slot}
+                        onClear={() => setSlot(null)}
                         onPick={(next) => {
-                          if (slot?.start !== next.start) trackBooking("booking_slot_selected");
-                          setSlot(next);
+                          if (slot?.start !== next.start) selectTime({ service, specialistId, name: specialistName(specialistId), ...next });
                         }}
                       />
                       {slot && (
                         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white p-4">
                           <p className="flex items-center gap-2 text-body text-ink">
                             <CalendarDays size={20} aria-hidden="true" />
-                            {visitWhen(slot.start, slot.end, lang)}
+                            {longDate(slot.start, lang)}, {clockTime(slot.start, lang)}
                           </p>
-                          <Button onClick={addToCart}>
+                          <Button onClick={() => addToCart({ service, specialistId, name: specialistName(specialistId), ...slot })}>
                             {c.addToOrder}
                             <ArrowRight size={20} aria-hidden="true" />
                           </Button>
@@ -663,6 +909,7 @@ export default function BookingContent() {
 
           {step === 2 && (
             <Card className="flex flex-col gap-5">
+              {panelOrder}
               <div className="flex flex-col gap-2">
                 <CardTitle>{c.contactsTitle}</CardTitle>
                 <p className="text-small text-graphite">{c.contactsLead}</p>
@@ -684,12 +931,13 @@ export default function BookingContent() {
                       ["email", c.email, "email", "email"],
                     ] as const
                   ).map(([key, label, type, autoComplete]) => (
-                    <Field key={key} label={label} htmlFor={`booking-${key}`} error={errors[key]}>
+                    <Field key={key} label={label} htmlFor={`${ids}-${key}`} error={errors[key]}>
                       <input
-                        id={`booking-${key}`}
+                        id={`${ids}-${key}`}
                         type={type}
                         autoComplete={autoComplete}
                         inputMode={type === "tel" ? "tel" : type === "email" ? "email" : undefined}
+                        disabled={busy !== null || verify.phase === "sending" || verify.phase === "checking"}
                         value={contacts[key]}
                         onChange={(e) => {
                           setContacts((prev) => ({ ...prev, [key]: e.target.value }));
@@ -706,7 +954,7 @@ export default function BookingContent() {
                           <button
                             type="button"
                             onClick={() => setContacts((prev) => ({ ...prev, email: emailSuggestion }))}
-                            className="link-action min-h-11 sm:min-h-0 font-medium"
+                            className="link-action inline-flex min-h-11 min-w-11 items-center"
                           >
                             {c.emailHintApply}
                           </button>
@@ -714,7 +962,7 @@ export default function BookingContent() {
                       )}
                       {key === "email" && emailVerified && (
                         <p className="mt-1 flex items-center gap-1.5 text-small text-ink">
-                          <Check size={16} aria-hidden="true" className="text-[#437571]" />
+                          <Check size={16} aria-hidden="true" className="text-focus" />
                           {c.emailVerified}
                         </p>
                       )}
@@ -726,14 +974,14 @@ export default function BookingContent() {
                 </div>
                 <p className="-mt-2 text-small text-graphite">{c.nameNote}</p>
                 {!emailVerified && (verify.phase === "code" || verify.phase === "checking") && verify.sentTo && (
-                  <div className="flex flex-col gap-3 rounded-2xl bg-ground p-4" role="group" aria-labelledby="booking-code-lead">
-                    <p id="booking-code-lead" className="text-small text-ink">
+                  <div className="flex flex-col gap-3 rounded-2xl bg-ground p-4" role="group" aria-labelledby={`${ids}-code-lead`}>
+                    <p id={`${ids}-code-lead`} className="text-small text-ink">
                       {c.emailCodeSent(verify.sentTo)}
                     </p>
                     <div className="flex flex-wrap items-end gap-3">
-                      <Field label={c.codeLabel} htmlFor="booking-email-code" error={verify.error ?? undefined} className="w-[11rem]">
+                      <Field label={c.codeLabel} htmlFor={`${ids}-email-code`} error={verify.error ?? undefined} className="w-[11rem]">
                         <input
-                          id="booking-email-code"
+                          id={`${ids}-email-code`}
                           type="text"
                           inputMode="numeric"
                           autoComplete="one-time-code"
@@ -750,13 +998,13 @@ export default function BookingContent() {
                           className={`${inputClass(Boolean(verify.error))} tracking-[0.2em]`}
                         />
                       </Field>
-                      <Button type="button" onClick={() => void confirmCode()} disabled={verify.phase === "checking"}>
+                      <Button type="button" onClick={() => void confirmCode()} disabled={verify.phase === "checking" || busy !== null}>
                         {c.emailVerifyButton}
                       </Button>
                       <button
                         type="button"
                         onClick={() => void sendCode(verify.continueAfter)}
-                        disabled={verify.phase === "checking"}
+                        disabled={verify.phase === "checking" || busy !== null}
                         className="link-action min-h-11 text-small font-medium"
                       >
                         {c.emailResend}
@@ -787,7 +1035,7 @@ export default function BookingContent() {
                       >
                         <input
                           type="radio"
-                          name="booking-invoice-type"
+                          name={`${ids}-invoice-type`}
                           value={type}
                           checked={invoice.type === type}
                           onChange={() => {
@@ -819,9 +1067,9 @@ export default function BookingContent() {
                           ["address", "invoiceAddress", c.invoiceAddress, "street-address"],
                         ] as const
                       ).map(([key, errorKey, label, autoComplete]) => (
-                        <Field key={key} label={label} htmlFor={`booking-invoice-${key}`} error={errors[errorKey]}>
+                        <Field key={key} label={label} htmlFor={`${ids}-invoice-${key}`} error={errors[errorKey]}>
                           <input
-                            id={`booking-invoice-${key}`}
+                            id={`${ids}-invoice-${key}`}
                             type="text"
                             autoComplete={autoComplete}
                             inputMode={key === "code" ? "numeric" : undefined}
@@ -836,9 +1084,9 @@ export default function BookingContent() {
                       ))}
                     </div>
                   ) : (
-                    <Field label={c.invoicePersonAddress} htmlFor="booking-invoice-address">
+                    <Field label={c.invoicePersonAddress} htmlFor={`${ids}-invoice-address`}>
                       <input
-                        id="booking-invoice-address"
+                        id={`${ids}-invoice-address`}
                         type="text"
                         autoComplete="street-address"
                         value={invoice.address}
@@ -849,28 +1097,31 @@ export default function BookingContent() {
                   )}
                 </fieldset>
                 <div className="flex items-start gap-3 text-small text-ink">
-                  <input
-                    id="booking-terms"
-                    type="checkbox"
-                    checked={accepted}
-                    onChange={(e) => {
-                      setAccepted(e.target.checked);
-                      if (errors.terms) setErrors((prev) => ({ ...prev, terms: undefined }));
-                    }}
-                    className="mt-1 size-5 shrink-0 accent-graphite"
-                  />
+                  {/* The box stays 20 px; the label around it makes the target 44 px without moving the text. */}
+                  <label htmlFor={`${ids}-terms`} className="-m-3 -mt-2 grid size-11 shrink-0 place-items-center cursor-pointer">
+                    <input
+                      id={`${ids}-terms`}
+                      type="checkbox"
+                      checked={accepted}
+                      onChange={(e) => {
+                        setAccepted(e.target.checked);
+                        if (errors.terms) setErrors((prev) => ({ ...prev, terms: undefined }));
+                      }}
+                      className="size-5 accent-graphite"
+                    />
+                  </label>
                   <div className="flex flex-col gap-1.5">
-                    <label htmlFor="booking-terms" className="cursor-pointer">
+                    <label htmlFor={`${ids}-terms`} className="cursor-pointer">
                       {c.acceptTermsTitle}
                     </label>
-                    <ul className="flex flex-col gap-1 pl-4 list-disc marker:text-mint">
+                    <ul className="flex flex-col pl-4 list-disc marker:text-graphite">
                       <li>
-                        <Link href="/rezervacija/salygos" target="_blank" className="link-action">
+                        <Link href="/rezervacija/salygos" target="_blank" className="link-action inline-flex min-h-11 items-center">
                           {c.acceptTermsLink}
                         </Link>
                       </li>
                       <li>
-                        <Link href="/privatumas" target="_blank" className="link-action">
+                        <Link href="/privatumas" target="_blank" className="link-action inline-flex min-h-11 items-center">
                           {c.acceptPrivacyLink}
                         </Link>
                       </li>
@@ -884,7 +1135,7 @@ export default function BookingContent() {
                 )}
                 {error && <Notice kind="error">{error}</Notice>}
                 <div className="flex flex-wrap gap-3 justify-between pt-2">
-                  <Button variant="ghost" onClick={() => goTo(1)}>
+                  <Button variant="ghost" onClick={() => goTo(1)} disabled={busy !== null || verify.phase === "sending" || verify.phase === "checking"}>
                     <ArrowLeft size={20} aria-hidden="true" />
                     {c.back}
                   </Button>
@@ -899,6 +1150,7 @@ export default function BookingContent() {
 
           {step === 3 && order && (
             <Card className="flex flex-col gap-5">
+              {panelOrder}
               <div className="flex flex-col gap-2">
                 <CardTitle>{c.paymentTitle}</CardTitle>
                 <p className="text-small text-graphite">{c.paymentLead}</p>
@@ -940,7 +1192,7 @@ export default function BookingContent() {
           )}
         </div>
 
-        {summary}
+        {(!scope || (step === 1 && cart.length > 0)) && summary}
       </div>
     </div>
   );

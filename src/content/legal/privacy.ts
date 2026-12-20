@@ -3,10 +3,11 @@ import type { LegalDoc } from "@/components/legal/LegalDocument";
 // ReaMed privatumo politika, redakcija 2026-11-22: Piotr's text of 2026-11-21 with the corrections he approved
 // on 2026-11-22 (Claude Doc «ReaMed: privatumo politika, slapukai ir taisyklės — patikra»; Meta removed,
 // no package/voucher expiry e-mails). Decisions: klinika-system docs/DECISIONS.md, 2026-11-22.
+// Edition 2026-12-20: the statistics row names the site section and the opening of the form, as cookies.ts does.
 export const privacyPolicy: Record<"lt" | "en", LegalDoc> = {
   lt: {
     title: "Privatumo politika",
-    edition: "MB „Kineziterapija“ · Redakcija 2026-12-19",
+    edition: "MB „Kineziterapija“ · Redakcija 2026-12-20",
     sections: [
       {
         h: "Kam skirta ši politika",
@@ -89,7 +90,7 @@ export const privacyPolicy: Record<"lt" | "en", LegalDoc> = {
                 ],
                 [
                   "Svetainės statistika ir reklamos veiksmingumo matavimas",
-                  "Atidaryto puslapio adresas, įrenginio ir naršyklės duomenys, IP adresas, veiksmai svetainėje; apie apmokėtą užsakymą – tik jo numeris ir suma",
+                  "Atidarytas svetainės skyrius ir registracijos formos atidarymas, įrenginio ir naršyklės duomenys, IP adresas, veiksmai svetainėje; apie apmokėtą užsakymą – tik jo numeris ir suma",
                   "6 straipsnio 1 dalies a punktas – jūsų sutikimas, kurį galite bet kada atšaukti",
                 ],
                 [
@@ -276,7 +277,7 @@ export const privacyPolicy: Record<"lt" | "en", LegalDoc> = {
   },
   en: {
     title: "Privacy policy",
-    edition: "MB Kineziterapija · Version of 19 December 2026",
+    edition: "MB Kineziterapija · Version of 20 December 2026",
     sections: [
       {
         h: "Who this policy is for",
@@ -359,7 +360,7 @@ export const privacyPolicy: Record<"lt" | "en", LegalDoc> = {
                 ],
                 [
                   "Website statistics and ad performance measurement",
-                  "Address of the page opened, device and browser data, IP address, actions on the website; for a paid order only its number and amount",
+                  "Website section opened and the opening of the booking form, device and browser data, IP address, actions on the website; for a paid order only its number and amount",
                   "Article 6(1)(a) – your consent, which you can withdraw at any time",
                 ],
                 [

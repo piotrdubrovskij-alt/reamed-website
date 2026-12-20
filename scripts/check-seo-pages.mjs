@@ -13,6 +13,7 @@
 // Exit code 1 if anything fails. Prints one line per page and the sitemap size.
 
 import { formatCount, formatPrice, getPricedService, priceGroups, specialistVisit } from "../src/data/prices.ts";
+import { getSection } from "../src/content/sections.ts";
 
 const base = (process.argv[2] ?? "http://127.0.0.1:3000").replace(/\/$/, "");
 
@@ -55,6 +56,12 @@ const PAGES = {
     ],
   },
 };
+const operations = getSection("atsistatymas-po-operaciju");
+const topicLinks = operations.topics.map(({ page }) => `/ka-gydome/${page}`);
+const entrances = [`/ka-gydome/${operations.slug}`, "/paslaugos/pooperacine-reabilitacija"];
+PAGES[entrances[0]] = { h1: operations.pageTitle, must: ["/rezervacija"] };
+for (const path of entrances) PAGES[path].must.push(...topicLinks);
+for (const path of topicLinks) PAGES[path] = { must: ["/rezervacija", entrances[0]] };
 for (const s of SPECIALISTS) {
   PAGES[`/specialistai/${s}`] = {
     must: [`/rezervacija?specialistas=${s}`, "/specialistai", ...SERVICE_LINKS[s].map((x) => `/paslaugos/${x}`)],
@@ -116,6 +123,12 @@ for (const [path, want] of Object.entries(PAGES)) {
 
   const hrefs = new Set([...html.matchAll(/<a\b[^>]*\shref="([^"]*)"/g)].map((m) => decode(m[1])));
   for (const h of want.must ?? []) if (!hrefs.has(h)) errors.push(`no <a href="${h}">`);
+  if (entrances.includes(path)) {
+    const topics = [...html.matchAll(/data-operation="([^"]+)"/g)].map((m) => m[1]);
+    if (topics.length !== topicLinks.length || !operations.topics.every(({ page }) => topics.includes(page))) {
+      errors.push("missing or duplicate operation in picker");
+    }
+  }
   for (const h of hrefs) {
     if (!h.startsWith("/") || h.startsWith("//")) continue;
     if (/utm_/.test(h)) errors.push(`UTM in ${h}`);
@@ -166,6 +179,12 @@ for (const [path, lang] of [["/kainos", "lt"], ["/paslaugos/kineziterapija", "lt
 const sitemap = await (await fetch(`${base}/sitemap.xml`)).text();
 const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
 console.log(`sitemap.xml: ${urls.length} URL`);
+for (const path of [...entrances, ...topicLinks]) {
+  if (urls.filter((url) => url === "https://reamed.lt" + path).length !== 1) {
+    console.error("Missing or duplicate sitemap URL", path);
+    failed++;
+  }
+}
 if (process.argv.includes("--sitemap")) console.log(urls.join("\n"));
 
 process.exit(failed ? 1 : 0);

@@ -1,12 +1,13 @@
 import type { LegalDoc } from "@/components/legal/LegalDocument";
 
 // ReaMed slapukų politika, redakcija 2026-11-22: Piotr's text of 2026-11-21 without Meta Pixel (Piotr 2026-11-22:
-// «Метапиксель давай пока что убираем отовсюду»). The names below must match src/lib/analytics.ts,
+// «Метапиксель давай пока что убираем отовсюду»). Edition 2026-12-20: what is measured — the site section and
+// the opening of the booking form, not the page address (analytics.ts). The names below must match src/lib/analytics.ts,
 // src/contexts/LanguageContext.tsx and the reamed_patient cookie of the booking proxy.
 export const cookiePolicy: Record<"lt" | "en", LegalDoc> = {
   lt: {
     title: "Slapukų politika",
-    edition: "MB „Kineziterapija“ · Redakcija 2026-12-19",
+    edition: "MB „Kineziterapija“ · Redakcija 2026-12-20",
     sections: [
       {
         h: "Ką saugome jūsų įrenginyje",
@@ -70,7 +71,7 @@ export const cookiePolicy: Record<"lt" | "en", LegalDoc> = {
             },
           },
           {
-            p: "Taip matome, kiek lankytojų ateina, iš kur, kuriuos puslapius atidaro ir kiek jų paskambina, užduoda klausimą ar užsiregistruoja. Taip pat skaičiuojame registracijos mygtuko paspaudimus, vizito tipo, specialisto, paslaugos ir laiko pasirinkimus, sukurtus užsakymus, perėjimus prie mokėjimo ir pakartotinius bandymus mokėti. Automatinį specialisto ar paslaugos parinkimą skaičiuojame atskirai. Šių veiksmų statistikai perduodame tik tai, kuris žingsnis atliktas, be konkrečių pasirinkimų ir vizito laiko. Teikėjas gauna atidaryto puslapio adresą (taip pat puslapių apie sveikatos sutrikimus), įrenginio ir naršyklės duomenis bei IP adresą, pagal kurį nustatoma apytikslė vietovė. Vardo, kontaktų, formų turinio ir sveikatos duomenų neperduodame; apie apmokėtą registraciją ar dovanų kuponą perduodamas tik užsakymo numeris ir suma. Reklamos personalizavimas, pakartotinė rinkodara ir Google signalai išjungti. Google Analytics statistika saugoma 14 mėnesių.",
+            p: "Taip matome, kiek lankytojų ateina, iš kur, kuriuos svetainės skyrius atidaro ir kiek jų paskambina, užduoda klausimą ar užsiregistruoja. Savo siunčiamuose duomenyse skaičiuojame svetainės skyriaus parodymą (pavyzdžiui, „Ką gydome“ ar „Paslaugos“), o ne konkretų puslapį, ir registracijos formos atidarymą, taip pat kai forma atsidaro lange tame pačiame puslapyje. Taip pat skaičiuojame registracijos mygtuko paspaudimus, vizito tipo, specialisto, paslaugos ir laiko pasirinkimus, sukurtus užsakymus, perėjimus prie mokėjimo ir pakartotinius bandymus mokėti. Automatinį specialisto ar paslaugos parinkimą skaičiuojame atskirai. Šių veiksmų statistikai perduodame tik tai, kuris žingsnis atliktas, be konkrečių pasirinkimų, formoje įvestų duomenų ir vizito laiko. Teikėjas taip pat gauna įrenginio ir naršyklės duomenis bei IP adresą, pagal kurį nustatoma apytikslė vietovė. Vardo, kontaktų, formų turinio ir sveikatos duomenų neperduodame; apie apmokėtą registraciją ar dovanų kuponą perduodamas tik užsakymo numeris ir suma. Reklamos personalizavimas, pakartotinė rinkodara ir Google signalai išjungti. Google Analytics statistika saugoma 14 mėnesių.",
           },
           {
             p: "Teisinis pagrindas – jūsų sutikimas (BDAR 6 straipsnio 1 dalies a punktas); sutikimo saugoti informaciją jūsų įrenginyje reikalauja ir Elektroninių ryšių įstatymas. Google gali tvarkyti duomenis ir JAV; Google LLC dalyvauja ES ir JAV duomenų privatumo sistemoje, kitiems perdavimams taikomos BDAR V skyriaus garantijos.",
@@ -101,7 +102,7 @@ export const cookiePolicy: Record<"lt" | "en", LegalDoc> = {
   },
   en: {
     title: "Cookie policy",
-    edition: "MB Kineziterapija · Version of 19 December 2026",
+    edition: "MB Kineziterapija · Version of 20 December 2026",
     sections: [
       {
         h: "What we store on your device",
@@ -161,7 +162,7 @@ export const cookiePolicy: Record<"lt" | "en", LegalDoc> = {
             },
           },
           {
-            p: "This shows us how many visitors come, from where, which pages they open and how many of them call, ask a question or book. We also count clicks on booking links, selection of a visit type, specialist, service and time, orders created and attempts to start or retry payment. We count automatic selections of a specialist or service separately. These events identify the step only. They do not include your choices or appointment time. The provider receives the address of the page opened (including pages about health conditions), device and browser data and the IP address, from which an approximate location is determined. We do not pass on names, contact details, form contents or health data; for a paid booking or gift voucher only the order number and amount are passed on. Ad personalisation, remarketing and Google signals are switched off. Google Analytics statistics are kept for 14 months.",
+            p: "This shows us how many visitors come, from where, which sections of the website they open and how many of them call, ask a question or book. In the data we send ourselves we count the display of a website section (for example “Ką gydome” or “Paslaugos”), not the individual page, and the opening of the booking form, also when the form opens in a panel on the same page. We also count clicks on booking links, selection of a visit type, specialist, service and time, orders created and attempts to start or retry payment. We count automatic selections of a specialist or service separately. These events identify the step only. They do not include your choices, anything entered in the form or the appointment time. The provider also receives device and browser data and the IP address, from which an approximate location is determined. We do not pass on names, contact details, form contents or health data; for a paid booking or gift voucher only the order number and amount are passed on. Ad personalisation, remarketing and Google signals are switched off. Google Analytics statistics are kept for 14 months.",
           },
           {
             p: "The legal basis is your consent (GDPR Article 6(1)(a)); Lithuania's Law on Electronic Communications also requires consent to store information on your device. Google may also process data in the United States; Google LLC participates in the EU-US Data Privacy Framework, and other transfers are covered by the safeguards of Chapter V of the GDPR.",

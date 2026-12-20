@@ -6,7 +6,12 @@
  * (a clinic site: no remarketing, no Google signals). The GA4 property «Reamed.lt - GA4» is linked to
  * Google Ads 564-428-8303, and the Ads conversions are imported from its key events.
  *
- * Events we send ourselves (page views come from the tag; enhanced measurement follows client-side navigation):
+ * Events we send ourselves (page views and events use only the anonymous section):
+ * - page_view — one per page: the section of the site, never the page inside it. The booking form counts as
+ *   «/rezervacija» once per form, also when it opens in the panel on another page (the GA4 funnel reads that
+ *   exact path). The result, the order, the account and the rules keep their own fixed paths below it,
+ *   without a query, so they are not a form opening and the Paysera return report still finds them.
+ *   In the GA4 stream «page changes based on browser history events» must stay off: these views are manual.
  * - booking_* — booking link clicks and progress, without any form values or IDs;
  * - phone_click, email_click — any tel: / mailto: link on the site (ConsentBanner listens on the document);
  * - generate_lead — the /registracija and /kontaktai forms after the server accepted them;
@@ -14,6 +19,8 @@
  * - voucher_purchase — a paid gift voucher (order id, sum, EUR).
  * Never send names, e-mails, phone numbers or anything a patient typed.
  */
+
+import { isApprovedAd } from "@/lib/booking/ad-attribution";
 
 export const GA_MEASUREMENT_ID = "G-MLXMMHFZZY";
 
@@ -59,10 +66,104 @@ function saveConsent(choice: Consent) {
 }
 
 let tagLoaded = false;
+/** Consent was withdrawn while a booking was unfinished: this document sends nothing more, whatever is pressed later. */
+let silenced = false;
+/** Booking forms on this page with something to lose (a chosen time, the contacts step, a held order). */
+let unfinished = 0;
+const sections = new Set(["ka-gydome", "paslaugos", "specialistai", "kainos", "rezervacija", "kontaktai"]);
+const FORM_PATH = "/rezervacija";
+// The result, the order by its link, the account and the rules are not the form. A fixed list of their
+// paths, never the query: the real addresses carry an order number or a signed link.
+const afterForm = new Set(["rezultatas", "uzsakymas", "mano-vizitai", "salygos"]);
+/** The form open in the panel now: the page it is on and its number in this tab. Kept in memory only. */
+let formOn: { path: string; form: number } | null = null;
+/** The form whose view has been counted: once per form, however often the panel is folded and opened. */
+let formViewed: number | null = null;
+
+const inForm = () => formOn !== null && formOn.path === window.location.pathname;
+
+function safePath() {
+  if (inForm()) return FORM_PATH;
+  const [, section, child] = window.location.pathname.split("/");
+  if (section === "rezervacija" && child) return afterForm.has(child) ? `${FORM_PATH}/${child}` : "/";
+  return "/" + (sections.has(section) ? section : "");
+}
+
+function safeContext() {
+  return {
+    page_location: window.location.origin + safePath(),
+    page_referrer: "",
+    page_title: "ReaMed",
+  };
+}
+
+// AI assistants that sign their links or send a referrer. Only these names are passed on.
+const assistants = new Map([
+  ["chatgpt.com", "chatgpt.com"],
+  ["chat.openai.com", "chatgpt.com"],
+  ["perplexity.ai", "perplexity.ai"],
+  ["www.perplexity.ai", "perplexity.ai"],
+  ["copilot.microsoft.com", "copilot.microsoft.com"],
+  ["gemini.google.com", "gemini.google.com"],
+  ["claude.ai", "claude.ai"],
+]);
+
+// Translate known arrival signals to constants, never forwarding a query, click ID,
+// search term, campaign, arbitrary hostname or referrer path. No new storage.
+function entrySource() {
+  const params = new URLSearchParams(window.location.search);
+  const sources = params.getAll("utm_source");
+  const media = params.getAll("utm_medium");
+  const otherClick = ["fbclid", "msclkid", "ttclid", "yclid"].some((key) => params.has(key));
+  // An assistant's own label (ChatGPT adds utm_source=chatgpt.com) stays what it is: the source by its
+  // fixed name, the medium only if the link said «ai-assistant». Nothing is guessed.
+  const assistant = sources.length === 1 ? assistants.get(sources[0].toLowerCase()) : undefined;
+  if (assistant && !otherClick && (!media.length || (media.length === 1 && media[0].toLowerCase() === "ai-assistant"))) {
+    return { campaign_source: assistant, ...(media.length ? { campaign_medium: "ai-assistant" } : {}) };
+  }
+  if (sources.length > 1 || media.length > 1 || (sources.length && sources[0].toLowerCase() !== "google") ||
+      otherClick) return {};
+  const medium = media[0]?.toLowerCase();
+  const google = { campaign_source: "google" };
+  if (sources.length && medium === "gbp") return { ...google, campaign_medium: "gbp" };
+  if (isApprovedAd(params) || (sources.length && medium === "cpc") ||
+      ["gclid", "gbraid", "wbraid"].some((key) => Boolean(params.get(key)))) {
+    return { ...google, campaign_medium: "cpc" };
+  }
+  if (sources.length && medium === "organic") return { ...google, campaign_medium: "organic" };
+  if (media.length || !document.referrer) return {};
+  try {
+    const { origin, protocol, hostname } = new URL(document.referrer);
+    if (["https://www.google.com", "https://google.com", "https://www.google.lt", "https://google.lt"].includes(origin)) {
+      return { ...google, campaign_medium: "organic", page_referrer: origin };
+    }
+    // A visit from an assistant without a label: only its host, GA4 names the source itself.
+    const host = protocol === "https:" ? assistants.get(hostname) : undefined;
+    if (host) return { page_referrer: "https://" + host };
+  } catch {
+    // Unknown referrers stay empty.
+  }
+  return {};
+}
+
+// The first view follows consent. The app router reports subsequent path changes.
+// Enhanced Measurement history and form listeners must be checked separately in GA4.
+export function trackPageView(entry = false) {
+  if (!tagLoaded || !window.gtag || readConsent() !== "granted") return;
+  try {
+    const context = safeContext();
+    window.gtag("set", context);
+    window.gtag("event", "page_view", { ...context, ...(entry ? entrySource() : {}), send_to: GA_MEASUREMENT_ID });
+    // Consent given elsewhere while the panel is open: this first view is already the view of the form.
+    if (formOn && inForm()) formViewed = formOn.form;
+  } catch {
+    // Navigation must still work when the tag is blocked.
+  }
+}
 
 /** Loads the Google tag. Call only after consent. */
 export function loadGoogleTag() {
-  if (tagLoaded || typeof window === "undefined") return;
+  if (tagLoaded || silenced || typeof window === "undefined" || readConsent() !== "granted") return;
   tagLoaded = true;
   window.dataLayer = window.dataLayer || [];
   // gtag.js reads the arguments object itself, so this must stay a plain function, not an arrow with an array.
@@ -78,11 +179,17 @@ export function loadGoogleTag() {
     ad_personalization: "denied",
   });
   gtag("js", new Date());
+  gtag("set", safeContext());
   gtag("config", GA_MEASUREMENT_ID, {
+    send_page_view: false,
     allow_google_signals: false,
     allow_ad_personalization_signals: false,
   });
+  trackPageView(true);
+  // Local review may inspect the queue but must never contact Google.
+  if (["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname)) return;
   const script = document.createElement("script");
+  script.referrerPolicy = "no-referrer";
   script.async = true;
   script.src = `https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`;
   document.head.appendChild(script);
@@ -96,15 +203,47 @@ export function acceptConsent() {
 /** «Nesutinku», also later from «Slapukų nustatymai»: removes Google's cookies and stops the tag. */
 export function declineConsent() {
   saveConsent("denied");
-  window.gtag?.("consent", "update", {
-    analytics_storage: "denied",
-    ad_storage: "denied",
-    ad_user_data: "denied",
-    ad_personalization: "denied",
-  });
-  clearGoogleCookies();
-  // A tag already running stays in memory until the page reloads; a fresh page does not load it at all.
-  if (tagLoaded) window.location.reload();
+  stopAnalytics();
+}
+
+/**
+ * A booking form with something to lose is on this page (BookingContent, on /rezervacija and in the panel).
+ * Returns the function that takes the mark back.
+ */
+export function keepUnfinished() {
+  unfinished += 1;
+  let kept = true;
+  return () => {
+    if (kept) unfinished -= 1;
+    kept = false;
+  };
+}
+
+/**
+ * The tag was loaded in this document and consent is withdrawn. Normally the page reloads, which removes the
+ * tag from memory. With an unfinished booking the page stays (a reload would lose the form, and the clinic
+ * system would keep the held time): Google's own switch `ga-disable-<ID>` and the denied consent stop the tag,
+ * and this document sends and loads nothing more until the next ordinary page load, even if consent is given
+ * again meanwhile. So no second tag and no repeated views.
+ */
+export function stopAnalytics() {
+  const loaded = tagLoaded;
+  tagLoaded = false;
+  try {
+    if (loaded) (window as unknown as Record<string, unknown>)[`ga-disable-${GA_MEASUREMENT_ID}`] = true;
+    window.gtag?.("consent", "update", {
+      analytics_storage: "denied",
+      ad_storage: "denied",
+      ad_user_data: "denied",
+      ad_personalization: "denied",
+    });
+  } finally {
+    clearGoogleCookies();
+    if (loaded) {
+      if (unfinished > 0) silenced = true;
+      else window.location.reload();
+    }
+  }
 }
 
 function clearGoogleCookies() {
@@ -118,6 +257,38 @@ function clearGoogleCookies() {
     for (const domain of domains) {
       document.cookie = `${name}=; Max-Age=0; path=/${domain ? `; domain=${domain}` : ""}`;
     }
+  }
+}
+
+/**
+ * The booking form is on the screen in the panel of this page (BookingPanel, after the dialog opened; a
+ * click alone is `booking_click`). From now on the events of the form carry «/rezervacija», and the view
+ * of the form goes out once per form: folding and opening the same form again adds nothing. Without
+ * consent nothing is sent; the view follows if consent comes while this form is still in use.
+ */
+export function enterForm(form: number) {
+  formOn = { path: window.location.pathname, form };
+  if (!tagLoaded || !window.gtag || readConsent() !== "granted") return;
+  try {
+    const context = safeContext();
+    window.gtag("set", context);
+    if (formViewed === form) return;
+    formViewed = form;
+    window.gtag("event", "page_view", { ...context, send_to: GA_MEASUREMENT_ID });
+  } catch {
+    // The tag is blocked: the booking goes on without it.
+  }
+}
+
+/** The panel is folded or gone: events belong to the page again. No view: the page did not change. */
+export function leaveForm() {
+  if (formOn === null) return;
+  formOn = null;
+  if (!tagLoaded || !window.gtag || readConsent() !== "granted") return;
+  try {
+    window.gtag("set", safeContext());
+  } catch {
+    // The tag is blocked: nothing to correct.
   }
 }
 
@@ -141,23 +312,7 @@ type BookingEvent =
 
 /** Count only the action. Never pass the actual choice, form, order ID, link or appointment. */
 export function trackBooking(event: BookingEvent) {
-  try {
-    if (!tagLoaded || !window.gtag || readConsent() !== "granted") return;
-    // Override the tag's page context for these events. A page URL can include a
-    // specialist, condition, query string or a signed order link, even in the referrer.
-    const section = window.location.pathname.split("/")[1];
-    const page = ["ka-gydome", "paslaugos", "specialistai", "kainos", "rezervacija", "kontaktai"].includes(section)
-      ? section
-      : "";
-    track(event, {
-      send_to: GA_MEASUREMENT_ID,
-      page_location: window.location.origin + "/" + page,
-      page_referrer: "",
-      page_title: "ReaMed",
-    });
-  } catch {
-    // Metrics must never interrupt a selection, a successful hold or the payment redirect.
-  }
+  track(event);
 }
 
 /** Covers both languages, nested icons and prefilled links. No order, terms or management links. */
@@ -171,21 +326,37 @@ export function isBookingLink(href: string, base: string): boolean {
   }
 }
 
-type Params = Record<string, string | number>;
+type Payment = { transaction_id: string; value: number; currency: string };
+type Action = BookingEvent | "phone_click" | "email_click" | "generate_lead";
 
-/** Sends an event if the visitor agreed; does nothing otherwise. */
-export function track(name: string, params?: Params) {
-  window.gtag?.("event", name, params);
+/** Only known events and their approved fields. Recheck even if another tab changed consent. */
+function send(name: Action | "purchase" | "voucher_purchase", fields: Record<string, string | number>) {
+  try {
+    if (!tagLoaded || !window.gtag || readConsent() !== "granted") return false;
+    window.gtag("event", name, { ...fields, send_to: GA_MEASUREMENT_ID, ...safeContext() });
+    return true;
+  } catch {
+    return false; // An extension blocking the tag must never block a booking.
+  }
 }
 
-/** Sends an event once per key in this browser (a paid order's result page can be reloaded or reopened). */
-export function trackOnce(key: string, name: string, params?: Params) {
-  if (!window.gtag) return;
+export function track(name: Action, params?: { form_name: "kontaktai_klausimas" | "registracija" }) {
+  send(name, params && name === "generate_lead" ? { form_name: params.form_name } : {});
+}
+
+/** The existing paid order metric is distinct from a confirmed calendar slot. */
+export function trackOnce(key: string, name: "purchase" | "voucher_purchase", payment: Payment) {
+  if (!tagLoaded || readConsent() !== "granted") return;
   try {
     if (window.localStorage.getItem(TRACKED_PREFIX + key)) return;
+  } catch {
+    // GA4 also deduplicates by transaction_id.
+  }
+  const { transaction_id, value, currency } = payment;
+  if (!send(name, { transaction_id, value, currency })) return;
+  try {
     window.localStorage.setItem(TRACKED_PREFIX + key, "1");
   } catch {
-    // Without storage GA4 still drops a repeated purchase with the same transaction_id.
+    // The payment remains valid without local storage.
   }
-  window.gtag("event", name, params);
 }

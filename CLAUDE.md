@@ -45,12 +45,12 @@
 
 | Раздел (адрес) | Страницы внутри | Приоритет |
 |---|---|---|
-| Po operacijų (`atsistatymas-po-operaciju`) | Ankstyva reabilitacija po operacijos ir imobilizacijos (gipsas, įtvaras); Po kryžminio raiščio rekonstrukcijos; Po menisko operacijos; Po kelio artroskopijos; Po kelio lūžio operacijos; Po peties artroskopijos ir rotatorių manžetės siūlės; Po peties stabilizacijos; Po žastikaulio lūžio; Po riešo ir rankos lūžio; Po klubo artroskopijos; Po čiurnos lūžio ar operacijos; Po Achilo sausgyslės plyšimo; Po disko išvaržos operacijos; Po stuburo stabilizacijos | 1 |
+| Po operacijų (`atsistatymas-po-operaciju`) | Ankstyva reabilitacija po operacijos ir imobilizacijos (gipsas, įtvaras); Po priekinio kryžminio raiščio rekonstrukcijos; Po menisko operacijos; Po kelio artroskopijos; Po kelio lūžio operacijos; Po peties artroskopijos ir rotatorių manžetės siūlės; Po peties stabilizacijos; Po žastikaulio lūžio; Po riešo ir rankos lūžio; Po klubo artroskopijos; Po čiurnos lūžio ar operacijos; Po Achilo sausgyslės plyšimo; Po disko išvaržos operacijos; Po stuburo stabilizacijos | 1 |
 | Nugara (`nugaros-skausmas`) | Ūmus nugaros skausmas („užstrigo nugara“); Nugaros skausmas ir raumenų įtampa; Stuburo išvarža; Išialgija ir radikulopatija; Skausmas nugaros apačioje; Osteochondrozė; Stuburo kanalo stenozė; Spondilolistezė; Kryžkaulio ir klubo sąnario skausmas; Skausmas tarp menčių; Nugaros skausmas sėdint; Laikysenos problemos; Po disko išvaržos operacijos; Po stuburo stabilizacijos | 1 |
 | Kaklas (`kaklo-skausmas`) | Kaklo skausmas ir įtampa (cervikalgija); Užstrigęs kaklas; Ribotas kaklo judrumas; Kaklo osteochondrozė; Kaklo radikulopatija: skausmas plinta į ranką; Kaklo trauma po avarijos; Įtampos galvos skausmas; Galvos skausmas dėl kaklo | 1 |
 | Petys (`peties-problemos`) | Peties skausmas keliant ranką; Subakromialinis skausmo sindromas; Rotatorių manžetės pažeidimas; Dvigalvio raumens sausgyslės uždegimas; Kalcifikuojantis tendinitas; Sustingęs petys (adhezinis kapsulitas); Peties nestabilumas ir išnirimai; AC sąnario trauma; Peties sąnario artrozė; Po peties artroskopijos ir rotatorių manžetės siūlės; Po peties stabilizacijos; Po žastikaulio lūžio | 1 |
 | Alkūnė ir riešas (`alkunes-ir-rieso-skausmas`) | Teniso alkūnė; Golfo alkūnė; Alkūnės sustingimas po traumos; De Quervain sindromas; Riešo kanalo sindromas; Riešo skausmas ir patempimai; Po riešo ir rankos lūžio | 2 |
-| Kelias (`kelio-skausmas`) | Priekinio kryžminio raiščio plyšimas; Užpakalinio kryžminio raiščio plyšimas; Vidinio šoninio raiščio pažeidimas; Menisko plyšimas; Kelio lūžiai; Ribotas kelio judrumas; Patelofemoralinis skausmas (bėgiko kelis); Šokėjo kelis (girnelės sausgyslės tendinopatija); Iliotibialinio trakto sindromas; Kelio artrozė; Po kryžminio raiščio rekonstrukcijos; Po menisko operacijos; Po kelio artroskopijos; Po kelio lūžio operacijos | 1 |
+| Kelias (`kelio-skausmas`) | Priekinio kryžminio raiščio plyšimas; Užpakalinio kryžminio raiščio plyšimas; Vidinio šoninio raiščio pažeidimas; Menisko plyšimas; Kelio lūžiai; Ribotas kelio judrumas; Patelofemoralinis skausmas (bėgiko kelis); Šokėjo kelis (girnelės sausgyslės tendinopatija); Iliotibialinio trakto sindromas; Kelio artrozė; Po priekinio kryžminio raiščio rekonstrukcijos; Po menisko operacijos; Po kelio artroskopijos; Po kelio lūžio operacijos | 1 |
 | Klubas ir kirkšnis (`klubo-ir-kirksnies-skausmas`) | Klubo sąnario artrozė; Skausmas ir sustingimas po klubo endoprotezavimo; Šoninis klubo skausmas (trochanterinis bursitas); Kirkšnies skausmas sportininkams; Klubo FAI ir sąnario lūpos plyšimas; Piriformio sindromas; Po klubo artroskopijos | 2 |
 | Čiurna, pėda ir kulnas (`ciurnos-ir-pedos-skausmas`) | Plantarinis fascitas; Kulno atauga; Čiurnos patempimas; Čiurnos nestabilumas; Achilo tendinopatija; Stresiniai pėdos lūžiai; Čiurnos sąnario artrozė; Blauzdos skausmas bėgikams; Po čiurnos lūžio ar operacijos; Po Achilo sausgyslės plyšimo | 2 |
 | Sporto traumos (`sporto-traumos`) | Raumenų patempimai ir plyšimai; Šlaunies dvigalvio raumens patempimas; Pritraukiamųjų raumenų patempimas; Blauzdos raumens plyšimas; Raumens sumušimas; Raiščių patempimai ir plyšimai; Lūžiai ir grįžimas į sportą po lūžio; Stresiniai lūžiai; Peties išnirimas sportuojant; Bėgimo traumos; Grįžimas į sportą po traumos; Traumų prevencija | 1 |
@@ -159,6 +159,13 @@
   `helps.pages` — страницы болезней из `src/content/conditions`. Сборка падает, если ссылка ведёт в пустоту или у услуги
   из `translations.services` нет страницы. Общие блоки обоих шаблонов — `src/components/g/PageBlocks.tsx`,
   строки чека цен — `src/components/prices/PriceLines.tsx` (их же использует `/kainos`). Старый вид услуг удалён.
+- Выбор операции (декабрь 2026): один `src/components/OperationPicker.tsx` на `/paslaugos/pooperacine-reabilitacija`
+  (`picker: true` в данных услуги) и `/ka-gydome/atsistatymas-po-operaciju`. Области и группы («Po sąnario operacijos» /
+  «Po lūžio») — `OPERATION_AREAS` в `src/content/conditions/index.ts`, названия тем — из `sections.ts`; сборка падает,
+  если тема «Po operacijų» не стоит ровно в одной области. Вид как у «Ką gydome»: на телефоне строки с раскрытием,
+  с 821 px строки слева и карточка выбранной области справа; все 14 ссылок есть в HTML. У темы два действия:
+  «Rinktis laiką» и «Plačiau». Первый экран услуги с `hero.firstVisit` показывает цены, длительность и адрес
+  (`VisitFacts`), `team.first` ставит команду сразу после первого экрана — тексты только из данных страницы.
 - Тексты пачек — в Claude Docs «reamed.lt: пачка N», код страницы и документ должны совпадать дословно.
 - Готовые тексты Piotr переносятся скриптами `scripts/import-condition-texts.mjs` и `scripts/verify-condition-texts.mjs`
   (настройки пачки — `scripts/condition-texts/batch-N.json`), без перепечатки и без Claude Doc; меняется только перечисленное
@@ -235,6 +242,22 @@
   (ошибка «Patvirtinkite el. paštą kodu iš laiško.»), мок делает то же. Под именем — «Taip vardas ir pavardė bus
   įrašyti sąskaitoje faktūroje.»; страница результата показывает замаскированный адрес из `emailHint` статуса
   («p•••@gmail.com») и что делать, если письма нет 5 минут. Адрес после оплаты меняет только администрация.
+- Запись прямо на странице (декабрь 2026): `BookingLink` из `src/components/booking/BookingPanel.tsx` открывает окно
+  (`<dialog>`) с тем же `BookingContent`, что и `/rezervacija`; без JS это обычная ссылка на `/rezervacija`, она же
+  запасной выход в окне. `BookingScope` (`src/lib/booking/options.ts`) задаёт, кто и какие визиты подходят странице;
+  в систему и в аналитику страница, тема и эти фильтры не уходят. «Artimiausias laikas» (`NearestTimes.tsx`) показывает
+  самое раннее время по каждому тарифу и называет специалиста; человека и тип визита молча не подменяем. Видимая
+  подпись входа одна — «Rinktis laiką». Шаги и строки специалистов — 16 px и на `/rezervacija` (стандарт 20.12.2026).
+  Закрытие окна (крестик, Esc, клик мимо, «назад» в браузере) его сворачивает, а не сбрасывает (решение Piotr 20.12.2026):
+  форма остаётся в памяти вкладки с тем же временем, шагом и заказом, внизу страницы полоса «Registracija nebaigta»
+  с «Tęsti» и «Atsisakyti» (отказ в два нажатия). На низком экране (до 600 px высоты), пока под полосой
+  стоит баннер cookies, в полосе остаются только срок и «Tęsti» (`tight:` в `globals.css`). Удержание живёт до `expiresAt` системы, что бы ни делал браузер,
+  поэтому нигде не обещаем, что закрытие освобождает время. Ничего из формы не пишется в web storage, адрес или историю
+  (в истории только пустая метка `reamedForm`, чтобы «назад» сворачивало окно). Другая страница просит форму, пока
+  есть незаконченная, — окно спрашивает «Tęsti nebaigtą / Pradėti naują». На страницах результата, заказа и «Mano vizitai»
+  черновик удаляется. Повторная оплата: если ссылку на оплату уже запрашивали (окно сворачивали или вернулись из банка
+  кнопкой «назад»), перед новой попыткой спрашиваем статус заказа; оплаченный заказ уходит на страницу результата.
+  Ответ об оплате, пришедший после сворачивания окна, в банк не уводит.
 - Все времена показываем по Вильнюсу (`Europe/Vilnius`), независимо от устройства. Ошибки сервера — литовские;
   английские варианты — отдельная задача.
 
@@ -271,7 +294,12 @@
   (в `providers.tsx`; он же считает нажатия на `tel:` и `mailto:` по всему сайту). Базовый режим согласия: до «Sutinku»
   с Google ничего не грузится и cookie не ставятся. После согласия `ad_personalization` и Google signals выключены
   (медицина: без ремаркетинга). «Nesutinku» и «Slapukų nustatymai» (футер, политика) удаляют `_ga*`/`_gcl*` и
-  перезагружают страницу. Выбор хранится в `localStorage` (`reamed-consent`) год, потом баннер спрашивает снова.
+  перезагружают страницу. Исключение (решение Piotr 20.12.2026): вкладку с незаконченной записью (выбрано время, открыт
+  шаг контактов или есть удержанный заказ, на `/rezervacija` и в окне) не перезагружаем, чтобы не потерять форму. Там отзыв
+  (в этой или другой вкладке) сразу ставит `window['ga-disable-G-…'] = true`, согласие `denied`, чистит cookies и рекламные
+  метки, и до следующей обычной загрузки страницы этот документ ничего не отправляет и тег не грузит, даже если согласие
+  дали снова (`silenced` в `analytics.ts`): без второго тега и повторных просмотров.
+  Выбор хранится в `localStorage` (`reamed-consent`) год, потом баннер спрашивает снова.
   Обе кнопки баннера одного вида: отказаться так же просто, как согласиться.
   Текст баннера — одна строка «Naudojame statistikos ir reklamos slapukus. Plačiau» и кнопки «Nesutinku» / «Sutinku»,
   без объяснений (решение Piotr 17.11.2026); подробности — в `/slapukai`.
@@ -281,6 +309,17 @@
 - Slapukų politika на `/slapukai` (`src/content/legal/cookies.ts`) описывает именно это; старый якорь
   `/privatumas#slapukai` ведёт на раздел политики приватности со ссылкой туда. Меняется настройка (новое событие, срок
   хранения в GA4, другой сервис) — менять обе политики и их редакцию.
+- Просмотры страниц отправляем сами (`trackPageView` в `analytics.ts`, с 20.12.2026): один `page_view` на переход,
+  в адресе только раздел (`/ka-gydome`, `/paslaugos`…), название «ReaMed», без параметров и реферера. Открытие формы
+  записи считается как `/rezervacija` один раз на форму, в том числе когда она открылась окном на другой странице
+  (`enterForm`, после показа окна; клик отдельно — `booking_click`): воронка GA4 «session_start → page_view /rezervacija →
+  purchase» требует именно этот путь. Служебные страницы идут своими фиксированными путями без параметров
+  (`/rezervacija/rezultatas`, `/uzsakymas`, `/mano-vizitai`, `/salygos`) — на них стоит отчёт «Paysera · grįžimas ir
+  patvirtinimas». Источники: Google (cpc, gbp, organic) и ИИ-ассистенты (метка `utm_source` из списка или их реферер,
+  `utm_medium=ai-assistant` как есть); остальное не передаём и не додумываем.
+  **Настройка GA4 (делает Piotr в кабинете):** в потоке «Reamed.lt - GA4» расширенная статистика «Изменения страницы
+  на основе событий истории браузера» должна быть выключена, иначе переходы внутри сайта посчитаются дважды; выключать
+  одновременно с выкладкой этой версии. Взаимодействия с формами там уже выключены.
 - CSP пропускает только хосты тега Google (`googleTag` в `next.config.ts`, по руководству Google для GA4 с Ads).
 
 ## Отзывы

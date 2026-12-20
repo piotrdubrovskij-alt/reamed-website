@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
+import { BookingLink } from "@/components/booking/BookingPanel";
 import Image from "next/image";
 import Link from "next/link";
 import { ChevronDown, Phone } from "lucide-react";
@@ -193,9 +194,9 @@ export default function SpecialistPageContent({ specialist: s }: { specialist: S
                 </ul>
               )}
               <div className="mt-7 desk:mt-10 flex flex-wrap items-center justify-center desk:justify-start gap-x-7 gap-y-4">
-                <Link href={`/rezervacija?specialistas=${s.slug}`} className="btn btn-mint w-full desk:w-auto">
+                <BookingLink scope={{ specialist: slug }} className="btn btn-mint w-full desk:w-auto">
                   {nameIn(c.book)}
-                </Link>
+                </BookingLink>
                 <a
                   href={t.contact.phoneHref}
                   className="inline-flex items-center justify-center gap-2.5 min-h-[52px] text-body font-medium text-white no-underline"
@@ -367,6 +368,7 @@ export default function SpecialistPageContent({ specialist: s }: { specialist: S
                       <span className="block mt-1 text-small text-graphite">{isLt ? o.role : o.roleEn}</span>
                     </span>
                   </Link>
+                  <BookingLink scope={{ specialist: oSlug }} />
                 </li>
               );
             })}

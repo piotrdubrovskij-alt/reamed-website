@@ -38,6 +38,11 @@ function landing(params: URLSearchParams) {
   return encode(params.get(fields[0])!, params.get(fields[1])!, params.get(fields[2])!);
 }
 
+/** Only a yes/no answer for the consented landing view. Never export the tags to GA. */
+export function isApprovedAd(params: URLSearchParams) {
+  return landing(params) !== null;
+}
+
 function marked(params: URLSearchParams) {
   for (const key of params.keys()) {
     if (/^(rm_|utm_|gad_|gclid$|gbraid$|wbraid$|fbclid$|msclkid$|ttclid$|yclid$)/i.test(key)) return true;
