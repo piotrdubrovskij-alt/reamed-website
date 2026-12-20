@@ -135,12 +135,21 @@ for (const [path, want] of Object.entries(PAGES)) {
     const keys = rows.map(([, slug]) => slug).join("|");
     pickerTopics ??= keys;
     if (!rows.length || keys !== pickerTopics) errors.push("picker lists differ");
-    for (const [, slug, row] of rows) {
-      const links = [...row.matchAll(/<a\b[^>]*href="([^"]+)"/g)].map((m) => m[1]);
+    for (const [item, slug, row] of rows) {
+      // Only the icon is decorative. A hidden href behind a topic button is not a direct link.
+      const markup = item.replace(/<svg\b[\s\S]*?<\/svg>/g, "");
+      const link = row.match(/<a\b[^>]*\shref="([^"]+)"[^>]*>([\s\S]*?)<\/a>/);
+      if (!link || markup.match(/<a\b/g)?.length !== 1 || /<button\b|\b(hidden|sr-only|invisible)\b|display:\s*none|visibility:\s*hidden/i.test(markup)) {
+        errors.push(`expected one visible picker link: ${slug}`);
+        continue;
+      }
+      const label = decode(link[2].replace(/<[^>]+>/g, "")).trim();
       if (slug === "contact") {
-        if (links.length !== 1 || !links[0].startsWith("tel:")) errors.push("invalid phone enquiry");
-      } else if (links.filter((href) => href === `/ka-gydome/${slug}`).length !== 1) {
-        errors.push(`missing or repeated picker link: ${slug}`);
+        if (!link[1].startsWith("tel:") || label !== "Skambinti") errors.push("invalid phone enquiry");
+      } else if (row.trim() !== link[0] || link[1] !== `/ka-gydome/${slug}` || !label) {
+        errors.push(`invalid direct picker link: ${slug}`);
+      } else if (slug === "reabilitacija-po-menisko-operacijos" && label !== "Po menisko operacijos") {
+        errors.push(`wrong picker label: ${label}`);
       }
     }
     for (const href of topicLinks) {

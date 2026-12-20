@@ -11,12 +11,11 @@ function onDesk(change: () => void) {
 }
 
 // One panel per row in the HTML. A list already inside a column stays an accordion.
-export default function AreaList({ id, title, rows, end, onChange }: {
+export default function AreaList({ id, title, rows, end }: {
   id: string;
   title?: string;
   rows: { key: string; label: string; content: ReactNode }[];
   end?: ReactNode;
-  onChange?: () => void;
 }) {
   const wide = useSyncExternalStore(onDesk, () => window.matchMedia(desk).matches, () => false);
   const columns = Boolean(title) && wide;
@@ -48,7 +47,6 @@ export default function AreaList({ id, title, rows, end, onChange }: {
                 const button = event.currentTarget;
                 if (columns && open) return;
                 setPicked(open ? null : i);
-                onChange?.();
                 // Opening a row below a long list collapses everything above the new selection.
                 if (!columns) requestAnimationFrame(() => button.scrollIntoView({
                   block: !open && button.getBoundingClientRect().top > window.innerHeight / 3 ? "start" : "nearest",
