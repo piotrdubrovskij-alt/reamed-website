@@ -98,7 +98,7 @@ export function PageHero({
                   href="#operacijos"
                   className="link-action inline-flex items-center gap-2 min-h-11 text-body"
                 >
-                  Pasirinkti operaciją ar lūžį
+                  Rasti savo temą
                   <ArrowDown size={16} aria-hidden="true" />
                 </a>
               )}

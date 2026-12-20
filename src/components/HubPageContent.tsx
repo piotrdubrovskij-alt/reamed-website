@@ -1,6 +1,7 @@
 "use client";
 
 import { BookingLink } from "@/components/booking/BookingPanel";
+import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -60,7 +61,7 @@ const content = {
 
 // /ka-gydome: the plan's table as the page. One row per section, in the table's order:
 // the section (a link once it has its own page) and everything it holds.
-function SectionRows() {
+function SectionRows({ children }: { children: ReactNode }) {
   const { lang } = useLanguage();
   return (
     <ul className="flex flex-col gap-14 desk:gap-16">
@@ -70,15 +71,17 @@ function SectionRows() {
             <h2 className="text-h3-m desk:text-h3">
               {s.hasPage ? (
                 <Link href={`/ka-gydome/${s.slug}`} className="link-action inline-flex items-center min-h-11">
-                  {s.name[lang]}
+                  {s.slug === "atsistatymas-po-operaciju"
+                    ? lang === "lt" ? "Po operacijų ir lūžių" : "After surgery and fractures"
+                    : s.name[lang]}
                 </Link>
               ) : (
                 <span className="inline-flex items-center min-h-11">{s.name[lang]}</span>
               )}
             </h2>
-            <p className="mt-1.5 text-graphite max-w-[40ch]">{s.text[lang]}</p>
+            {s.slug !== "atsistatymas-po-operaciju" && <p className="mt-1.5 text-graphite max-w-[40ch]">{s.text[lang]}</p>}
           </div>
-          {lang === "lt" && <SectionTopics topics={s.topics} columns />}
+          {s.slug === "atsistatymas-po-operaciju" ? children : lang === "lt" && <SectionTopics topics={s.topics} columns />}
         </li>
       ))}
     </ul>
@@ -129,7 +132,7 @@ function SpecialistList() {
 // Index page of a section: /ka-gydome, /paslaugos, /specialistai.
 // Graphite band with the title, then the list, then the first-visit offer.
 // /ka-gydome lists the sections from src/content/sections.ts (the plan's table).
-export default function HubPageContent({ kind }: { kind: HubKind }) {
+export default function HubPageContent({ kind, children }: { kind: HubKind; children?: ReactNode }) {
   const { lang, t } = useLanguage();
   const c = content[lang];
   const page = c[kind];
@@ -152,7 +155,7 @@ export default function HubPageContent({ kind }: { kind: HubKind }) {
         className={kind === "services" ? "bg-mint text-ink section-y [--focus-ring:var(--color-ink)]" : "bg-paper section-y"}
       >
         <div className="wrap">
-          {kind === "areas" && <SectionRows />}
+          {kind === "areas" && <SectionRows>{children}</SectionRows>}
           {kind === "services" && <ServiceButtons items={t.services.items} />}
           {kind === "specialists" && <SpecialistList />}
         </div>

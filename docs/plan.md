@@ -57,7 +57,7 @@
 
 - [x] **Запись на страницах и навигация после операций и переломов** — [PR #105](https://github.com/piotrdubrovskij-alt/reamed-website/pull/105), 20.12.2026.
   На страницах услуг, состояний и специалистов можно открыть форму записи, свернуть её и продолжить в той же вкладке.
-  На `/ka-gydome/atsistatymas-po-operaciju` и `/paslaugos/pooperacine-reabilitacija` общий выбор из 7 областей и 14 тем.
+  В первом выпуске на `/ka-gydome/atsistatymas-po-operaciju` и `/paslaugos/pooperacine-reabilitacija` было 7 групп и 14 исходных тем.
   При согласии на аналитику сайт отправляет в GA4 один `page_view` для `/rezervacija` на форму. При возврате к ней просмотр не повторяется.
 
 - [ ] **Dovanų kuponas `/dovanu-kuponas`** (решение Piotr 15.11.2026: «Padovanokite sveikatą», отдельный пункт меню, на

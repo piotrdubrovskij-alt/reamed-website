@@ -4,7 +4,8 @@ import OperationPicker from "@/components/OperationPicker";
 import { translations } from "@/lib/translations";
 import { servicePhotos } from "@/lib/procedure-photos";
 import type { ServicePage } from "@/content/services/types";
-import { getConditionPage, operationAreas } from "@/content/conditions";
+import { getConditionPage } from "@/content/conditions";
+import { pickerLinks, recoveryPicker } from "@/content/operation-picker";
 import { formatPrice, getPricedService } from "@/data/prices";
 import LinkedText from "@/components/g/LinkedText";
 import { getReviews } from "@/data/reviews";
@@ -48,14 +49,7 @@ export default function ServicePageContent({ page }: { page: ServicePage }) {
   );
   const reviews = page.reviews ? getReviews({ service: page.reviews }) : [];
   // The picker already links to every operation: «Plačiau apie būkles» and «Susiję puslapiai» do not repeat them.
-  const areas = page.picker ? operationAreas() : null;
-  const picked = new Set(
-    areas?.flatMap((a) =>
-      a.groups.flatMap((g) =>
-        g.topics.map((topic) => `/ka-gydome/${topic.slug}`),
-      ),
-    ),
-  );
+  const picked = page.picker ? pickerLinks : new Set<string>();
   const conditions = page.helps.pages.flatMap((slug) => {
     const p = picked.has(`/ka-gydome/${slug}`)
       ? undefined
@@ -82,8 +76,8 @@ export default function ServicePageContent({ page }: { page: ServicePage }) {
 
       {/* The operation picker, then what it is: one paper band, as a section page with its topics. */}
       <section aria-labelledby="kas-tai-h" className="bg-paper section-y">
-        {areas && <OperationPicker areas={areas} />}
-        <div className={`wrap ${twoCols} ${areas ? "mt-16 desk:mt-24" : ""}`}>
+        {page.picker && <OperationPicker picker={recoveryPicker} />}
+        <div className={`wrap ${twoCols} ${page.picker ? "mt-16 desk:mt-24" : ""}`}>
           <h2 id="kas-tai-h" className={h2}>
             {page.about.title ?? "Kas tai yra"}
           </h2>

@@ -3,6 +3,8 @@ import { pageMetadata } from "@/lib/seo";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import HubPageContent from "@/components/HubPageContent";
+import OperationPicker from "@/components/OperationPicker";
+import { recoveryPicker } from "@/content/operation-picker";
 
 export const metadata: Metadata = pageMetadata({
   path: "/ka-gydome",
@@ -16,7 +18,9 @@ export default function KaGydomePage() {
     <>
       <Header />
       <main>
-        <HubPageContent kind="areas" />
+        <HubPageContent kind="areas">
+          <OperationPicker picker={recoveryPicker} compact />
+        </HubPageContent>
       </main>
       <Footer />
     </>

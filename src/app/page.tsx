@@ -4,6 +4,8 @@ import { eur } from "@/content/services/price-text";
 import Header from "@/components/Header";
 import HeroSection from "@/components/sections/HeroSection";
 import AreasSection from "@/components/sections/AreasSection";
+import OperationPicker from "@/components/OperationPicker";
+import { recoveryPicker } from "@/content/operation-picker";
 import SpecialistsSection from "@/components/sections/SpecialistsSection";
 import FirstVisitSection from "@/components/sections/FirstVisitSection";
 import ServicesSection from "@/components/sections/ServicesSection";
@@ -23,7 +25,9 @@ export default function Home() {
       <Header />
       <main>
         <HeroSection />
-        <AreasSection />
+        <AreasSection>
+          <OperationPicker picker={recoveryPicker} compact />
+        </AreasSection>
         <FirstVisitSection />
         <ServicesSection />
         <SpecialistsSection />
