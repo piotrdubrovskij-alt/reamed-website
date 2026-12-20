@@ -2,8 +2,7 @@ import "server-only";
 import { getConditionPage } from "./conditions";
 import { getSection } from "./sections";
 
-// Send only labels, paths and booking filters to the picker. A link uses the same
-// team and visit category as its article. A phone enquiry never opens the calendar.
+// Booking stays on the article. Topics without an article offer a phone call.
 const section = getSection("atsistatymas-po-operaciju");
 
 function article(slug: string, en: string, title?: string) {
@@ -12,7 +11,6 @@ function article(slug: string, en: string, title?: string) {
   return {
     slug,
     title: { lt: title ?? page.navTitle, en },
-    team: page.team.specialists,
     operation: page.section === section.slug,
   };
 }
@@ -31,7 +29,7 @@ const operationAreas: OperationArea[] = [
   {
     label: { lt: "Kelias", en: "Knee" },
     topics: [
-      article("reabilitacija-po-menisko-operacijos", "Meniscus repair or partial removal", "Menisko siūlė ar dalies pašalinimas"),
+      article("reabilitacija-po-menisko-operacijos", "Meniscus repair or partial removal"),
       article("reabilitacija-po-kryzminio-raiscio-operacijos", "Anterior cruciate ligament (ACL) surgery", "Priekinio kryžminio raiščio operacija"),
       contact("Užpakalinio kryžminio raiščio operacija", "Posterior cruciate ligament (PCL) surgery"),
       article("reabilitacija-po-kelio-artroskopijos", "Knee arthroscopy or cartilage surgery", "Kelio artroskopija, kremzlės operacija"),
