@@ -59,8 +59,10 @@ const PAGES = {
 const operations = getSection("atsistatymas-po-operaciju");
 const topicLinks = operations.topics.map(({ page }) => `/ka-gydome/${page}`);
 const entrances = [`/ka-gydome/${operations.slug}`, "/paslaugos/pooperacine-reabilitacija"];
+const pickers = ["/", "/ka-gydome", ...entrances];
+PAGES["/ka-gydome"] = { h1: "Ką gydome", must: [entrances[0]] };
 PAGES[entrances[0]] = { h1: operations.pageTitle, must: ["/rezervacija"] };
-for (const path of entrances) PAGES[path].must.push(...topicLinks);
+for (const path of pickers) PAGES[path].must.push(...topicLinks);
 for (const path of topicLinks) PAGES[path] = { must: ["/rezervacija", entrances[0]] };
 for (const s of SPECIALISTS) {
   PAGES[`/specialistai/${s}`] = {
@@ -86,6 +88,7 @@ function nestedLinks(html) {
 let failed = 0;
 const titles = new Map();
 const descriptions = new Map();
+let pickerTopics;
 
 for (const [path, want] of Object.entries(PAGES)) {
   const res = await fetch(base + path, { redirect: "manual" });
@@ -123,10 +126,26 @@ for (const [path, want] of Object.entries(PAGES)) {
 
   const hrefs = new Set([...html.matchAll(/<a\b[^>]*\shref="([^"]*)"/g)].map((m) => decode(m[1])));
   for (const h of want.must ?? []) if (!hrefs.has(h)) errors.push(`no <a href="${h}">`);
-  if (entrances.includes(path)) {
+  if (pickers.includes(path)) {
     const topics = [...html.matchAll(/data-operation="([^"]+)"/g)].map((m) => m[1]);
     if (topics.length !== topicLinks.length || !operations.topics.every(({ page }) => topics.includes(page))) {
       errors.push("missing or duplicate operation in picker");
+    }
+    const rows = [...html.matchAll(/<li\b[^>]*data-topic="([^"]+)"[^>]*>([\s\S]*?)<\/li>/g)];
+    const keys = rows.map(([, slug]) => slug).join("|");
+    pickerTopics ??= keys;
+    if (!rows.length || keys !== pickerTopics) errors.push("picker lists differ");
+    for (const [, slug, row] of rows) {
+      const links = [...row.matchAll(/<a\b[^>]*href="([^"]+)"/g)].map((m) => m[1]);
+      if (slug === "contact") {
+        if (links.length !== 1 || !links[0].startsWith("tel:")) errors.push("invalid phone enquiry");
+      } else if (links.filter((href) => href === `/ka-gydome/${slug}`).length !== 1) {
+        errors.push(`missing or repeated picker link: ${slug}`);
+      }
+    }
+    for (const href of topicLinks) {
+      const slug = href.split("/").pop();
+      if (rows.filter(([, key]) => key === slug).length !== 1) errors.push(`expected one row for ${slug}`);
     }
   }
   for (const h of hrefs) {

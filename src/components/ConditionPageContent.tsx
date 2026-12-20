@@ -2,7 +2,7 @@ import Link from "next/link";
 import { sectionPhotos } from "@/lib/procedure-photos";
 import type { ConditionPage } from "@/content/conditions/types";
 import { getSection, sectionInfo, sectionNeighbours } from "@/content/sections";
-import { operationAreas } from "@/content/conditions";
+import { pickerLinks, recoveryPicker } from "@/content/operation-picker";
 import OperationPicker from "@/components/OperationPicker";
 import type { BookingScope } from "@/lib/booking/options";
 import SectionTopics from "@/components/SectionTopics";
@@ -76,7 +76,7 @@ export default function ConditionPageContent({
 
       {/* What it is; on «Po operacijų» the picker comes first in the same paper band. */}
       <section aria-labelledby="kas-tai-h" className="bg-paper section-y">
-        {picker && <OperationPicker areas={operationAreas()} />}
+        {picker && <OperationPicker picker={recoveryPicker} />}
         <div className={`wrap ${twoCols} ${picker ? "mt-16 desk:mt-24" : ""}`}>
           <h2 id="kas-tai-h" className={h2}>
             {page.about.title ?? "Kas tai yra"}
@@ -245,7 +245,7 @@ export default function ConditionPageContent({
       <SourcesSection
         sources={page.sources}
         reviewed={page.reviewed}
-        related={page.related}
+        related={picker ? page.related.filter((r) => !pickerLinks.has(r.href)) : page.related}
         neighbours={neighbours}
       />
     </>
