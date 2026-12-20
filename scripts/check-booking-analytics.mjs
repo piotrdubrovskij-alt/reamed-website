@@ -8,7 +8,8 @@ registerHooks({
   },
 });
 const {
-  GA_MEASUREMENT_ID, acceptConsent, declineConsent, isBookingLink, track, trackBooking, trackOnce, trackPageView,
+  GA_MEASUREMENT_ID, acceptConsent, declineConsent, enterForm, isBookingLink, leaveForm, track, trackBooking, trackOnce,
+  trackPageView,
 } = await import("../src/lib/analytics.ts");
 
 const origin = "https://reamed.lt";
@@ -109,5 +110,106 @@ for (const [search, referrer, medium] of [
   assert.equal(views().at(-1)[2].campaign_source, undefined);
   declineConsent();
 }
+
+// AI assistants keep their own name: the label of the link or the referrer's host, nothing guessed.
+for (const [search, referrer, source, medium, referred] of [
+  ["?utm_source=chatgpt.com", "", "chatgpt.com", undefined, ""],
+  ["?utm_source=ChatGPT.com&utm_medium=ai-assistant&utm_term=hidden", "https://chatgpt.com/c/hidden", "chatgpt.com", "ai-assistant", ""],
+  ["", "https://www.perplexity.ai/search?q=hidden", undefined, undefined, "https://perplexity.ai"],
+  ["", "https://chat.openai.com/hidden", undefined, undefined, "https://chatgpt.com"],
+  ["?utm_source=chatgpt.com&utm_medium=hidden", "", undefined, undefined, ""],
+  ["?utm_source=chatgpt.com&fbclid=hidden", "", undefined, undefined, ""],
+  ["?utm_source=hidden-ai&utm_medium=ai-assistant", "", undefined, undefined, ""],
+  ["?utm_source=constructor", "", undefined, undefined, ""],
+  ["", "http://chatgpt.com/hidden", undefined, undefined, ""],
+  ["", "https://chatgpt.com.hidden.example/", undefined, undefined, ""],
+]) {
+  window.location = Object.assign(new URL("/" + search, origin), { reload() {} });
+  document.referrer = referrer;
+  acceptConsent();
+  const first = views().at(-1)[2];
+  assert.equal(first.campaign_source, source, search + referrer);
+  assert.equal(first.campaign_medium, medium, search + referrer);
+  assert.equal(first.page_referrer, referred, search + referrer);
+  assert.equal(first.page_location, origin + "/");
+  declineConsent();
+}
+
+// The pages below /rezervacija are not the form: fixed paths of their own, never the query.
+for (const [path, seen] of [
+  ["/rezervacija/rezultatas?order=hidden&result=success", "/rezervacija/rezultatas"],
+  ["/rezervacija/uzsakymas?t=hidden", "/rezervacija/uzsakymas"],
+  ["/rezervacija/mano-vizitai", "/rezervacija/mano-vizitai"],
+  ["/rezervacija/salygos#hidden", "/rezervacija/salygos"],
+  ["/rezervacija/hidden-page", "/"],
+  ["/rezervacija/constructor", "/"],
+  ["/rezervacija/rezultatas/hidden", "/rezervacija/rezultatas"],
+]) {
+  window.location = Object.assign(new URL(path, origin), { reload() {} });
+  document.referrer = "";
+  acceptConsent();
+  assert.equal(views().at(-1)[2].page_location, origin + seen, path);
+  trackBooking("booking_payment_retry");
+  assert.equal(events().at(-1)[2].page_location, origin + seen, path);
+  declineConsent();
+}
+
+// The form in the panel of another page: one view «/rezervacija» per form, after it is shown.
+const at = path => { window.location = Object.assign(new URL(path, origin), { reload() {} }); };
+const last = () => commands.at(-1);
+at("/paslaugos/hidden-page?hidden=1");
+acceptConsent();
+let seen = views().length;
+assert.equal(views().at(-1)[2].page_location, origin + "/paslaugos");
+trackBooking("booking_click"); // The click alone is not a view of the form.
+assert.equal(views().length, seen);
+assert.equal(events().at(-1)[2].page_location, origin + "/paslaugos");
+enterForm(1);
+assert.equal(views().length, seen + 1);
+assert.deepEqual(views().at(-1)[2], {
+  send_to: GA_MEASUREMENT_ID, page_location: origin + "/rezervacija", page_referrer: "", page_title: "ReaMed",
+});
+trackBooking("booking_visit_type_selected");
+assert.equal(events().at(-1)[2].page_location, origin + "/rezervacija");
+leaveForm(); // Folded: the page is the page again, and no view is added.
+assert.deepEqual(Array.from(last()), ["set", { page_location: origin + "/paslaugos", page_referrer: "", page_title: "ReaMed" }]);
+track("phone_click");
+assert.equal(events().at(-1)[2].page_location, origin + "/paslaugos");
+enterForm(1); // The same form again, also after «back».
+enterForm(1);
+trackBooking("booking_slot_selected");
+assert.equal(events().at(-1)[2].page_location, origin + "/rezervacija");
+assert.equal(views().length, seen + 1);
+at("/kontaktai"); // Leaving the page without folding: the form's path does not follow.
+trackPageView();
+assert.equal(views().at(-1)[2].page_location, origin + "/kontaktai");
+assert.equal(views().length, seen + 2);
+leaveForm();
+enterForm(2); // Another form is another opening.
+assert.equal(views().length, seen + 3);
+assert.equal(views().at(-1)[2].page_location, origin + "/rezervacija");
+leaveForm();
+declineConsent();
+
+// No consent: nothing. Consent given elsewhere while the form is open: the first view is the form's, once.
+at("/ka-gydome/hidden-page");
+seen = views().length;
+enterForm(3);
+trackBooking("booking_click");
+assert.equal(views().length, seen);
+acceptConsent();
+assert.equal(views().length, seen + 1);
+assert.equal(views().at(-1)[2].page_location, origin + "/rezervacija");
+leaveForm();
+enterForm(3);
+assert.equal(views().length, seen + 1);
+leaveForm();
+at("/rezervacija"); // The booking page itself: one view by the path, none from a form resumed on it.
+trackPageView();
+enterForm(3);
+assert.equal(views().length, seen + 2);
+leaveForm();
+declineConsent();
+
 assert.doesNotMatch(JSON.stringify(commands), /hidden|rm_|22980271360|206516771967|834614875145|gclid|utm_/);
-console.log("PASS: consent, anonymous page views and Google channels, 10 booking events, purchase deduplication and tag failure");
+console.log("PASS: consent, anonymous page views, Google and AI-assistant channels, booking child paths, one form view per form, 10 booking events, purchase deduplication and tag failure");

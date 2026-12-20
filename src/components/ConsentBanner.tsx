@@ -107,10 +107,10 @@ export default function ConsentBanner() {
   return (
     <section
       aria-label={c.label}
-      className="fixed inset-x-0 bottom-0 z-50 p-3 desk:p-6 pointer-events-none"
+      className="pointer-events-none"
     >
       {/* One line and two buttons (Piotr 17.11.2026: no explanations on the banner, the details are behind «Plačiau»). */}
-      <div className="pointer-events-auto mx-auto desk:mx-0 max-w-[760px] rounded-[20px] border border-rule bg-paper p-4 desk:py-4 desk:px-5 text-ink shadow-[0_8px_32px_rgba(43,44,43,0.16)] flex flex-col gap-3 desk:flex-row desk:items-center desk:gap-5">
+      <div className="pointer-events-auto mx-auto desk:mx-0 w-full max-w-[760px] rounded-[20px] border border-rule bg-paper p-4 desk:py-4 desk:px-5 text-ink shadow-[0_8px_32px_rgba(43,44,43,0.16)] flex flex-col gap-3 desk:flex-row desk:items-center desk:gap-5">
         <p className="text-small desk:flex-1">
           {c.text}{" "}
           <Link href="/slapukai" className="link-action whitespace-nowrap">

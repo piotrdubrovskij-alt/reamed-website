@@ -21,6 +21,7 @@ import {
   longDate,
 } from "@/lib/booking/format";
 import { offers, type BookingScope, type TimedPair } from "@/lib/booking/options";
+import { useFormBridge } from "./BookingPanel";
 import NearestTimes from "./NearestTimes";
 import type { CartItem, InvoiceBuyerInput, OrderView, VisitType } from "@/lib/booking/types";
 import { useCatalogue } from "@/lib/booking/useCatalogue";
@@ -96,6 +97,19 @@ export default function BookingContent({ scope }: { scope?: BookingScope }) {
     mounted.current = true;
     return () => { mounted.current = false; };
   }, []);
+  // In the panel the form outlives its closing: folded, it keeps the time, the step and the order (BookingPanel).
+  const bridge = useFormBridge();
+  const visible = bridge?.visible ?? true;
+  const shown = useRef(visible);
+  useEffect(() => {
+    shown.current = visible;
+  }, [visible]);
+  // The panel's fields have names of their own: a folded form and the form of /rezervacija can meet on one page.
+  const ids = scope ? "visit" : "booking";
+  /** The order for which a payment link has already been asked. */
+  const started = useRef<string | null>(null);
+  /** On the way to the bank or to the result: no «leave the page?» question. */
+  const leaving = useRef(false);
   const { lang } = useLanguage();
   const c = bookingCopy[lang];
   const catalogue = useCatalogue();
@@ -143,14 +157,30 @@ export default function BookingContent({ scope }: { scope?: BookingScope }) {
   });
 
   useEffect(() => {
-    if (scope && root.current) {
+    if (scope && visible && root.current) {
       root.current.closest("dialog")?.scrollTo(0, 0);
       root.current.focus({ preventScroll: true });
     }
-    if (step !== 3) return;
-    const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, [step, scope]);
+  }, [step, scope, visible]);
+
+  // The hold ends at the clinic system's `expiresAt`. One timer until that moment and none after it;
+  // a tab that slept through it looks at the clock when it is shown again.
+  const holdEnds = order?.expiresAt ?? null;
+  useEffect(() => {
+    if (holdEnds === null) return;
+    const left = holdEnds - Date.now();
+    if (left <= 0) return;
+    const look = () => setNow(Date.now());
+    const timer = setTimeout(look, left + 250);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") look();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [holdEnds]);
 
   // A signed-in patient (Mano vizitai) gets the form filled in from the latest order (0.9.24);
   // without a session the request answers 403 and nothing changes.
@@ -433,16 +463,54 @@ export default function BookingContent({ scope }: { scope?: BookingScope }) {
     }
   };
 
+  /** Drops everything typed and chosen: the panel's form is removed, the page's form starts again. */
+  const wipe = () => {
+    leaving.current = true;
+    if (bridge) bridge.discard();
+    else window.location.reload();
+  };
+
+  /**
+   * What the clinic system says about an order whose payment was started earlier. True when it no longer
+   * waits for the payment: a paid order goes to its result page (the form is gone, nobody is offered to pay
+   * twice), an ended hold is shown as ended.
+   */
+  const settled = async (id: string) => {
+    const brief = await api.status(id);
+    if (!mounted.current) return true;
+    if (brief.status === "held" || brief.status === "awaiting_payment") return false;
+    if (brief.status === "paid" || brief.status === "paid_conflict") {
+      leaving.current = true;
+      bridge?.discard();
+      window.location.replace(`/rezervacija/rezultatas?order=${id}`);
+      return true;
+    }
+    setOrder((prev) => (prev && prev.id === id ? { ...prev, expiresAt: Math.min(prev.expiresAt, Date.now()) } : prev));
+    setNow(Date.now());
+    setBusy(null);
+    return true;
+  };
+
   const pay = async () => {
     const held = order && heldFor === payloadKey && order.expiresAt > Date.now() + 5_000 ? order : await hold();
     if (!held) return;
     setBusy("pay");
     setError(null);
     try {
+      // Coming back to an order whose payment was already started (the panel was folded meanwhile, or
+      // «back» from the bank): ask the system first.
+      if (started.current === held.id && (await settled(held.id))) return;
+      started.current = held.id;
       const { checkoutUrl } = await api.pay(held.id);
       if (!mounted.current) return;
       if (!checkoutUrl) throw new Error("Missing checkout link");
+      if (!shown.current) {
+        // Folded while the link was on its way: closing the form is not a wish to go to the bank.
+        setBusy(null);
+        return;
+      }
       trackBooking("booking_payment_started");
+      leaving.current = true;
       window.location.assign(checkoutUrl);
     } catch (e) {
       setError(errorText(e, lang));
@@ -457,6 +525,57 @@ export default function BookingContent({ scope }: { scope?: BookingScope }) {
   };
 
   const expired = order !== null && heldFor === payloadKey && order.expiresAt <= now;
+  const heldUntil = order !== null && heldFor === payloadKey ? order.expiresAt : null;
+
+  // What the page around the panel may know: is there something to continue, which time, until when it is held.
+  const firstStart = cart[0]?.start ?? null;
+  const who = cart[0] ? specialistName(cart[0].specialistId) : "";
+  const dirty = cart.length > 0 || step > 1 || order !== null;
+  const report = bridge?.report;
+  useEffect(() => {
+    report?.({ dirty, busy: busy !== null, start: firstStart, who, heldUntil, expired });
+  }, [report, dirty, busy, firstStart, who, heldUntil, expired]);
+
+  // A reload or a closed tab loses the form, while the system keeps the time until the hold ends: ask first.
+  const guard = heldUntil !== null && !expired;
+  useEffect(() => {
+    if (!guard) return;
+    const ask = (event: BeforeUnloadEvent) => {
+      const link = document.activeElement;
+      const call = link instanceof HTMLAnchorElement && /^(tel|mailto):/.test(link.getAttribute("href") ?? "");
+      if (!leaving.current && !call) event.preventDefault();
+    };
+    window.addEventListener("beforeunload", ask);
+    return () => window.removeEventListener("beforeunload", ask);
+  }, [guard]);
+
+  // «Back» from the bank can bring this page out of the browser's cache exactly as it was left, with the
+  // contacts and the «pay» button. Before anything can be pressed: what became of the order, and is the
+  // same person still signed in (someone else may sit at this tab after «Atsijungti»).
+  const back = useRef<() => Promise<void>>(async () => undefined);
+  useEffect(() => {
+    back.current = async () => {
+      leaving.current = false;
+      setBusy(null);
+      setNow(Date.now());
+      try {
+        if (order && started.current === order.id && (await settled(order.id))) return;
+        const known = sessionEmail ?? verifiedEmail;
+        if (!known) return;
+        const me = await api.me();
+        if (mounted.current && (me.email ?? "").toLowerCase() !== known) wipe();
+      } catch {
+        // Offline: the order is asked about again before any payment.
+      }
+    };
+  });
+  useEffect(() => {
+    const onShow = (event: PageTransitionEvent) => {
+      if (event.persisted) void back.current();
+    };
+    window.addEventListener("pageshow", onShow);
+    return () => window.removeEventListener("pageshow", onShow);
+  }, []);
 
   // ---------------------------------------------------------------------------------------------
 
@@ -809,9 +928,9 @@ export default function BookingContent({ scope }: { scope?: BookingScope }) {
                       ["email", c.email, "email", "email"],
                     ] as const
                   ).map(([key, label, type, autoComplete]) => (
-                    <Field key={key} label={label} htmlFor={`booking-${key}`} error={errors[key]}>
+                    <Field key={key} label={label} htmlFor={`${ids}-${key}`} error={errors[key]}>
                       <input
-                        id={`booking-${key}`}
+                        id={`${ids}-${key}`}
                         type={type}
                         autoComplete={autoComplete}
                         inputMode={type === "tel" ? "tel" : type === "email" ? "email" : undefined}
@@ -852,14 +971,14 @@ export default function BookingContent({ scope }: { scope?: BookingScope }) {
                 </div>
                 <p className="-mt-2 text-small text-graphite">{c.nameNote}</p>
                 {!emailVerified && (verify.phase === "code" || verify.phase === "checking") && verify.sentTo && (
-                  <div className="flex flex-col gap-3 rounded-2xl bg-ground p-4" role="group" aria-labelledby="booking-code-lead">
-                    <p id="booking-code-lead" className="text-small text-ink">
+                  <div className="flex flex-col gap-3 rounded-2xl bg-ground p-4" role="group" aria-labelledby={`${ids}-code-lead`}>
+                    <p id={`${ids}-code-lead`} className="text-small text-ink">
                       {c.emailCodeSent(verify.sentTo)}
                     </p>
                     <div className="flex flex-wrap items-end gap-3">
-                      <Field label={c.codeLabel} htmlFor="booking-email-code" error={verify.error ?? undefined} className="w-[11rem]">
+                      <Field label={c.codeLabel} htmlFor={`${ids}-email-code`} error={verify.error ?? undefined} className="w-[11rem]">
                         <input
-                          id="booking-email-code"
+                          id={`${ids}-email-code`}
                           type="text"
                           inputMode="numeric"
                           autoComplete="one-time-code"
@@ -913,7 +1032,7 @@ export default function BookingContent({ scope }: { scope?: BookingScope }) {
                       >
                         <input
                           type="radio"
-                          name="booking-invoice-type"
+                          name={`${ids}-invoice-type`}
                           value={type}
                           checked={invoice.type === type}
                           onChange={() => {
@@ -945,9 +1064,9 @@ export default function BookingContent({ scope }: { scope?: BookingScope }) {
                           ["address", "invoiceAddress", c.invoiceAddress, "street-address"],
                         ] as const
                       ).map(([key, errorKey, label, autoComplete]) => (
-                        <Field key={key} label={label} htmlFor={`booking-invoice-${key}`} error={errors[errorKey]}>
+                        <Field key={key} label={label} htmlFor={`${ids}-invoice-${key}`} error={errors[errorKey]}>
                           <input
-                            id={`booking-invoice-${key}`}
+                            id={`${ids}-invoice-${key}`}
                             type="text"
                             autoComplete={autoComplete}
                             inputMode={key === "code" ? "numeric" : undefined}
@@ -962,9 +1081,9 @@ export default function BookingContent({ scope }: { scope?: BookingScope }) {
                       ))}
                     </div>
                   ) : (
-                    <Field label={c.invoicePersonAddress} htmlFor="booking-invoice-address">
+                    <Field label={c.invoicePersonAddress} htmlFor={`${ids}-invoice-address`}>
                       <input
-                        id="booking-invoice-address"
+                        id={`${ids}-invoice-address`}
                         type="text"
                         autoComplete="street-address"
                         value={invoice.address}
@@ -976,9 +1095,9 @@ export default function BookingContent({ scope }: { scope?: BookingScope }) {
                 </fieldset>
                 <div className="flex items-start gap-3 text-small text-ink">
                   {/* The box stays 20 px; the label around it makes the target 44 px without moving the text. */}
-                  <label htmlFor="booking-terms" className="-m-3 -mt-2 grid size-11 shrink-0 place-items-center cursor-pointer">
+                  <label htmlFor={`${ids}-terms`} className="-m-3 -mt-2 grid size-11 shrink-0 place-items-center cursor-pointer">
                     <input
-                      id="booking-terms"
+                      id={`${ids}-terms`}
                       type="checkbox"
                       checked={accepted}
                       onChange={(e) => {
@@ -989,7 +1108,7 @@ export default function BookingContent({ scope }: { scope?: BookingScope }) {
                     />
                   </label>
                   <div className="flex flex-col gap-1.5">
-                    <label htmlFor="booking-terms" className="cursor-pointer">
+                    <label htmlFor={`${ids}-terms`} className="cursor-pointer">
                       {c.acceptTermsTitle}
                     </label>
                     <ul className="flex flex-col pl-4 list-disc marker:text-graphite">
