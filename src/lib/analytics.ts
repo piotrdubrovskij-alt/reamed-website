@@ -6,7 +6,7 @@
  * (a clinic site: no remarketing, no Google signals). The GA4 property «Reamed.lt - GA4» is linked to
  * Google Ads 564-428-8303, and the Ads conversions are imported from its key events.
  *
- * Events we send ourselves (page views come from the tag; enhanced measurement follows client-side navigation):
+ * Events we send ourselves (page views and events use only the anonymous section):
  * - booking_* — booking link clicks and progress, without any form values or IDs;
  * - phone_click, email_click — any tel: / mailto: link on the site (ConsentBanner listens on the document);
  * - generate_lead — the /registracija and /kontaktai forms after the server accepted them;
@@ -14,6 +14,8 @@
  * - voucher_purchase — a paid gift voucher (order id, sum, EUR).
  * Never send names, e-mails, phone numbers or anything a patient typed.
  */
+
+import { isApprovedAd } from "@/lib/booking/ad-attribution";
 
 export const GA_MEASUREMENT_ID = "G-MLXMMHFZZY";
 
@@ -59,10 +61,61 @@ function saveConsent(choice: Consent) {
 }
 
 let tagLoaded = false;
+const sections = new Set(["ka-gydome", "paslaugos", "specialistai", "kainos", "rezervacija", "kontaktai"]);
+
+function safeContext() {
+  const section = window.location.pathname.split("/")[1];
+  return {
+    page_location: window.location.origin + "/" + (sections.has(section) ? section : ""),
+    page_referrer: "",
+    page_title: "ReaMed",
+  };
+}
+
+// Translate known arrival signals to constants, never forwarding a query, click ID,
+// search term, campaign, arbitrary hostname or referrer path. No new storage.
+function entrySource() {
+  const params = new URLSearchParams(window.location.search);
+  const sources = params.getAll("utm_source");
+  const media = params.getAll("utm_medium");
+  if (sources.length > 1 || media.length > 1 || (sources.length && sources[0].toLowerCase() !== "google") ||
+      ["fbclid", "msclkid", "ttclid", "yclid"].some((key) => params.has(key))) return {};
+  const medium = media[0]?.toLowerCase();
+  const google = { campaign_source: "google" };
+  if (sources.length && medium === "gbp") return { ...google, campaign_medium: "gbp" };
+  if (isApprovedAd(params) || (sources.length && medium === "cpc") ||
+      ["gclid", "gbraid", "wbraid"].some((key) => Boolean(params.get(key)))) {
+    return { ...google, campaign_medium: "cpc" };
+  }
+  if (sources.length && medium === "organic") return { ...google, campaign_medium: "organic" };
+  if (media.length || !document.referrer) return {};
+  try {
+    const origin = new URL(document.referrer).origin;
+    if (["https://www.google.com", "https://google.com", "https://www.google.lt", "https://google.lt"].includes(origin)) {
+      return { ...google, campaign_medium: "organic", page_referrer: origin };
+    }
+  } catch {
+    // Unknown referrers stay empty.
+  }
+  return {};
+}
+
+// The first view follows consent. The app router reports subsequent path changes.
+// Enhanced Measurement history and form listeners must be checked separately in GA4.
+export function trackPageView(entry = false) {
+  if (!tagLoaded || !window.gtag || readConsent() !== "granted") return;
+  try {
+    const context = safeContext();
+    window.gtag("set", context);
+    window.gtag("event", "page_view", { ...context, ...(entry ? entrySource() : {}), send_to: GA_MEASUREMENT_ID });
+  } catch {
+    // Navigation must still work when the tag is blocked.
+  }
+}
 
 /** Loads the Google tag. Call only after consent. */
 export function loadGoogleTag() {
-  if (tagLoaded || typeof window === "undefined") return;
+  if (tagLoaded || typeof window === "undefined" || readConsent() !== "granted") return;
   tagLoaded = true;
   window.dataLayer = window.dataLayer || [];
   // gtag.js reads the arguments object itself, so this must stay a plain function, not an arrow with an array.
@@ -78,11 +131,17 @@ export function loadGoogleTag() {
     ad_personalization: "denied",
   });
   gtag("js", new Date());
+  gtag("set", safeContext());
   gtag("config", GA_MEASUREMENT_ID, {
+    send_page_view: false,
     allow_google_signals: false,
     allow_ad_personalization_signals: false,
   });
+  trackPageView(true);
+  // Local review may inspect the queue but must never contact Google.
+  if (["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname)) return;
   const script = document.createElement("script");
+  script.referrerPolicy = "no-referrer";
   script.async = true;
   script.src = `https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`;
   document.head.appendChild(script);
@@ -96,15 +155,23 @@ export function acceptConsent() {
 /** «Nesutinku», also later from «Slapukų nustatymai»: removes Google's cookies and stops the tag. */
 export function declineConsent() {
   saveConsent("denied");
-  window.gtag?.("consent", "update", {
-    analytics_storage: "denied",
-    ad_storage: "denied",
-    ad_user_data: "denied",
-    ad_personalization: "denied",
-  });
-  clearGoogleCookies();
-  // A tag already running stays in memory until the page reloads; a fresh page does not load it at all.
-  if (tagLoaded) window.location.reload();
+  stopAnalytics();
+}
+
+export function stopAnalytics() {
+  const loaded = tagLoaded;
+  tagLoaded = false;
+  try {
+    window.gtag?.("consent", "update", {
+      analytics_storage: "denied",
+      ad_storage: "denied",
+      ad_user_data: "denied",
+      ad_personalization: "denied",
+    });
+  } finally {
+    clearGoogleCookies();
+    if (loaded) window.location.reload();
+  }
 }
 
 function clearGoogleCookies() {
@@ -141,23 +208,7 @@ type BookingEvent =
 
 /** Count only the action. Never pass the actual choice, form, order ID, link or appointment. */
 export function trackBooking(event: BookingEvent) {
-  try {
-    if (!tagLoaded || !window.gtag || readConsent() !== "granted") return;
-    // Override the tag's page context for these events. A page URL can include a
-    // specialist, condition, query string or a signed order link, even in the referrer.
-    const section = window.location.pathname.split("/")[1];
-    const page = ["ka-gydome", "paslaugos", "specialistai", "kainos", "rezervacija", "kontaktai"].includes(section)
-      ? section
-      : "";
-    track(event, {
-      send_to: GA_MEASUREMENT_ID,
-      page_location: window.location.origin + "/" + page,
-      page_referrer: "",
-      page_title: "ReaMed",
-    });
-  } catch {
-    // Metrics must never interrupt a selection, a successful hold or the payment redirect.
-  }
+  track(event);
 }
 
 /** Covers both languages, nested icons and prefilled links. No order, terms or management links. */
@@ -171,21 +222,37 @@ export function isBookingLink(href: string, base: string): boolean {
   }
 }
 
-type Params = Record<string, string | number>;
+type Payment = { transaction_id: string; value: number; currency: string };
+type Action = BookingEvent | "phone_click" | "email_click" | "generate_lead";
 
-/** Sends an event if the visitor agreed; does nothing otherwise. */
-export function track(name: string, params?: Params) {
-  window.gtag?.("event", name, params);
+/** Only known events and their approved fields. Recheck even if another tab changed consent. */
+function send(name: Action | "purchase" | "voucher_purchase", fields: Record<string, string | number>) {
+  try {
+    if (!tagLoaded || !window.gtag || readConsent() !== "granted") return false;
+    window.gtag("event", name, { ...fields, send_to: GA_MEASUREMENT_ID, ...safeContext() });
+    return true;
+  } catch {
+    return false; // An extension blocking the tag must never block a booking.
+  }
 }
 
-/** Sends an event once per key in this browser (a paid order's result page can be reloaded or reopened). */
-export function trackOnce(key: string, name: string, params?: Params) {
-  if (!window.gtag) return;
+export function track(name: Action, params?: { form_name: "kontaktai_klausimas" | "registracija" }) {
+  send(name, params && name === "generate_lead" ? { form_name: params.form_name } : {});
+}
+
+/** The existing paid order metric is distinct from a confirmed calendar slot. */
+export function trackOnce(key: string, name: "purchase" | "voucher_purchase", payment: Payment) {
+  if (!tagLoaded || readConsent() !== "granted") return;
   try {
     if (window.localStorage.getItem(TRACKED_PREFIX + key)) return;
+  } catch {
+    // GA4 also deduplicates by transaction_id.
+  }
+  const { transaction_id, value, currency } = payment;
+  if (!send(name, { transaction_id, value, currency })) return;
+  try {
     window.localStorage.setItem(TRACKED_PREFIX + key, "1");
   } catch {
-    // Without storage GA4 still drops a repeated purchase with the same transaction_id.
+    // The payment remains valid without local storage.
   }
-  window.gtag("event", name, params);
 }

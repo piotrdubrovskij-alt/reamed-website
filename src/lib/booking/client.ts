@@ -25,7 +25,7 @@ export class BookingError extends Error {
   }
 }
 
-async function call<T>(method: "GET" | "POST", route: string, body?: unknown): Promise<T> {
+async function call<T>(method: "GET" | "POST", route: string, body?: unknown, signal?: AbortSignal): Promise<T> {
   let res: Response;
   try {
     const headers: Record<string, string> = {};
@@ -38,6 +38,7 @@ async function call<T>(method: "GET" | "POST", route: string, body?: unknown): P
       method,
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
+      signal,
       credentials: "same-origin",
       cache: "no-store",
     });
@@ -62,8 +63,14 @@ async function call<T>(method: "GET" | "POST", route: string, body?: unknown): P
 
 export const api = {
   catalogue: () => call<Catalogue>("GET", "catalogue"),
-  availability: (q: { serviceId: string; specialistId: string; fromDay: string; toDay: string }) =>
-    call<Availability>("GET", `availability?${new URLSearchParams(q)}`),
+  async availability(q: { serviceId: string; specialistId: string; fromDay: string; toDay: string }, signal?: AbortSignal) {
+    const data = await call<Availability>("GET", `availability?${new URLSearchParams(q)}`, undefined, signal);
+    if (data.serviceId !== q.serviceId || data.specialistId !== q.specialistId ||
+        data.fromDay !== q.fromDay || data.toDay !== q.toDay || !Array.isArray(data.slots)) {
+      throw new BookingError("Unexpected availability", 502);
+    }
+    return data;
+  },
   hold: (input: OrderInput) => call<OrderView>("POST", "orders", input),
   pay: (orderId: string) =>
     call<{ checkoutUrl: string; expiresAt: number; status: string }>("POST", `orders/${orderId}/pay`),

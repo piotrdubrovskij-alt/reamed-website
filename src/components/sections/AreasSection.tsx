@@ -12,6 +12,13 @@ import { SECTIONS, type Section } from "@/content/sections";
 // e.g. «Klubo ir kirkšnies skausmas»), the topics (pages as links), and booking. Piotr 07.11.2026: on the phone
 // the section page was only a «Plačiau apie tai» at the very bottom and could not be found.
 
+// The first section also takes fractures, which its short name in the plan's table does not say.
+function areaLabel(area: Section, lang: "lt" | "en") {
+  return area.slug === "atsistatymas-po-operaciju"
+    ? lang === "lt" ? "Po operacijų ir lūžių" : "After surgery and fractures"
+    : area.name[lang];
+}
+
 // Row button: full column width, 52px, ground pill on the paper section.
 const row =
   "flex w-full items-center justify-between gap-4 min-h-13 px-6 rounded-full text-left text-body font-medium cursor-pointer transition-colors duration-200";
@@ -74,7 +81,7 @@ function AreasAccordion({ items }: { items: readonly Section[] }) {
               onClick={() => setOpen(expanded ? null : i)}
               className={`${row} ${expanded ? "bg-graphite text-white" : "bg-ground text-ink"}`}
             >
-              {area.name[lang]}
+              {areaLabel(area, lang)}
               <ChevronDown
                 size={20}
                 aria-hidden="true"
@@ -112,7 +119,7 @@ function AreaCard({ area }: { area: Section }) {
   return (
     <section aria-labelledby={headingId} className="hidden desk:flex flex-col gap-6 bg-ground p-10">
       <h3 id={headingId} className="text-h3 max-w-[20ch]">
-        {area.name[lang]}
+        {areaLabel(area, lang)}
       </h3>
       <AreaBody area={area} />
       <div className="mt-2">
@@ -145,7 +152,7 @@ export default function AreasSection() {
                   onClick={() => setSelected(i)}
                   className={`${row} ${i === selected ? "bg-graphite text-white" : "bg-ground text-ink hover:bg-ground-hover"}`}
                 >
-                  {area.name[lang]}
+                  {areaLabel(area, lang)}
                   <ChevronRight size={20} aria-hidden="true" className="shrink-0" />
                 </button>
               </li>

@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { Language } from "@/lib/translations";
 import { api } from "@/lib/booking/client";
 import { bookingCopy } from "@/lib/booking/copy";
-import { addDays, clinicDay, clockTime, dayLabel, monthDay } from "@/lib/booking/format";
+import { addDays, clinicDay, clockTime, dayLabel, weekRange } from "@/lib/booking/format";
 import type { Availability } from "@/lib/booking/types";
 import { Button, Notice, Spinner } from "./ui";
 
@@ -13,6 +13,38 @@ export type Slot = { start: number; end: number };
 
 const WEEK = 7;
 const HORIZON_DAYS = 84;
+
+/** The week in the middle, round arrows on both sides. Shared with the earliest-times list (NearestTimes). */
+export function WeekNav({
+  label,
+  lang,
+  onPrev,
+  onNext,
+}: {
+  label: string;
+  lang: Language;
+  /** Left out where there is no such week. */
+  onPrev?: () => void;
+  onNext?: () => void;
+}) {
+  const c = bookingCopy[lang];
+  const arrow =
+    "shrink-0 size-11 rounded-full bg-ground hover:bg-ground-hover inline-flex items-center justify-center disabled:opacity-30";
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <button type="button" onClick={onPrev} disabled={!onPrev} aria-label={c.prevWeek} className={arrow}>
+        <ChevronLeft size={20} aria-hidden="true" />
+      </button>
+      <p className="text-small text-ink text-center">
+        <span className="font-medium">{label}</span>
+        <span className="block text-graphite">{c.clinicTime}</span>
+      </p>
+      <button type="button" onClick={onNext} disabled={!onNext} aria-label={c.nextWeek} className={arrow}>
+        <ChevronRight size={20} aria-hidden="true" />
+      </button>
+    </div>
+  );
+}
 
 /**
  * Free times for one service and specialist, a week at a time, read live from the clinic
@@ -25,6 +57,7 @@ export default function SlotPicker({
   lang,
   selected,
   onPick,
+  onClear,
   excludeStart,
 }: {
   serviceId: string;
@@ -32,6 +65,7 @@ export default function SlotPicker({
   lang: Language;
   selected: Slot | null;
   onPick: (slot: Slot) => void;
+  onClear?: () => void;
   /** A time to hide, e.g. the visit's current time while rescheduling. */
   excludeStart?: number;
 }) {
@@ -45,18 +79,16 @@ export default function SlotPicker({
   const [answer, setAnswer] = useState<{ key: string; data: Availability | null } | null>(null);
 
   useEffect(() => {
-    let live = true;
+    const controller = new AbortController();
     api
-      .availability({ serviceId, specialistId, fromDay, toDay: addDays(fromDay, WEEK) })
+      .availability({ serviceId, specialistId, fromDay, toDay: addDays(fromDay, WEEK) }, controller.signal)
       .then((result) => {
-        if (live) setAnswer({ key: requestKey, data: result });
+        if (!controller.signal.aborted) setAnswer({ key: requestKey, data: result });
       })
       .catch(() => {
-        if (live) setAnswer({ key: requestKey, data: null });
+        if (!controller.signal.aborted) setAnswer({ key: requestKey, data: null });
       });
-    return () => {
-      live = false;
-    };
+    return () => controller.abort();
   }, [serviceId, specialistId, fromDay, attempt, requestKey]);
 
   const data = answer?.key === requestKey ? answer.data : null;
@@ -66,7 +98,7 @@ export default function SlotPicker({
   const byDay = useMemo(() => {
     const map = new Map<string, Slot[]>();
     for (const slot of data?.slots ?? []) {
-      if (excludeStart !== undefined && slot.start === excludeStart) continue;
+      if (!Number.isFinite(slot.start) || slot.end <= slot.start || slot.start === excludeStart) continue;
       const key = clinicDay(slot.start);
       map.set(key, [...(map.get(key) ?? []), slot]);
     }
@@ -78,41 +110,24 @@ export default function SlotPicker({
   const activeDay = day && byDay.has(day) ? day : firstWithSlots;
 
   const canPrev = fromDay > today;
-  const canNext = addDays(fromDay, WEEK) <= addDays(today, HORIZON_DAYS);
+  const canNext = addDays(fromDay, WEEK) < addDays(today, HORIZON_DAYS);
   const move = (dir: -1 | 1) => {
     const next = addDays(fromDay, dir * WEEK);
+    onClear?.();
     setFromDay(next < today ? today : next);
     setDay(null);
   };
 
-  const rangeLabel = `${monthDay(days[0], lang)} – ${monthDay(days[WEEK - 1], lang)}`;
+  const rangeLabel = weekRange(days[0], days[WEEK - 1], lang);
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between gap-3">
-        <button
-          type="button"
-          onClick={() => move(-1)}
-          disabled={!canPrev}
-          aria-label={c.prevWeek}
-          className="size-11 rounded-full bg-ground hover:bg-ground-hover inline-flex items-center justify-center disabled:opacity-30"
-        >
-          <ChevronLeft size={20} aria-hidden="true" />
-        </button>
-        <p className="text-small text-ink text-center">
-          <span className="font-medium">{rangeLabel}</span>
-          <span className="text-graphite"> · {c.clinicTime}</span>
-        </p>
-        <button
-          type="button"
-          onClick={() => move(1)}
-          disabled={!canNext}
-          aria-label={c.nextWeek}
-          className="size-11 rounded-full bg-ground hover:bg-ground-hover inline-flex items-center justify-center disabled:opacity-30"
-        >
-          <ChevronRight size={20} aria-hidden="true" />
-        </button>
-      </div>
+      <WeekNav
+        label={rangeLabel}
+        lang={lang}
+        onPrev={canPrev ? () => move(-1) : undefined}
+        onNext={canNext ? () => move(1) : undefined}
+      />
 
       {state === "loading" && <Spinner label={c.loadingSlots} />}
 
@@ -129,7 +144,8 @@ export default function SlotPicker({
 
       {state === "ready" && byDay.size > 0 && (
         <>
-          <div role="tablist" aria-label={c.time} className="grid grid-cols-7 gap-1.5">
+          {/* Phone: four days to a row (4 + 3), so every day is a finger-sized target; a full week in one row from sm. */}
+          <div role="tablist" aria-label={c.time} className="grid grid-cols-4 gap-2 sm:grid-cols-7">
             {days.map((d) => {
               const label = dayLabel(d, lang);
               const has = byDay.has(d);
@@ -141,8 +157,11 @@ export default function SlotPicker({
                   role="tab"
                   aria-selected={active}
                   disabled={!has}
-                  onClick={() => setDay(d)}
-                  className={`flex flex-col items-center justify-center gap-0.5 min-h-[56px] rounded-2xl text-small leading-tight transition-colors ${
+                  onClick={() => {
+                    if (d !== activeDay) onClear?.();
+                    setDay(d);
+                  }}
+                  className={`flex flex-col items-center justify-center gap-0.5 min-h-14 rounded-2xl text-small leading-tight transition-colors ${
                     active
                       ? "bg-graphite text-white"
                       : has
@@ -157,7 +176,7 @@ export default function SlotPicker({
             })}
           </div>
           {activeDay && (
-            <ul role="tabpanel" className="flex flex-wrap gap-2">
+            <ul role="tabpanel" className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap">
               {(byDay.get(activeDay) ?? []).map((slot) => {
                 const chosen = selected?.start === slot.start;
                 return (
@@ -166,8 +185,8 @@ export default function SlotPicker({
                       type="button"
                       aria-pressed={chosen}
                       onClick={() => onPick(slot)}
-                      className={`min-h-11 min-w-[84px] px-4 rounded-full text-body font-medium tabular-nums transition-colors ${
-                        chosen ? "bg-graphite text-white" : "bg-white text-ink ring-1 ring-inset ring-ground-hover hover:bg-ground"
+                      className={`w-full min-h-11 sm:min-w-[84px] px-4 rounded-full text-body font-medium tabular-nums transition-colors ${
+                        chosen ? "bg-graphite text-white" : "bg-ground text-ink hover:bg-ground-hover"
                       }`}
                     >
                       {clockTime(slot.start, lang)}

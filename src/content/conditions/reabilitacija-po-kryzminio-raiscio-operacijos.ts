@@ -6,7 +6,7 @@ import { ARDERN_2016, GRINDEM_2016, VAN_MELICK_2016 } from "./sources";
 export const reabilitacijaPoKryzminioRaiscioOperacijos: ConditionPage = {
   slug: "reabilitacija-po-kryzminio-raiscio-operacijos",
   section: "atsistatymas-po-operaciju",
-  navTitle: "Po kryžminio raiščio rekonstrukcijos",
+  navTitle: "Po priekinio kryžminio raiščio rekonstrukcijos",
   meta: {
     title: "Reabilitacija po kryžminio raiščio operacijos: etapai",
     description:

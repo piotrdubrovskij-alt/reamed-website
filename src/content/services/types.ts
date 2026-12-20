@@ -21,8 +21,13 @@ export type ServicePage = {
     /** One line under the booking button, e.g. that the service is part of a kinesitherapy visit. */
     bookingNote?: string;
     /** Which visit to book: name, then duration and price from src/data/prices.ts by id, then a short text. */
-    visitChoices?: { label: string; price: PriceId; text: string }[];
+    visitChoices?: { label: string; price: PriceId; text?: string }[];
+    /** What happens at the first visit. With it the first screen shows this sentence, then `visitChoices` as short
+     *  price lines and the address; `lead` becomes the first paragraph of «Kas tai yra». */
+    firstVisit?: string;
   };
+  /** The operation picker (OperationPicker) above «Kas tai yra»; the topics it lists are not repeated lower on the page. */
+  picker?: boolean;
   about: { title?: string; paragraphs: string[]; list?: { intro: string; items: string[] } };
   /** "Kam tai padeda": complaints in plain words, then links to the problem pages (/ka-gydome/<slug>). */
   helps: { items: string[]; note?: string; pages: string[] };
@@ -41,7 +46,14 @@ export type ServicePage = {
   price: { lines: PriceId[]; note?: string };
   /** Contraindications and when a doctor comes first. Title defaults to "Kada šis gydymas netinka?". */
   limits: { title?: string; items: string[]; note?: string };
-  team: { title: string; specialists: SpecialistSlug[]; note?: string };
+  team: {
+    title: string;
+    specialists: SpecialistSlug[];
+    note?: string;
+    /** The team right after the first screen, under this title and these paragraphs, each specialist with the
+     *  short line from specialists.ts instead of the role. `title` and `note` are then not shown. */
+    first?: { title: string; lead: string[] };
+  };
   faq: { q: string; a: string }[];
   /** Reviews are taken from this tag, only if at least two exist. */
   reviews?: ServiceSlug;

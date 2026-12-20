@@ -2,6 +2,9 @@ import Link from "next/link";
 import { sectionPhotos } from "@/lib/procedure-photos";
 import type { ConditionPage } from "@/content/conditions/types";
 import { getSection, sectionInfo, sectionNeighbours } from "@/content/sections";
+import { operationAreas } from "@/content/conditions";
+import OperationPicker from "@/components/OperationPicker";
+import type { BookingScope } from "@/lib/booking/options";
 import SectionTopics from "@/components/SectionTopics";
 import LinkedText from "@/components/g/LinkedText";
 import { translations } from "@/lib/translations";
@@ -41,7 +44,14 @@ export default function ConditionPageContent({
   const section = isSectionPage
     ? { title: "Ką gydome", href: "/#ka-gydome" }
     : sectionInfo(page.section);
-  const topics = isSectionPage ? getSection(page.section).topics : null;
+  // «Po operacijų»: the section page shows the operation picker instead of the plain list of topics.
+  const picker = page.slug === "atsistatymas-po-operaciju";
+  // The page's own team, with the visits that fit it (operations: no massage, see src/lib/booking/options.ts).
+  const scope: BookingScope = {
+    team: page.team.specialists,
+    service: page.section === "atsistatymas-po-operaciju" ? "pooperacine-reabilitacija" : "kineziterapija",
+  };
+  const topics = isSectionPage && !picker ? getSection(page.section).topics : null;
   const reviews = page.reviews ? getReviews({ condition: page.reviews }) : [];
   // Other pages of the section, unless the page already links to them in «Susiję puslapiai».
   const related = new Set(page.related.map((r) => r.href));
@@ -60,11 +70,14 @@ export default function ConditionPageContent({
         }}
         h1={page.hero.h1}
         lead={page.hero.lead}
+        scope={scope}
+        picker={picker}
       />
 
-      {/* What it is */}
+      {/* What it is; on «Po operacijų» the picker comes first in the same paper band. */}
       <section aria-labelledby="kas-tai-h" className="bg-paper section-y">
-        <div className={`wrap ${twoCols}`}>
+        {picker && <OperationPicker areas={operationAreas()} />}
+        <div className={`wrap ${twoCols} ${picker ? "mt-16 desk:mt-24" : ""}`}>
           <h2 id="kas-tai-h" className={h2}>
             {page.about.title ?? "Kas tai yra"}
           </h2>
@@ -219,6 +232,7 @@ export default function ConditionPageContent({
 
       {/* Who works with it */}
       <TeamSection
+        scope={scope}
         title={page.team.title}
         specialists={page.team.specialists}
         note={page.team.note}

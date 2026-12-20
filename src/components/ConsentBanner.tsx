@@ -1,8 +1,10 @@
 "use client";
 
-import { startTransition, useEffect, useState } from "react";
+import { startTransition, useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useBookingOpen } from "./booking/BookingPanel";
 import { captureAds } from "@/lib/booking/ad-attribution";
 import {
   acceptConsent,
@@ -11,8 +13,10 @@ import {
   isBookingLink,
   loadGoogleTag,
   readConsent,
+  stopAnalytics,
   track,
   trackBooking,
+  trackPageView,
 } from "@/lib/analytics";
 
 const copy = {
@@ -41,6 +45,14 @@ const copy = {
 export default function ConsentBanner() {
   const { lang } = useLanguage();
   const c = copy[lang];
+  const bookingOpen = useBookingOpen();
+  const pathname = usePathname();
+  const lastPath = useRef(pathname);
+  useEffect(() => {
+    if (lastPath.current === pathname) return;
+    lastPath.current = pathname;
+    trackPageView();
+  }, [pathname]);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -51,14 +63,19 @@ export default function ConsentBanner() {
 
     const onOpen = () => setOpen(true);
     const onConsentChange = () => {
-      if (readConsent() !== "granted") captureAds(false);
+      if (readConsent() !== "granted") {
+        captureAds(false);
+        stopAnalytics();
+      } else {
+        loadGoogleTag();
+      }
     };
     const onClick = (e: MouseEvent) => {
       const link = e.target instanceof Element ? e.target.closest("a[href]") : null;
       const href = link?.getAttribute("href") ?? "";
       if (href.startsWith("tel:")) track("phone_click");
       else if (href.startsWith("mailto:")) track("email_click");
-      else if (link && !link.hasAttribute("download") && isBookingLink(href, window.location.href)) {
+      else if (link && !link.hasAttribute("data-booking-fallback") && !link.hasAttribute("download") && isBookingLink(href, window.location.href)) {
         trackBooking("booking_click");
       }
     };
@@ -74,7 +91,7 @@ export default function ConsentBanner() {
     };
   }, []);
 
-  if (!open) return null;
+  if (!open || bookingOpen) return null;
 
   const answer = (granted: boolean) => {
     setOpen(false);

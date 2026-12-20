@@ -232,6 +232,77 @@ export function conditionsInSection(section: SectionSlug): ConditionPage[] {
   });
 }
 
+// «Po operacijų» by body area, for the picker on the section page and on the service page
+// (OperationPicker). Only the grouping lives here: titles come from the plan's table in sections.ts,
+// the team that books a topic comes from the topic's own page.
+const OPERATION_AREAS: { label: string; groups: { title?: string; pages: string[] }[] }[] = [
+  { label: "Su gipsu ar įtvaru", groups: [{ pages: ["ankstyva-reabilitacija-po-operacijos"] }] },
+  {
+    label: "Kelias",
+    groups: [
+      {
+        title: "Po sąnario operacijos",
+        pages: [
+          "reabilitacija-po-kryzminio-raiscio-operacijos",
+          "reabilitacija-po-menisko-operacijos",
+          "reabilitacija-po-kelio-artroskopijos",
+        ],
+      },
+      { title: "Po lūžio", pages: ["reabilitacija-po-kelio-luzio-operacijos"] },
+    ],
+  },
+  {
+    label: "Petys ir žastas",
+    groups: [
+      {
+        title: "Po sąnario operacijos",
+        pages: ["reabilitacija-po-peties-artroskopijos", "reabilitacija-po-peties-stabilizacijos"],
+      },
+      { title: "Po lūžio", pages: ["reabilitacija-po-zastikaulio-luzio"] },
+    ],
+  },
+  { label: "Riešas ir plaštaka", groups: [{ pages: ["reabilitacija-po-rieso-ir-rankos-luzio"] }] },
+  { label: "Klubas", groups: [{ pages: ["reabilitacija-po-klubo-artroskopijos"] }] },
+  {
+    label: "Čiurna ir Achilo sausgyslė",
+    groups: [
+      { pages: ["reabilitacija-po-ciurnos-luzio-ar-operacijos", "reabilitacija-po-achilo-sausgysles-plysimo"] },
+    ],
+  },
+  {
+    label: "Stuburas",
+    groups: [{ pages: ["reabilitacija-po-disko-isvarzos-operacijos", "reabilitacija-po-stuburo-stabilizacijos"] }],
+  },
+];
+
+export type OperationArea = {
+  label: string;
+  groups: { title?: string; topics: { slug: string; title: string; team: ConditionPage["team"]["specialists"] }[] }[];
+};
+
+export function operationAreas(): OperationArea[] {
+  const topics = getSection("atsistatymas-po-operaciju").topics;
+  return OPERATION_AREAS.map(({ label, groups }) => ({
+    label,
+    groups: groups.map(({ title, pages }) => ({
+      title,
+      topics: pages.map((slug) => ({
+        slug,
+        title: topics.find((t) => t.page === slug)!.title,
+        team: getConditionPage(slug)!.team.specialists,
+      })),
+    })),
+  }));
+}
+
+// Every topic of «Po operacijų» has exactly one place in the picker.
+{
+  const placed = OPERATION_AREAS.flatMap((a) => a.groups.flatMap((g) => g.pages));
+  const listed = getSection("atsistatymas-po-operaciju").topics.map((t) => t.page);
+  if (placed.length !== listed.length || new Set(placed).size !== placed.length || placed.some((s) => !listed.includes(s) || !getConditionPage(s)))
+    throw new Error("Every «Po operacijų» topic must have exactly one place in OPERATION_AREAS");
+}
+
 // The build stops if the plan's tree and the page files disagree: a topic linking to a page that
 // does not exist, or a page that its own section does not list.
 // Every source opens somewhere: a DOI for a study, or the page link (08.11.2026).

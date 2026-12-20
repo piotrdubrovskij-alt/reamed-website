@@ -36,7 +36,7 @@ const SECTION_LIST = [
     priority: 1,
     topics: [
       { title: "Ankstyva reabilitacija po operacijos ir imobilizacijos (gipsas, įtvaras)", page: "ankstyva-reabilitacija-po-operacijos" },
-      { title: "Po kryžminio raiščio rekonstrukcijos", page: "reabilitacija-po-kryzminio-raiscio-operacijos" },
+      { title: "Po priekinio kryžminio raiščio rekonstrukcijos", page: "reabilitacija-po-kryzminio-raiscio-operacijos" },
       { title: "Po menisko operacijos", page: "reabilitacija-po-menisko-operacijos" },
       { title: "Po kelio artroskopijos", page: "reabilitacija-po-kelio-artroskopijos" },
       { title: "Po kelio lūžio operacijos", page: "reabilitacija-po-kelio-luzio-operacijos" },
@@ -165,7 +165,7 @@ const SECTION_LIST = [
       { title: "Šokėjo kelis (girnelės sausgyslės tendinopatija)", page: "sokejo-kelis" },
       { title: "Iliotibialinio trakto sindromas", page: "iliotibialinio-trakto-sindromas" },
       { title: "Kelio artrozė", page: "kelio-artroze" },
-      { title: "Po kryžminio raiščio rekonstrukcijos", page: "reabilitacija-po-kryzminio-raiscio-operacijos" },
+      { title: "Po priekinio kryžminio raiščio rekonstrukcijos", page: "reabilitacija-po-kryzminio-raiscio-operacijos" },
       { title: "Po menisko operacijos", page: "reabilitacija-po-menisko-operacijos" },
       { title: "Po kelio artroskopijos", page: "reabilitacija-po-kelio-artroskopijos" },
       { title: "Po kelio lūžio operacijos", page: "reabilitacija-po-kelio-luzio-operacijos" },

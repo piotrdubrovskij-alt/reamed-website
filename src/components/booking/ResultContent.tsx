@@ -83,7 +83,8 @@ export default function ResultContent() {
     setError(null);
     try {
       const { checkoutUrl } = await api.pay(orderId);
-      if (checkoutUrl) trackBooking("booking_payment_retry");
+      if (!checkoutUrl) throw new Error("Missing checkout link");
+      trackBooking("booking_payment_retry");
       window.location.assign(checkoutUrl);
     } catch (e) {
       setError(errorText(e, lang));
@@ -115,7 +116,13 @@ export default function ResultContent() {
   const stillPolling = pending && polling;
   const confirmedCount = order.items.filter((i) => i.status === "confirmed").length;
 
-  const title = paid
+  const conflict = order.status === "paid_conflict" || (paid && order.items.some((i) => i.status === "paid_conflict"));
+  const confirmed = paid && !conflict && confirmedCount > 0;
+  const title = conflict
+    ? confirmedCount ? c.resultPartial : c.resultConflict
+    : paid && !confirmed
+      ? c.resultPaymentOnly
+      : confirmed
     ? confirmedCount > 1
       ? c.resultPaidMany
       : c.resultPaid
@@ -127,8 +134,8 @@ export default function ResultContent() {
           ? c.resultFailed
           : c.resultPending;
   const text = paid
-    ? order.status === "paid_conflict"
-      ? c.resultConflictText
+    ? !confirmed
+      ? conflict ? c.resultConflictText : c.resultPaymentOnlyText
       : order.emailHint
         ? c.resultSentTo(order.emailHint)
         : c.resultPaidText
@@ -144,7 +151,7 @@ export default function ResultContent() {
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start max-w-[1040px]">
       <Card className="flex flex-col gap-5">
         <div className="flex items-start gap-4">
-          {paid && (
+          {confirmed && (
             <span className="shrink-0 inline-flex size-12 items-center justify-center rounded-full bg-mint text-ink">
               <Check size={24} aria-hidden="true" />
             </span>
@@ -152,12 +159,13 @@ export default function ResultContent() {
           <div className="flex flex-col gap-2">
             <CardTitle>{title}</CardTitle>
             {text && <p className="text-body text-graphite">{text}</p>}
-            {paid && <p className="text-small text-graphite">{c.resultNotReceived}</p>}
+            {confirmed && <p className="text-small text-graphite">{c.resultNotReceived}</p>}
           </div>
         </div>
         {stillPolling && <Spinner label={c.resultChecking} />}
         {error && <Notice kind="error">{error}</Notice>}
-        {paid && (
+        {paid && !confirmed && <a className="link-action self-start min-h-11" href={c.phoneHref}>{c.phone}</a>}
+        {confirmedCount > 0 && paid && (
           <p className="flex items-center gap-2 text-small text-graphite">
             <MapPin size={18} aria-hidden="true" />
             {c.address}
@@ -193,6 +201,7 @@ export default function ResultContent() {
                 <CalendarDays size={18} aria-hidden="true" className="mt-0.5 shrink-0" />
                 <span className={item.status === "canceled" ? "line-through" : ""}>{visitWhen(item.start, item.end, lang)}</span>
               </p>
+              {conflict && item.status === "confirmed" && <p className="text-small">{c.statusConfirmed}</p>}
               {item.status === "paid_conflict" && <p className="text-small text-graphite">{c.statusConflict}</p>}
             </li>
           ))}

@@ -97,6 +97,13 @@ export function monthDay(day: string, lang: Language): string {
   );
 }
 
+/** A week as one short label: «gruodžio 20–26 d.»; both dates when it runs into another month. */
+export function weekRange(from: string, to: string, lang: Language): string {
+  if (from.slice(0, 7) !== to.slice(0, 7)) return `${monthDay(from, lang)} – ${monthDay(to, lang)}`;
+  const first = String(Number(from.slice(8)));
+  return lang === "en" ? `${first}–${monthDay(to, lang)}` : monthDay(to, lang).replace(/\d+/, `${first}–$&`);
+}
+
 /** Clinic system specialist ids → site specialist slugs. */
 export const SPECIALIST_SLUGS: Record<string, string> = {
   "rm-piotr": "piotr-dubrovskij",

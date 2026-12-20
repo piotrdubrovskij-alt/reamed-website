@@ -1,5 +1,6 @@
 "use client";
 
+import { BookingLink } from "@/components/booking/BookingPanel";
 import Image from "next/image";
 import Link from "next/link";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -43,6 +44,7 @@ export default function SpecialistsSection() {
                   </span>
                 </Link>
                 <p className="mt-1.5 text-small text-on-dark">{lang === "en" ? p.taglineEn : p.tagline}</p>
+                <BookingLink scope={{ specialist: slug }} />
               </li>
             );
           })}
