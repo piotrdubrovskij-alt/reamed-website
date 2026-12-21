@@ -155,6 +155,9 @@ const lt = {
   otherContinue: "Tęsti nebaigtą",
   otherNew: "Pradėti naują",
   openBookingPage: "Atverti registracijos puslapį",
+  startFollowUp: "Tolesnis vizitas pagal gydymo planą",
+  startNote: "Specialistą, laiką, trukmę ir kainą matysite prieš patvirtindami.",
+  startFrom: (price: string) => `nuo ${price}`,
 
   // My visits
   myVisitsTitle: "Mano vizitai",
@@ -327,6 +330,9 @@ const en: typeof lt = {
   otherContinue: "Continue the unfinished one",
   otherNew: "Start a new one",
   openBookingPage: "Open booking page",
+  startFollowUp: "Follow-up according to your plan",
+  startNote: "You see the specialist, the time, the duration and the price before you confirm.",
+  startFrom: (price: string) => `from ${price}`,
 
   myVisitsTitle: "My visits",
   myVisitsLead: "Enter the e-mail you booked with. We will send you a sign-in code.",

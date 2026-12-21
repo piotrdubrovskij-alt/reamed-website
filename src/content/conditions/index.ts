@@ -96,6 +96,28 @@ import { luziaiIrGrizimasISportaPoLuzio } from "./luziai-ir-grizimas-i-sporta-po
 import { stresiniaiLuziai } from "./stresiniai-luziai";
 import { begimoTraumos } from "./begimo-traumos";
 import { traumuPrevencija } from "./traumu-prevencija";
+import { reabilitacijaPoUzpakalinioKryzminioRaiscioOperacijos } from "./reabilitacija-po-uzpakalinio-kryzminio-raiscio-operacijos";
+import { reabilitacijaPoGirnelesStabilizacijos } from "./reabilitacija-po-girneles-stabilizacijos";
+import { reabilitacijaPoKelioSanarioEndoprotezavimo } from "./reabilitacija-po-kelio-sanario-endoprotezavimo";
+import { pakinklioBeikerioCista } from "./pakinklio-beikerio-cista";
+import { raktikaulioLuzis } from "./raktikaulio-luzis";
+import { reabilitacijaPoPetiesSanarioEndoprotezavimo } from "./reabilitacija-po-peties-sanario-endoprotezavimo";
+import { reabilitacijaPoAcSanarioOperacijos } from "./reabilitacija-po-ac-sanario-operacijos";
+import { reabilitacijaPoAlkunkaulioAtaugosLuzioOperacijos } from "./reabilitacija-po-alkunkaulio-ataugos-luzio-operacijos";
+import { dilbioKauluLuzis } from "./dilbio-kaulu-luzis";
+import { reabilitacijaPoRiesoKanaloOperacijos } from "./reabilitacija-po-rieso-kanalo-operacijos";
+import { alkunesLuzisSuItvaru } from "./alkunes-luzis-su-itvaru";
+import { reabilitacijaPoSlaunikaulioLuzioFiksacijos } from "./reabilitacija-po-slaunikaulio-luzio-fiksacijos";
+import { reabilitacijaPoDubensLuzioFiksacijos } from "./reabilitacija-po-dubens-luzio-fiksacijos";
+import { reabilitacijaPoUzpakaliniuSlauniesSausgysliuRefiksacijos } from "./reabilitacija-po-uzpakaliniu-slaunies-sausgysliu-refiksacijos";
+import { reabilitacijaPoBlauzdosKauluLuzioFiksacijos } from "./reabilitacija-po-blauzdos-kaulu-luzio-fiksacijos";
+import { pedosIrKulnakaulioLuziai } from "./pedos-ir-kulnakaulio-luziai";
+import { reabilitacijaPoPedosKauliukoOperacijos } from "./reabilitacija-po-pedos-kauliuko-operacijos";
+import { reabilitacijaPoStuburoKanaloDekompresijos } from "./reabilitacija-po-stuburo-kanalo-dekompresijos";
+import { slankstelioLuzis } from "./slankstelio-luzis";
+import { reabilitacijaPoKaklinesStuburoDaliesOperacijos } from "./reabilitacija-po-kaklines-stuburo-dalies-operacijos";
+import { kakloSlankstelioLuzis } from "./kaklo-slankstelio-luzis";
+import { osteoporozeIrKauluLuziai } from "./osteoporoze-ir-kaulu-luziai";
 
 // Problem pages built from data (/ka-gydome/<slug>). Order = order inside each section.
 // Older section pages not yet rewritten still live in their own folders under src/app/ka-gydome/.
@@ -212,6 +234,29 @@ export const conditionPages: ConditionPage[] = [
   stresiniaiLuziai,
   begimoTraumos,
   traumuPrevencija,
+  // Recovery topics previously available only as phone enquiries.
+  reabilitacijaPoUzpakalinioKryzminioRaiscioOperacijos,
+  reabilitacijaPoGirnelesStabilizacijos,
+  reabilitacijaPoKelioSanarioEndoprotezavimo,
+  pakinklioBeikerioCista,
+  raktikaulioLuzis,
+  reabilitacijaPoPetiesSanarioEndoprotezavimo,
+  reabilitacijaPoAcSanarioOperacijos,
+  reabilitacijaPoAlkunkaulioAtaugosLuzioOperacijos,
+  dilbioKauluLuzis,
+  reabilitacijaPoRiesoKanaloOperacijos,
+  alkunesLuzisSuItvaru,
+  reabilitacijaPoSlaunikaulioLuzioFiksacijos,
+  reabilitacijaPoDubensLuzioFiksacijos,
+  reabilitacijaPoUzpakaliniuSlauniesSausgysliuRefiksacijos,
+  reabilitacijaPoBlauzdosKauluLuzioFiksacijos,
+  pedosIrKulnakaulioLuziai,
+  reabilitacijaPoPedosKauliukoOperacijos,
+  reabilitacijaPoStuburoKanaloDekompresijos,
+  slankstelioLuzis,
+  reabilitacijaPoKaklinesStuburoDaliesOperacijos,
+  kakloSlankstelioLuzis,
+  osteoporozeIrKauluLuziai,
 ];
 
 export function getConditionPage(slug: string): ConditionPage | undefined {

@@ -5,7 +5,7 @@
 // Each page gets two different pictures: the arch under the left heading and the round one
 // beside "Kaip vertiname" / "Kaip vyksta vizitas".
 
-import type { SectionSlug } from "@/content/sections";
+import { SECTIONS, type SectionSlug } from "@/content/sections";
 import type { ServicePage } from "@/content/services/types";
 
 type ServiceSlug = ServicePage["slug"];
@@ -84,4 +84,14 @@ function resolve(pair: Pair): { arch: ProcedurePhoto; round: ProcedurePhoto } {
 }
 
 export const sectionPhotos = (section: SectionSlug) => resolve(SECTION_PHOTOS[section]);
+
+/** Pictures of one problem page. A page of «Po operacijų» that also stands in a body zone (the elbow, the
+ *  shoulder, the back) takes that zone's pair: a knee exercise does not illustrate an elbow (December 2026). */
+export function pagePhotos(section: SectionSlug, slug: string) {
+  const zone =
+    section === "atsistatymas-po-operaciju" && slug !== section
+      ? SECTIONS.find((s) => s.slug !== section && s.topics.some((topic) => topic.page === slug))
+      : undefined;
+  return sectionPhotos((zone?.slug as SectionSlug | undefined) ?? section);
+}
 export const servicePhotos = (service: ServiceSlug) => resolve(SERVICE_PHOTOS[service]);

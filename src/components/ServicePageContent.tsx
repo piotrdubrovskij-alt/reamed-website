@@ -22,6 +22,7 @@ import {
   WarningSection,
   dot,
   h2,
+  prose,
   twoCols,
 } from "@/components/g/PageBlocks";
 
@@ -81,7 +82,7 @@ export default function ServicePageContent({ page }: { page: ServicePage }) {
           <h2 id="kas-tai-h" className={h2}>
             {page.about.title ?? "Kas tai yra"}
           </h2>
-          <div className="flex flex-col gap-5 max-w-[62ch]">
+          <div className={`flex flex-col gap-5 ${prose}`}>
             {firstVisit && <p>{page.hero.lead}</p>}
             {page.about.paragraphs.map((p) => (
               <p key={p}>{p}</p>
@@ -139,7 +140,7 @@ export default function ServicePageContent({ page }: { page: ServicePage }) {
             Kaip vyksta vizitas
           </h2>
           <Phrases items={page.visit} photo={photos.round} />
-          {page.visitNote && <p className="mt-10 max-w-[62ch]">{page.visitNote}</p>}
+          {page.visitNote && <p className={`mt-10 ${prose}`}>{page.visitNote}</p>}
         </div>
       </section>
 
@@ -149,7 +150,7 @@ export default function ServicePageContent({ page }: { page: ServicePage }) {
           <h2 id="taikome-h" className={h2}>
             Ką taikome ir kiek tai trunka
           </h2>
-          <div className="flex flex-col gap-6 max-w-[62ch]">
+          <div className={`flex flex-col gap-6 ${prose}`}>
             {page.methods.intro && <p>{page.methods.intro}</p>}
             <ul className="flex flex-col gap-5">
               {page.methods.items.map((item) => (

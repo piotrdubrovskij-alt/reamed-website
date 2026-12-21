@@ -1,4 +1,4 @@
-import { BookingLink } from "@/components/booking/BookingPanel";
+import { BookingLink, BookingStart } from "@/components/booking/BookingPanel";
 import type { BookingScope } from "@/lib/booking/options";
 import Image from "next/image";
 import type { ProcedurePhoto } from "@/lib/procedure-photos";
@@ -20,6 +20,9 @@ const t = translations.lt;
 
 export const h2 = "text-h2 text-balance";
 export const twoCols = "grid gap-10 desk:grid-cols-[5fr_7fr] desk:gap-[72px] desk:items-start";
+/** Running text of an article (standard G): 18 / 1.55 and a line of 55 to 65 characters, measured on the text
+ *  itself. `62ch` gave about 80: `ch` is the width of «0», and Onest's letters are narrower. */
+export const prose = "text-body max-w-[500px]";
 export const dot =
   "flex gap-4 items-baseline text-body leading-[1.45] before:content-[''] before:shrink-0 before:size-3 before:rounded-full before:translate-y-[-2px]";
 
@@ -38,6 +41,8 @@ export function Dots({ items, dark = false }: { items: string[]; dark?: boolean 
 /** First screen: back link, title, direct answer, booking. No specialist photo here (Piotr, 07.11.2026):
  *  the circle read like a passport photo. If a photo comes back, it is an arch as on the home page.
  *  One button: it opens the booking panel on this page with the earliest times of the page's team.
+ *  Problem pages (`booking="start"`) show the form's first question here instead of the button; the page with
+ *  the operation picker (`booking="none"`) shows it under the picker.
  *  With `facts`, from 1024 px the title and text stand left, prices and the button right; the phone order stays. */
 export function PageHero({
   back,
@@ -47,6 +52,7 @@ export function PageHero({
   scope,
   facts,
   picker = false,
+  booking = "button",
 }: {
   back: { href: string; label: string };
   h1: string;
@@ -57,6 +63,8 @@ export function PageHero({
   facts?: ReactNode;
   /** A link down to the operation picker (#operacijos). */
   picker?: boolean;
+  /** «Rinktis laiką», or the first question of the form itself (BookingStart), or neither. */
+  booking?: "button" | "start" | "none";
   /** Optional words under the booking button (service pages). Other pages leave it out and look as before. */
   note?: ReactNode;
 }) {
@@ -77,15 +85,18 @@ export function PageHero({
             <h1 id="h1" className="text-h1-m desk:text-h1 text-balance">
               {h1}
             </h1>
-            <p className="max-w-[52ch] text-lead-m desk:text-lead">{lead}</p>
+            <p className={`text-lead-m desk:text-lead ${booking === "button" ? "max-w-[52ch]" : "max-w-[440px] desk:max-w-[400px]"}`}>{lead}</p>
           </div>
           <div className={stack}>
             {facts}
+            {booking === "start" && <BookingStart scope={{ ...scope, nearest: true }} />}
             <div className="flex flex-wrap items-center gap-x-7 gap-y-3">
-              <BookingLink
-                scope={{ ...scope, nearest: true }}
-                className="btn btn-dark w-full sm:w-auto"
-              />
+              {booking === "button" && (
+                <BookingLink
+                  scope={{ ...scope, nearest: true }}
+                  className="btn btn-dark w-full sm:w-auto"
+                />
+              )}
               <a
                 href={t.contact.phoneHref}
                 className="link-action inline-flex items-center gap-2.5 min-h-11 text-body"
@@ -268,7 +279,7 @@ export function FaqSection({
                 {f.q}
                 <ChevronDown size={20} aria-hidden="true" className="shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none" />
               </summary>
-              <p className="max-w-[62ch]">{f.a}</p>
+              <p className={prose}>{f.a}</p>
             </details>
           ))}
         </div>
