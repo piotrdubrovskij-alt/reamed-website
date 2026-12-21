@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Checks the server HTML of the main pages: HTTP 200, one <h1>, own title/description/canonical/og:url,
 // no noindex, valid JSON-LD, internal links as plain <a href> (no www, UTM or trailing slash), no link inside a link,
-// and the links each page must carry. No dependencies.
+// and the links each page must carry. Then every /ka-gydome/* page of the sitemap: one <h1>, own canonical and the
+// first step of the booking form in the article (one question, two answers). No dependencies.
 //
 //   npm run build && npx next start -p 3101
 //   node scripts/check-seo-pages.mjs http://127.0.0.1:3101
@@ -89,6 +90,7 @@ let failed = 0;
 const titles = new Map();
 const descriptions = new Map();
 let pickerTopics;
+const pickerTargets = new Set();
 
 for (const [path, want] of Object.entries(PAGES)) {
   const res = await fetch(base + path, { redirect: "manual" });
@@ -134,7 +136,7 @@ for (const [path, want] of Object.entries(PAGES)) {
     const rows = [...html.matchAll(/<li\b[^>]*data-topic="([^"]+)"[^>]*>([\s\S]*?)<\/li>/g)];
     const keys = rows.map(([, slug]) => slug).join("|");
     pickerTopics ??= keys;
-    if (!rows.length || keys !== pickerTopics) errors.push("picker lists differ");
+    if (rows.length !== 110 || keys !== pickerTopics) errors.push("missing or inconsistent picker rows");
     for (const [item, slug, row] of rows) {
       // Only the icon is decorative. A hidden href behind a topic button is not a direct link.
       const markup = item.replace(/<svg\b[\s\S]*?<\/svg>/g, "");
@@ -144,14 +146,14 @@ for (const [path, want] of Object.entries(PAGES)) {
         continue;
       }
       const label = decode(link[2].replace(/<[^>]+>/g, "")).trim();
-      if (slug === "contact") {
-        if (!link[1].startsWith("tel:") || label !== "Skambinti") errors.push("invalid phone enquiry");
-      } else if (row.trim() !== link[0] || link[1] !== `/ka-gydome/${slug}` || !label) {
+      if (slug === "contact" || row.trim() !== link[0] || link[1] !== `/ka-gydome/${slug}` || !label) {
         errors.push(`invalid direct picker link: ${slug}`);
       } else if (slug === "reabilitacija-po-menisko-operacijos" && label !== "Po menisko operacijos") {
         errors.push(`wrong picker label: ${label}`);
       }
+      pickerTargets.add(`/ka-gydome/${slug}`);
     }
+    if (pickerTargets.size !== 108) errors.push("expected 108 distinct picker destinations");
     for (const href of topicLinks) {
       const slug = href.split("/").pop();
       if (rows.filter(([, key]) => key === slug).length !== 1) errors.push(`expected one row for ${slug}`);
@@ -207,12 +209,57 @@ for (const [path, lang] of [["/kainos", "lt"], ["/paslaugos/kineziterapija", "lt
 const sitemap = await (await fetch(`${base}/sitemap.xml`)).text();
 const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
 console.log(`sitemap.xml: ${urls.length} URL`);
-for (const path of [...entrances, ...topicLinks]) {
+for (const path of [...entrances, ...pickerTargets]) {
   if (urls.filter((url) => url === "https://reamed.lt" + path).length !== 1) {
     console.error("Missing or duplicate sitemap URL", path);
     failed++;
   }
 }
+
+// Every problem page: one <h1>, its own canonical, and the first step of the booking form in the article itself.
+// A link to /rezervacija alone would also pass with the old button, so the question is checked as such: exactly one
+// visible group `data-booking-start`, in it the two answers (first_visit, returning) as real links that work
+// without JavaScript, and no other booking link between the heading and the question.
+const HIDDEN = /\shidden(?=[\s>=])|\b(sr-only|invisible)\b|display:\s*none|visibility:\s*hidden/i;
+function bookingStart(html) {
+  const groups = [...html.matchAll(/<div\b[^>]*\sdata-booking-start\b[^>]*>/g)];
+  if (groups.length !== 1) return `${groups.length} × data-booking-start`;
+  const [group] = groups;
+  if (HIDDEN.test(group[0]) || !/role="group"/.test(group[0])) return "the booking question is hidden or not a group";
+  const label = group[0].match(/aria-labelledby="([^"]+)"/)?.[1];
+  const question = label && html.match(new RegExp(`<p\\b[^>]*id="${label}"[^>]*>([\\s\\S]*?)</p>`))?.[1].replace(/<[^>]+>/g, "").trim();
+  if (!question) return "the booking question has no text";
+  const answers = [...html.matchAll(/<a\b[^>]*\sdata-visit="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)];
+  if (answers.map((a) => a[1]).join() !== "first_visit,returning") return `answers «${answers.map((a) => a[1]).join()}»`;
+  for (const [tag, type, inner] of answers) {
+    const open = tag.slice(0, tag.indexOf(">") + 1);
+    if (!/\shref="\/rezervacija(\?specialistas=[a-z-]+)?"/.test(open)) return `${type}: not a link to /rezervacija`;
+    if (HIDDEN.test(open) || !inner.replace(/<[^>]+>/g, "").trim()) return `${type}: hidden or without text`;
+  }
+  if (answers[0].index < group.index) return "answers stand outside the question";
+  const lead = html.slice(html.indexOf("<h1"), group.index);
+  if (/<a\b[^>]*\shref="\/rezervacija/.test(lead)) return "a booking button stands before the question";
+  return null;
+}
+const articles = urls.filter((url) => url.startsWith("https://reamed.lt/ka-gydome/")).map((url) => url.slice("https://reamed.lt".length));
+let brokenArticles = 0;
+for (const path of articles) {
+  const res = await fetch(base + path, { redirect: "manual" });
+  const html = await res.text();
+  const errors = [];
+  if (res.status !== 200) errors.push(`HTTP ${res.status}`);
+  const h1 = html.match(/<h1[\s>]/g)?.length ?? 0;
+  if (h1 !== 1) errors.push(`${h1} × h1`);
+  if (html.match(/<link rel="canonical" href="([^"]*)"/)?.[1] !== `https://reamed.lt${path}`) errors.push("canonical");
+  const start = bookingStart(html);
+  if (start) errors.push(start);
+  if (errors.length) {
+    console.error(`FAIL ${path}  → ${errors.join("; ")}`);
+    brokenArticles++;
+  }
+}
+console.log(`${brokenArticles ? "FAIL" : "ok  "} /ka-gydome/*: ${articles.length} pages, one h1, own canonical, one booking question with two answers`);
+if (brokenArticles || articles.length < pickerTargets.size) failed++;
 if (process.argv.includes("--sitemap")) console.log(urls.join("\n"));
 
 process.exit(failed ? 1 : 0);

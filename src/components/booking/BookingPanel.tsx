@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -9,13 +9,16 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { SPECIALIST_NAMES } from "@/components/reviews/format";
 import { enterForm, leaveForm } from "@/lib/analytics";
 import type { BookingScope } from "@/lib/booking/options";
+import type { VisitType } from "@/lib/booking/types";
 import { bookingCopy } from "@/lib/booking/copy";
 import { clockTime, longDate } from "@/lib/booking/format";
+import { FIRST_VISIT, formatPrice, specialistVisit } from "@/data/prices";
 import { Button, Spinner } from "./ui";
 
 // Booking on the page itself: any «Rinktis laiką» opens this panel with the full flow of /rezervacija
 // (BookingContent), limited to the people and visits that fit the page (BookingScope). The flow loads
-// only when the panel opens. /rezervacija stays the address of the link and the way out of the panel.
+// only when the panel opens. /rezervacija stays the address of the link and, until a time is chosen, the way
+// out of the panel.
 //
 // Closing folds the panel, it does not throw the booking away (Piotr 20.12.2026): the cross, Esc, a click
 // beside it and the browser's «back» leave the form as it was, with the chosen time, the step and the same
@@ -42,15 +45,19 @@ export type FormStatus = {
   /** The clinic system's end of the hold, for the order of exactly these choices. */
   heldUntil: number | null;
   expired: boolean;
+  /** The answer the form holds now: it may have been changed inside the form since the page gave it. */
+  type: VisitType | null;
 };
-const blank: FormStatus = { dirty: false, busy: false, start: null, who: "", heldUntil: null, expired: false };
+const blank: FormStatus = { dirty: false, busy: false, start: null, who: "", heldUntil: null, expired: false, type: null };
 
 type Bridge = { visible: boolean; report: (status: FormStatus) => void; discard: () => void };
 const BridgeContext = createContext<Bridge | null>(null);
 /** For BookingContent: null on /rezervacija, the panel's side of the form inside the panel. */
 export const useFormBridge = () => useContext(BridgeContext);
 
-type Session = { id: number; scope: BookingScope; key: string };
+/** `form` is the number the statistics know the form by: a form replaced before anything was chosen in it
+ * (another answer on the page) is still the same started form, with one view. */
+type Session = { id: number; form: number; scope: BookingScope; key: string };
 type Store = {
   session: Session | null;
   open: boolean;
@@ -70,7 +77,7 @@ const marked = () => Boolean((window.history.state as Record<string, unknown> | 
 const AFTER_FORM = /^\/rezervacija\/(rezultatas|uzsakymas|mano-vizitai)(\/|$)/;
 
 const keyOf = (scope: BookingScope) =>
-  JSON.stringify([scope.service ?? null, scope.specialist ?? null, scope.team ?? null, Boolean(scope.nearest)]);
+  JSON.stringify([scope.service ?? null, scope.specialist ?? null, scope.team ?? null, Boolean(scope.nearest), scope.visitType ?? null]);
 
 function fallback(specialist?: string) {
   return specialist ? `/rezervacija?specialistas=${specialist}` : "/rezervacija";
@@ -101,6 +108,53 @@ export function BookingLink({ scope = {}, className, children, context }: {
       {scope.specialist && <span className="sr-only">, {SPECIALIST_NAMES[scope.specialist]}</span>}
       {context && <span className="sr-only">, {context}</span>}
     </a>
+  );
+}
+
+/** The first step of the form on the page itself (problem pages, December 2026): the question about the first
+ * or a follow-up visit stands in the article, and the answer opens the form over the same page with that answer
+ * taken, at the choice of the time. Nothing is asked from the booking system until then. Without JS, on a
+ * modified click or without modal dialogs each answer is a plain link to /rezervacija, as BookingLink.
+ * The first visit's name, duration and price come from src/data/prices.ts: «nuo» when the page's team has
+ * the specialist with a price of their own. */
+export function BookingStart({ scope, tone = "ground" }: { scope: BookingScope; tone?: "ground" | "paper" }) {
+  const store = useContext(StoreContext);
+  const { lang } = useLanguage();
+  const c = bookingCopy[lang];
+  const id = useId();
+  const price = formatPrice(FIRST_VISIT.price, lang);
+  const own = !scope.team || scope.team.some((slug) => slug === specialistVisit.slug);
+  const answers = [
+    ["first_visit", c.firstVisit, `${FIRST_VISIT.name[lang]}, ${FIRST_VISIT.duration}, ${own ? c.startFrom(price) : price}`],
+    ["returning", c.returning, scope.service === "gydomasis-masazas" ? c.returningHint : c.startFollowUp],
+  ] as const;
+  return (
+    <div role="group" aria-labelledby={id} data-booking-start className="flex flex-col gap-3 max-w-[640px]">
+      <p id={id} className="text-body font-medium">{c.visitTypeQuestion}</p>
+      <div className="grid gap-2 sm:grid-cols-2">
+        {answers.map(([visitType, title, hint]) => (
+          <a
+            key={visitType}
+            href={fallback(scope.specialist)}
+            aria-haspopup="dialog"
+            data-visit={visitType}
+            className={`flex flex-col gap-1 rounded-[20px] px-5 py-4 text-ink no-underline transition-colors ${
+              tone === "ground" ? "bg-paper hover:bg-white" : "bg-ground hover:bg-ground-hover"
+            }`}
+            onClick={(event) => {
+              if (!store || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||
+                event.shiftKey || event.altKey || !window.HTMLDialogElement?.prototype.showModal) return;
+              event.preventDefault();
+              store.launch({ ...scope, visitType }, event.currentTarget);
+            }}
+          >
+            <span className="text-body font-medium">{title}</span>
+            <span className="text-small text-graphite">{hint}</span>
+          </a>
+        ))}
+      </div>
+      <p className="text-small text-graphite">{c.startNote}</p>
+    </div>
   );
 }
 
@@ -158,7 +212,7 @@ export function BookingProvider({ children }: { children: ReactNode }) {
 
   const start = (scope: BookingScope, key: string) => {
     const id = ++serial.current;
-    setSession({ id, scope, key });
+    setSession({ id, form: session && !status.dirty ? session.form : id, scope, key });
     setStatus(blank);
     setPending(null);
     show();
@@ -187,7 +241,9 @@ export function BookingProvider({ children }: { children: ReactNode }) {
     launch(scope, element) {
       trigger.current = element;
       const key = keyOf(scope);
-      if (session && session.key === key) show();
+      // An answer given on the page is explicit: the form must hold that answer, not one changed inside it earlier.
+      const same = session?.key === key && (!scope.visitType || status.type === null || status.type === scope.visitType);
+      if (same) show();
       else if (session && status.dirty) {
         setPending({ scope, key });
         show();
@@ -285,8 +341,8 @@ function Panel({ session, open, status, other, trigger, fold, onContinue, onNew,
   // The form is on the screen (the dialog did open, and it shows the form, not the question about another
   // one): only now it counts as the booking page for the statistics.
   useEffect(() => {
-    if (open && !other && ref.current?.open) enterForm(session.id);
-  }, [open, other, session.id]);
+    if (open && !other && ref.current?.open) enterForm(session.form);
+  }, [open, other, session.form]);
 
   return (
     <dialog
@@ -326,10 +382,14 @@ function Panel({ session, open, status, other, trigger, fold, onContinue, onNew,
           {/* The unfinished form stays mounted behind the question: its state is the booking. */}
           <div hidden={other}>{children}</div>
           <div className="mt-6 flex flex-wrap items-center gap-x-7 text-small">
-            <Link className="link-action inline-flex items-center min-h-11" data-booking-fallback prefetch={false}
-              href={fallback(session.scope.specialist)}>
-              {copy.openBookingPage}
-            </Link>
+            {/* The way out to the booking page starts an empty form there. It is offered only while nothing would
+                be lost, and never in a form started by the answer in the article: that path stays on the article. */}
+            {!session.scope.visitType && !status.dirty && !other && (
+              <Link className="link-action inline-flex items-center min-h-11" data-booking-fallback prefetch={false}
+                href={fallback(session.scope.specialist)}>
+                {copy.openBookingPage}
+              </Link>
+            )}
             <a className="link-action inline-flex items-center min-h-11" href={copy.phoneHref}>{copy.phone}</a>
           </div>
         </div>

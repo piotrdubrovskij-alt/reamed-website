@@ -8,6 +8,8 @@ export type BookingScope = {
   specialist?: SpecialistSlug;
   service?: ServiceSlug;
   nearest?: boolean;
+  /** Answered on the page itself (BookingStart): the form opens with it and does not ask again. */
+  visitType?: VisitType;
 };
 
 export function offers(service: CatalogueService, specialistId: string, type: VisitType, scope?: BookingScope) {

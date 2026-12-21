@@ -115,8 +115,14 @@ export default function BookingContent({ scope }: { scope?: BookingScope }) {
   const catalogue = useCatalogue();
 
   const [editType, setEditType] = useState(false);
+  // Shown again after an answer on the page: a question left open by «Keisti» would stand over that answer.
+  const [wasVisible, setWasVisible] = useState(visible);
+  if (wasVisible !== visible) {
+    setWasVisible(visible);
+    if (visible && scope?.visitType) setEditType(false);
+  }
   const [step, setStep] = useState<Step>(1);
-  const [visitType, setVisitType] = useState<VisitType | null>(null);
+  const [visitType, setVisitType] = useState<VisitType | null>(scope?.visitType ?? null);
   const [specialistId, setSpecialistId] = useState<string | null>(null);
   const [serviceId, setServiceId] = useState<string | null>(null);
   const [slot, setSlot] = useState<Slot | null>(null);
@@ -265,6 +271,14 @@ export default function BookingContent({ scope }: { scope?: BookingScope }) {
       trackBooking("booking_service_auto");
     }
   }, [specialistReady, serviceReady]);
+
+  // The answer given on the page itself (BookingStart) is a choice like one made here: counted once per form.
+  const answered = useRef(Boolean(scope?.visitType));
+  useEffect(() => {
+    if (!answered.current) return;
+    answered.current = false;
+    trackBooking("booking_visit_type_selected");
+  }, []);
 
   const total = cart.reduce((sum, line) => sum + line.amountCents, 0);
   const specialistName = (id: string) =>
@@ -533,8 +547,8 @@ export default function BookingContent({ scope }: { scope?: BookingScope }) {
   const dirty = cart.length > 0 || step > 1 || order !== null;
   const report = bridge?.report;
   useEffect(() => {
-    report?.({ dirty, busy: busy !== null, start: firstStart, who, heldUntil, expired });
-  }, [report, dirty, busy, firstStart, who, heldUntil, expired]);
+    report?.({ dirty, busy: busy !== null, start: firstStart, who, heldUntil, expired, type: visitType });
+  }, [report, dirty, busy, firstStart, who, heldUntil, expired, visitType]);
 
   // Consent withdrawn (here or in another tab) must not reload a page with an unfinished booking.
   useEffect(() => (dirty ? keepUnfinished() : undefined), [dirty]);

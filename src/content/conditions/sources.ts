@@ -697,3 +697,52 @@ export const LASLETT_2005: Source = {
   year: 2005,
   doi: "10.1016/j.math.2005.01.003",
 };
+
+// Patient information shared by the fracture and postoperative pages.
+export const NHS_DVT: Source = {
+  authors: "NHS.",
+  title: "DVT (deep vein thrombosis)",
+  url: "https://www.nhs.uk/conditions/deep-vein-thrombosis-dvt/",
+};
+
+export const NHS_COMPARTMENT_SYNDROME: Source = {
+  authors: "NHS.",
+  title: "Compartment syndrome",
+  url: "https://www.nhs.uk/conditions/compartment-syndrome/",
+};
+
+export const UCLH_WOUND_INFECTION: Source = {
+  authors: "University College London Hospitals.",
+  title: "Preventing surgical wound infections",
+  url: "https://www.uclh.nhs.uk/patients-and-visitors/patient-information-pages/preventing-surgical-wound-infections",
+};
+
+export const LT_EMERGENCY: Source = {
+  authors: "Bendrasis pagalbos centras.",
+  title: "Greitoji medicinos pagalba. Kada skambinti?",
+  url: "https://112.lt/kada-skambinti-greitoji-medicinos-pagalba/",
+};
+
+export const NHS_CRUTCHES: Source = {
+  authors: "Gloucestershire Hospitals NHS Foundation Trust.",
+  title: "How to use crutches",
+  url: "https://www.gloshospitals.nhs.uk/your-visit/patient-information-leaflets/how-use-crutches/",
+};
+
+export const NOGG_OSTEOPOROSIS: Source = {
+  authors: "National Osteoporosis Guideline Group.",
+  title: "Clinical guideline for the prevention and treatment of osteoporosis. Summary of main recommendations",
+  url: "https://www.nogg.org.uk/full-guideline/summary-main-recommendations",
+};
+
+export const ROS_VERTEBRAL_FRACTURE: Source = {
+  authors: "Royal Osteoporosis Society.",
+  title: "What is safe to do after a spinal (vertebral) fracture",
+  url: "https://theros.org.uk/information-and-support/living-with-osteoporosis-and-broken-bones/spinal-fractures-vertebral-fractures/what-is-safe-to-do-after-a-spinal-fracture/",
+};
+
+export const CUH_OLECRANON: Source = {
+  authors: "Cambridge University Hospitals.",
+  title: "Olecranon fractures",
+  url: "https://www.cuh.nhs.uk/patient-information/olecranon-fractures/",
+};
