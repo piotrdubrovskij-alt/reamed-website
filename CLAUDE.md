@@ -252,7 +252,7 @@
   считается начатой; ответ считается как `booking_click`, один просмотр `/rezervacija` и `booking_visit_type_selected`.
   Ответ в статье главнее выбора, изменённого внутри формы: пока время не выбрано, форма открывается заново с ним
   (тот же номер формы для статистики, второго просмотра нет); с выбранным временем другой ответ сначала спрашивает
-  «Tęsti nebaigtą / Pradėti naują». Без JS оба ответа — ссылки на `/rezervacija`. На `/ka-gydome/atsistatymas-po-operaciju`
+  «Tęsti nebaigtą / Pradėti naują». Без JS оба ответа — ссылки на `/rezervacija`. В форме, начатой ответом в статье, ссылки «Atverti registracijos puslapį» нет вовсе; в остальных она есть, пока не выбрано время (на `/rezervacija` форма началась бы пустой). На `/ka-gydome/atsistatymas-po-operaciju`
   вопрос стоит после выбора области и статьи, не перед ним. `scripts/check-seo-pages.mjs` проверяет на каждой странице
   `/ka-gydome/*` ровно один видимый вопрос с двумя ответами и отсутствие кнопки записи перед ним.
 - Запись прямо на странице (декабрь 2026): `BookingLink` из `src/components/booking/BookingPanel.tsx` открывает окно

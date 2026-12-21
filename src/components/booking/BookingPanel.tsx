@@ -17,7 +17,8 @@ import { Button, Spinner } from "./ui";
 
 // Booking on the page itself: any «Rinktis laiką» opens this panel with the full flow of /rezervacija
 // (BookingContent), limited to the people and visits that fit the page (BookingScope). The flow loads
-// only when the panel opens. /rezervacija stays the address of the link and the way out of the panel.
+// only when the panel opens. /rezervacija stays the address of the link and, until a time is chosen, the way
+// out of the panel.
 //
 // Closing folds the panel, it does not throw the booking away (Piotr 20.12.2026): the cross, Esc, a click
 // beside it and the browser's «back» leave the form as it was, with the chosen time, the step and the same
@@ -381,10 +382,14 @@ function Panel({ session, open, status, other, trigger, fold, onContinue, onNew,
           {/* The unfinished form stays mounted behind the question: its state is the booking. */}
           <div hidden={other}>{children}</div>
           <div className="mt-6 flex flex-wrap items-center gap-x-7 text-small">
-            <Link className="link-action inline-flex items-center min-h-11" data-booking-fallback prefetch={false}
-              href={fallback(session.scope.specialist)}>
-              {copy.openBookingPage}
-            </Link>
+            {/* The way out to the booking page starts an empty form there. It is offered only while nothing would
+                be lost, and never in a form started by the answer in the article: that path stays on the article. */}
+            {!session.scope.visitType && !status.dirty && !other && (
+              <Link className="link-action inline-flex items-center min-h-11" data-booking-fallback prefetch={false}
+                href={fallback(session.scope.specialist)}>
+                {copy.openBookingPage}
+              </Link>
+            )}
             <a className="link-action inline-flex items-center min-h-11" href={copy.phoneHref}>{copy.phone}</a>
           </div>
         </div>
