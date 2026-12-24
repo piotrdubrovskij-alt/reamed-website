@@ -20,6 +20,9 @@ export type Section = {
   /** H1 of the section's own page, the text of its link in the «Ką gydome» block (checked at build). */
   pageTitle?: string;
   priority: 1 | 2 | 3;
+  /** Pages shown first in the short list of «Ką gydome» (Piotr 24.12.2026), by search demand in Lithuania
+   *  (Keyword Planner, November 2026); the rest open with «Rodyti visas temas». Left out: all topics are shown. */
+  top?: string[];
   topics: Topic[];
 };
 
@@ -76,6 +79,7 @@ const SECTION_LIST = [
     hasPage: true,
     pageTitle: "Nugaros skausmas",
     priority: 1,
+    top: ["stuburo-isvarza", "isialgija-radikulopatija", "osteochondroze", "umus-nugaros-skausmas", "skausmas-nugaros-apacioje"],
     topics: [
       { title: "Ūmus nugaros skausmas („užstrigo nugara“)", page: "umus-nugaros-skausmas" },
       { title: "Nugaros skausmas ir raumenų įtampa", page: "nugaros-skausmas-ir-raumenu-itampa" },
@@ -105,6 +109,7 @@ const SECTION_LIST = [
     hasPage: true,
     pageTitle: "Kaklo skausmas",
     priority: 1,
+    top: ["cervikalgija", "kaklo-osteochondroze", "galvos-skausmas-del-kaklo", "itampos-galvos-skausmas", "kaklo-radikulopatija"],
     topics: [
       { title: "Kaklo skausmas ir įtampa (cervikalgija)", page: "cervikalgija" },
       { title: "Užstrigęs kaklas", page: "uzstriges-kaklas" },
@@ -128,6 +133,7 @@ const SECTION_LIST = [
     hasPage: true,
     pageTitle: "Peties skausmas",
     priority: 1,
+    top: ["subakromialinis-skausmo-sindromas", "rotatoriu-manzetes-pazeidimas", "dvigalvio-raumens-sausgysles-uzdegimas", "peties-nestabilumas-ir-isnirimai", "sustinges-petys"],
     topics: [
       { title: "Peties skausmas keliant ranką", page: "subakromialinis-skausmo-sindromas" },
       { title: "Subakromialinis skausmo sindromas", page: "subakromialinis-skausmo-sindromas" },
@@ -156,6 +162,7 @@ const SECTION_LIST = [
     hasPage: true,
     pageTitle: "Alkūnės ir riešo skausmas",
     priority: 2,
+    top: ["rieso-kanalo-sindromas", "teniso-alkune", "rieso-skausmas-ir-patempimai", "de-quervain-sindromas", "golfo-alkune"],
     topics: [
       { title: "Teniso alkūnė", page: "teniso-alkune" },
       { title: "Golfo alkūnė", page: "golfo-alkune" },
@@ -180,6 +187,7 @@ const SECTION_LIST = [
     hasPage: true,
     pageTitle: "Kelio skausmas",
     priority: 1,
+    top: ["menisko-plysimas", "priekinio-kryzminio-raiscio-plysimas", "vidinio-soninio-raiscio-pazeidimas", "kelio-artroze", "patelofemoralinis-skausmas"],
     topics: [
       { title: "Priekinio kryžminio raiščio plyšimas", page: "priekinio-kryzminio-raiscio-plysimas" },
       { title: "Užpakalinio kryžminio raiščio plyšimas", page: "uzpakalinio-kryzminio-raiscio-plysimas" },
@@ -211,6 +219,7 @@ const SECTION_LIST = [
     hasPage: true,
     pageTitle: "Klubo ir kirkšnies skausmas",
     priority: 2,
+    top: ["soninis-klubo-skausmas", "klubo-sanario-artroze", "kirksnies-skausmas-sportininkams", "piriformio-sindromas", "klubo-fai-ir-sanario-lupos-plysimas"],
     topics: [
       { title: "Klubo sąnario artrozė", page: "klubo-sanario-artroze" },
       { title: "Skausmas ir sustingimas po klubo endoprotezavimo", page: "skausmas-ir-sustingimas-po-klubo-endoprotezavimo" },
@@ -234,6 +243,7 @@ const SECTION_LIST = [
     hasPage: true,
     pageTitle: "Čiurnos, pėdos ir kulno skausmas",
     priority: 2,
+    top: ["plantarinis-fascitas", "kulno-atauga", "ciurnos-patempimas", "achilo-tendinopatija", "ciurnos-nestabilumas"],
     topics: [
       { title: "Plantarinis fascitas", page: "plantarinis-fascitas" },
       { title: "Kulno atauga", page: "kulno-atauga" },
@@ -260,6 +270,7 @@ const SECTION_LIST = [
     hasPage: true,
     pageTitle: "Sporto traumos",
     priority: 1,
+    top: ["raumenu-patempimas", "raisciu-patempimai-ir-plysimai", "blauzdos-raumens-plysimas", "begimo-traumos", "grizimas-i-sporta-po-traumos"],
     topics: [
       { title: "Raumenų patempimai ir plyšimai", page: "raumenu-patempimas" },
       { title: "Šlaunies dvigalvio raumens patempimas", page: "slaunies-dvigalvio-raumens-patempimas" },
@@ -303,6 +314,7 @@ const SECTION_LIST = [
     hasPage: true,
     pageTitle: "Sausgyslių uždegimas ir tendinopatija",
     priority: 2,
+    top: ["achilo-tendinopatija", "subakromialinis-skausmo-sindromas", "teniso-alkune", "sokejo-kelis", "de-quervain-sindromas"],
     topics: [
       { title: "Teniso alkūnė", page: "teniso-alkune" },
       { title: "Golfo alkūnė", page: "golfo-alkune" },
