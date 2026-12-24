@@ -14,7 +14,7 @@
 // Exit code 1 if anything fails. Prints one line per page and the sitemap size.
 
 import { formatCount, formatPrice, getPricedService, priceGroups, specialistVisit } from "../src/data/prices.ts";
-import { getSection } from "../src/content/sections.ts";
+import { getSection, SECTIONS } from "../src/content/sections.ts";
 
 const base = (process.argv[2] ?? "http://127.0.0.1:3000").replace(/\/$/, "");
 
@@ -64,6 +64,9 @@ const pickers = ["/", "/ka-gydome", ...entrances];
 PAGES["/ka-gydome"] = { h1: "Ką gydome", must: [entrances[0]] };
 PAGES[entrances[0]] = { h1: operations.pageTitle, must: ["/rezervacija"] };
 for (const path of pickers) PAGES[path].must.push(...topicLinks);
+// The short lists of «Ką gydome» hide topics behind a button, but every page stays linked in the HTML.
+const sectionLinks = SECTIONS.filter((s) => s !== operations).flatMap((s) => [s.slug, ...s.topics.map((t) => t.page)]);
+for (const path of ["/", "/ka-gydome"]) PAGES[path].must.push(...new Set(sectionLinks.map((slug) => `/ka-gydome/${slug}`)));
 for (const path of topicLinks) PAGES[path] = { must: ["/rezervacija", entrances[0]] };
 for (const s of SPECIALISTS) {
   PAGES[`/specialistai/${s}`] = {
@@ -136,7 +139,7 @@ for (const [path, want] of Object.entries(PAGES)) {
     const rows = [...html.matchAll(/<li\b[^>]*data-topic="([^"]+)"[^>]*>([\s\S]*?)<\/li>/g)];
     const keys = rows.map(([, slug]) => slug).join("|");
     pickerTopics ??= keys;
-    if (rows.length !== 110 || keys !== pickerTopics) errors.push("missing or inconsistent picker rows");
+    if (rows.length !== 39 || keys !== pickerTopics) errors.push("missing or inconsistent picker rows");
     for (const [item, slug, row] of rows) {
       // Only the icon is decorative. A hidden href behind a topic button is not a direct link.
       const markup = item.replace(/<svg\b[\s\S]*?<\/svg>/g, "");
@@ -153,7 +156,7 @@ for (const [path, want] of Object.entries(PAGES)) {
       }
       pickerTargets.add(`/ka-gydome/${slug}`);
     }
-    if (pickerTargets.size !== 108) errors.push("expected 108 distinct picker destinations");
+    if (pickerTargets.size !== 39) errors.push("expected 39 distinct picker destinations");
     for (const href of topicLinks) {
       const slug = href.split("/").pop();
       if (rows.filter(([, key]) => key === slug).length !== 1) errors.push(`expected one row for ${slug}`);
@@ -259,7 +262,7 @@ for (const path of articles) {
   }
 }
 console.log(`${brokenArticles ? "FAIL" : "ok  "} /ka-gydome/*: ${articles.length} pages, one h1, own canonical, one booking question with two answers`);
-if (brokenArticles || articles.length < pickerTargets.size) failed++;
+if (brokenArticles || articles.length < new Set([...topicLinks, ...sectionLinks]).size) failed++;
 if (process.argv.includes("--sitemap")) console.log(urls.join("\n"));
 
 process.exit(failed ? 1 : 0);

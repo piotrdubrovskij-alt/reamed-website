@@ -2,7 +2,6 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import AreaList from "@/components/AreaList";
 import { useLanguage } from "@/contexts/LanguageContext";
 import SectionTopics from "@/components/SectionTopics";
@@ -15,43 +14,8 @@ function areaLabel(area: Section, lang: "lt" | "en") {
     : area.name[lang];
 }
 
-function AreaActions() {
-  const { t } = useLanguage();
-  return (
-    <div>
-      <Link href="/rezervacija" className="btn btn-dark text-body">
-        {t.areas.register}
-      </Link>
-    </div>
-  );
-}
-
-// The section's own page: the first thing after the text, a full-width mint row with an arrow.
-function AreaPageLink({ area }: { area: Section }) {
-  const { lang, t } = useLanguage();
-  if (!area.hasPage) return null;
-  return (
-    <Link
-      href={`/ka-gydome/${area.slug}`}
-      className="flex items-center justify-between gap-4 min-h-13 rounded-[20px] bg-mint-light px-5 py-3 text-body font-medium text-ink transition-colors duration-200 hover:bg-mint"
-    >
-      <span>{lang === "lt" && area.pageTitle ? area.pageTitle : t.areas.more}</span>
-      <ArrowRight size={20} aria-hidden="true" className="shrink-0" />
-    </Link>
-  );
-}
-
-function AreaBody({ area }: { area: Section }) {
-  const { lang } = useLanguage();
-  return (
-    <>
-      <p className="max-w-[46ch]">{area.text[lang]}</p>
-      <AreaPageLink area={area} />
-      {lang === "lt" && <SectionTopics topics={area.topics} />}
-    </>
-  );
-}
-
+// Every area opens the same way: a short list of topics, no text, no second link and no booking button
+// (Piotr 24.12.2026). One booking line stands under the whole block.
 export default function AreasSection({ children }: { children: ReactNode }) {
   const { lang, t } = useLanguage();
   return (
@@ -65,13 +29,18 @@ export default function AreasSection({ children }: { children: ReactNode }) {
           content: area.slug === "atsistatymas-po-operaciju" ? (
             <div className="py-2 desk:py-0">{children}</div>
           ) : (
-            <div className="flex flex-col gap-5 px-6 py-4 desk:p-0 desk:gap-6">
-              <AreaBody area={area} />
-              <AreaActions />
+            <div className="px-6 py-3 desk:p-0">
+              <SectionTopics section={area} ownPage short />
             </div>
           ),
         }))}
       />
+      <p className="wrap mt-8 desk:mt-10 text-body">
+        {t.areas.unsure}{" "}
+        <Link href="/rezervacija" className="link-action font-medium">
+          {t.areas.register}
+        </Link>
+      </p>
     </section>
   );
 }

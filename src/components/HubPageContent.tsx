@@ -79,9 +79,8 @@ function SectionRows({ children }: { children: ReactNode }) {
                 <span className="inline-flex items-center min-h-11">{s.name[lang]}</span>
               )}
             </h2>
-            {s.slug !== "atsistatymas-po-operaciju" && <p className="mt-1.5 text-graphite max-w-[40ch]">{s.text[lang]}</p>}
           </div>
-          {s.slug === "atsistatymas-po-operaciju" ? children : lang === "lt" && <SectionTopics topics={s.topics} columns />}
+          {s.slug === "atsistatymas-po-operaciju" ? children : <SectionTopics section={s} short columns />}
         </li>
       ))}
     </ul>

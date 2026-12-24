@@ -41,8 +41,10 @@ export const translations = {
     areas: {
       // Same name as the menu item that leads here (Piotr, 07.11.2026): one name for one place.
       title: "Ką gydome",
-      register: "Registruotis",
-      more: "Plačiau apie tai",
+      all: "Rodyti visas temas",
+      less: "Rodyti mažiau",
+      unsure: "Nežinote, ką pasirinkti?",
+      register: "Registruokitės pirmajam vizitui",
     },
     services: {
       title: "Mūsų paslaugos",
@@ -138,8 +140,10 @@ export const translations = {
     },
     areas: {
       title: "What we treat",
-      register: "Book a visit",
-      more: "Read more",
+      all: "Show all topics",
+      less: "Show fewer",
+      unsure: "Not sure what to choose?",
+      register: "Book a first visit",
     },
     services: {
       title: "Our services",

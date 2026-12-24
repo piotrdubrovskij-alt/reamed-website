@@ -53,7 +53,7 @@ export default function ConditionPageContent({
     team: page.team.specialists,
     service: page.section === "atsistatymas-po-operaciju" ? "pooperacine-reabilitacija" : "kineziterapija",
   };
-  const topics = isSectionPage && !picker ? getSection(page.section).topics : null;
+  const topics = isSectionPage && !picker ? getSection(page.section) : null;
   const reviews = page.reviews ? getReviews({ condition: page.reviews }) : [];
   // Other pages of the section, unless the page already links to them in «Susiję puslapiai».
   const related = new Set(page.related.map((r) => r.href));
@@ -116,7 +116,7 @@ export default function ConditionPageContent({
             <h2 id="temos-h" className={h2}>
               {page.topicsTitle ?? "Su kuo dirbame"}
             </h2>
-            <SectionTopics topics={topics} columns />
+            <SectionTopics section={topics} columns />
           </div>
         )}
       </section>
