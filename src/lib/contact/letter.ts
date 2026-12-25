@@ -8,6 +8,8 @@
  * would fail SPF/DMARC and land in spam or be refused.
  */
 
+import type { FlagReason } from "./triage";
+
 export type LetterInput = {
   kind: "question" | "booking";
   lang: "lt" | "en";
@@ -99,4 +101,26 @@ export function letterText(input: LetterInput): string {
   signature.push(`${w.form}: reamed.lt/${input.kind === "question" ? "kontaktai" : "registracija"}`);
 
   return `${parts.filter(Boolean).join("\n\n")}\n\n-- \n${signature.join("\n")}\n`;
+}
+
+const flagWhy: Record<FlagReason, string> = {
+  "contact-only": "prašoma parašyti ar paskambinti, bet nieko nepasakyta apie vizitą, gydymą ar kainą",
+  advert: "panašu į reklamą",
+  link: "yra nuoroda, bet nieko apie vizitą ar gydymą",
+  repeat: "toks pats tekstas jau atėjo iš kito adreso arba šiandien iš šio žmogaus gauta daug laiškų",
+};
+
+/**
+ * The same letter marked as suspicious (Piotr 25.12.2026): «[Įtartina]» in front of the subject, the reason on top, and
+ * links that cannot be clicked by accident. Always in Lithuanian, it is a note to the clinic.
+ */
+export function flaggedLetter(letter: { subject: string; text: string }, reason: FlagReason): { subject: string; text: string } {
+  const text = letter.text.replace(/http(s?):\/\//gi, "hxxp$1://").replace(/\b(www|wa|t)\.(?=[a-z])/gi, "$1[.]");
+  return {
+    subject: `[Įtartina] ${letter.subject}`,
+    text:
+      `Svetainės apsauga pažymėjo šią užklausą kaip įtartiną: ${flagWhy[reason]}.\n` +
+      `Jei tai tikras pacientas, atsakykite į šį laišką kaip įprasta. Jei ne, neatsakykite ir nerašykite nurodytu numeriu.\n\n` +
+      `----------\n\n${text}`,
+  };
 }

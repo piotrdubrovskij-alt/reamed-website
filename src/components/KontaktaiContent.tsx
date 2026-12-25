@@ -9,7 +9,7 @@ import ContactDetails from "@/components/ContactDetails";
 import { Dots, FaqSection, dot, twoCols } from "@/components/g/PageBlocks";
 import { FAQ, faqTitle } from "@/content/faq/practical";
 import { track } from "@/lib/analytics";
-import { contactError, useContactGuard, type ContactError } from "@/components/contact/useContactGuard";
+import { contactError, isFlagged, useContactGuard, type ContactError } from "@/components/contact/useContactGuard";
 
 // /kontaktai in the G layout (Piotr, 14.11.2026): the page opens with the same graphite list as the footer, then how to
 // find the door (two photos, map, parking, bus), four lines before the first visit and a question form that answers by
@@ -157,7 +157,7 @@ export default function KontaktaiContent() {
   const [errors, setErrors] = useState<Errors>({});
   const [state, setState] = useState<SendState>("idle");
   const [failure, setFailure] = useState<ContactError>("other");
-  const { guardFields, trapField } = useContactGuard();
+  const { send, trapField } = useContactGuard();
 
   const onChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -184,11 +184,8 @@ export default function KontaktaiContent() {
     const timer = setTimeout(() => controller.abort(), 15000);
     try {
       const email = fields.email.trim();
-      const res = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        signal: controller.signal,
-        body: JSON.stringify({
+      const res = await send(
+        {
           kind: "question",
           name: fields.name.trim(),
           email,
@@ -196,12 +193,12 @@ export default function KontaktaiContent() {
           contact: "email",
           message: fields.question.trim(),
           lang,
-          ...(await guardFields()),
-        }),
-      });
+        },
+        controller.signal,
+      );
       if (res.ok) {
         setState("success");
-        track("generate_lead", { form_name: "kontaktai_klausimas" });
+        if (!(await isFlagged(res))) track("generate_lead", { form_name: "kontaktai_klausimas" });
         return;
       }
       const why = await contactError(res);

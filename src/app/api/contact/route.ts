@@ -3,14 +3,18 @@ import { resolve4, resolve6, resolveMx } from "node:dns/promises";
 import nodemailer from "nodemailer";
 import { Resend } from "resend";
 import { SPAM_THRESHOLD, spamVerdict } from "@/lib/contact/spam";
-import { checkFormToken, issueFormToken } from "@/lib/contact/token";
-import { fromWithName, letterSubject, letterText, oneLine } from "@/lib/contact/letter";
+import { checkFormToken, formTokenId, issueFormToken } from "@/lib/contact/token";
+import { fromWithName, flaggedLetter, letterSubject, letterText, oneLine } from "@/lib/contact/letter";
+import { ContactLimits } from "@/lib/contact/limits";
+import { flagReason, type FlagReason } from "@/lib/contact/triage";
 
 // The site's two forms: the question on /kontaktai (kind "question") and the request on /registracija.
 // Since 30.11.2026 (Piotr): the clinic gets a plain-text letter under the person's name with Reply-To set to them,
 // and the request passes a form token, a hidden trap field, content checks and a check that the e-mail domain
 // takes mail (src/lib/contact/*). Refusals are visible to the sender with the clinic's phone: a real person who
 // trips a rule can still call.
+// Since 25.12.2026 (Piotr): a request that reads like a person but says nothing about the clinic (triage.ts) is not
+// refused: its letter arrives in the inbox marked «[Įtartina]». The sender sees the usual thanks.
 
 const RECIPIENT = "reamedklinika@gmail.com";
 // reamed.lt is verified in the clinic's Resend account (reamedklinika, region Ireland, 02.11.2026: DKIM resend._domainkey,
@@ -113,23 +117,54 @@ async function domainTakesMail(email: string): Promise<boolean> {
   return result === "timeout" ? true : result;
 }
 
-type Mail = { name: string; from: string; replyTo: string; subject: string; text: string };
+/** The body as text, or null when it is larger than any form can send. */
+const MAX_BODY_BYTES = 32 * 1024;
+async function readBody(req: NextRequest): Promise<string | null> {
+  if (Number(req.headers.get("content-length") ?? 0) > MAX_BODY_BYTES) return null;
+  const reader = req.body?.getReader();
+  if (!reader) return "";
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) return Buffer.concat(chunks).toString("utf8");
+    size += value.byteLength;
+    if (size > MAX_BODY_BYTES) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value);
+  }
+}
 
-async function sendViaResend(mail: Mail, plainFrom: string): Promise<boolean> {
-  if (!process.env.RESEND_API_KEY) return false;
+const limits = new ContactLimits();
+
+type Mail = { name: string; from: string; replyTo: string; subject: string; text: string };
+type SendResult = "sent" | "failed" | "token-used";
+
+async function sendViaResend(mail: Mail, plainFrom: string, tokenId: string): Promise<SendResult> {
+  if (!process.env.RESEND_API_KEY) return "failed";
   const resend = new Resend(process.env.RESEND_API_KEY);
-  const send = (from: string) =>
-    resend.emails.send({ from, to: RECIPIENT, replyTo: mail.replyTo, subject: mail.subject, text: mail.text });
+  // The key makes one token one letter on every instance: the same letter again is answered without a second e-mail,
+  // another letter with the same token is refused.
+  const send = (from: string, i: number) =>
+    resend.emails.send(
+      { from, to: RECIPIENT, replyTo: mail.replyTo, subject: mail.subject, text: mail.text },
+      { idempotencyKey: `contact/${tokenId}/${i}` },
+    );
 
   // The person's name at our address; if Resend refuses it, our plain sender; if our domain is refused too, Resend's
   // test sender. A request must not be lost over the From header.
   const senders = [...new Set([mail.from, plainFrom, TECHNICAL_FROM])];
   for (const [i, from] of senders.entries()) {
-    const { error } = await send(from);
-    if (!error) return true;
+    const { error } = await send(from, i);
+    if (!error) return "sent";
+    if (error.name === "invalid_idempotent_request") return "token-used";
+    // The same letter is being sent by a parallel request (a double click): that one reports the result.
+    if (error.name === "concurrent_idempotent_requests") return "sent";
     console.error(`Resend refused sender ${i + 1}/${senders.length}:`, error.name, error.message);
   }
-  return false;
+  return "failed";
 }
 
 async function sendViaSmtp(mail: Mail): Promise<boolean> {
@@ -171,7 +206,11 @@ export async function POST(req: NextRequest) {
 
   let body: Record<string, unknown>;
   try {
-    body = await req.json();
+    const raw = await readBody(req);
+    if (raw === null) return json(413, { error: "Request too large" });
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") return json(400, { error: "Invalid request body" });
+    body = parsed as Record<string, unknown>;
   } catch {
     return json(400, { error: "Invalid request body" });
   }
@@ -210,20 +249,40 @@ export async function POST(req: NextRequest) {
     return json(503, { error: "Service unavailable" });
   }
 
+  const request = { tokenId: formTokenId(body.token), name, email, phone, message, time };
+  const use = limits.tokenUse(request);
+  if (use === "same") return json(200, { ok: true });
+  if (use === "other") return json(409, { error: "stale" });
+
+  const flag: FlagReason | null = flagReason(request) ?? (limits.isRepeat(request) ? "repeat" : null);
+  if (!limits.reserve(flag !== null)) {
+    // Never thanks for a letter that did not leave: the form shows the clinic's phone.
+    console.warn("Contact form: the day's letter limit is reached", flag ?? "");
+    return json(429, { error: "Too many requests. Please try again later." });
+  }
+  if (flag) console.warn("Contact form request marked:", flag);
+
   const kind = isQuestion ? "question" : "booking";
   const plainFrom = siteFrom();
+  const letter = {
+    subject: letterSubject({ kind, lang, name }),
+    text: letterText({ kind, lang, name, email, phone, message, time, contact }),
+  };
   const mail: Mail = {
     name,
     from: fromWithName(name, plainFrom),
     replyTo: email,
-    subject: letterSubject({ kind, lang, name }),
-    text: letterText({ kind, lang, name, email, phone, message, time, contact }),
+    ...(flag ? flaggedLetter(letter, flag) : letter),
   };
 
   try {
-    const sent = (await sendViaResend(mail, plainFrom)) || (await sendViaSmtp(mail));
-    if (!sent) return json(500, { error: "Failed to send email" });
-    return json(200, { ok: true });
+    let result = await sendViaResend(mail, plainFrom, request.tokenId);
+    if (result === "token-used") return json(409, { error: "stale" });
+    if (result === "failed" && (await sendViaSmtp(mail))) result = "sent";
+    if (result === "failed") return json(500, { error: "Failed to send email" });
+    limits.remember(request);
+    // `review` keeps a marked letter out of the Google Ads conversions; the person sees the same thanks.
+    return json(200, flag ? { ok: true, review: true } : { ok: true });
   } catch (err) {
     console.error("Email send error:", err);
     return json(500, { error: "Failed to send email" });

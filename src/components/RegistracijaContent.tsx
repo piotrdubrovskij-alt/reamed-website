@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Phone, ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { track } from "@/lib/analytics";
-import { contactError, useContactGuard, type ContactError } from "@/components/contact/useContactGuard";
+import { contactError, isFlagged, useContactGuard, type ContactError } from "@/components/contact/useContactGuard";
 
 const content = {
   lt: {
@@ -115,7 +115,7 @@ export default function RegistracijaContent() {
   const [sendState, setSendState] = useState<SendState>("idle");
   const [errors, setErrors] = useState<Partial<Record<keyof typeof emptyFields, boolean>>>({});
   const [failure, setFailure] = useState<ContactError>("other");
-  const { guardFields, trapField } = useContactGuard();
+  const { send, trapField } = useContactGuard();
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -140,11 +140,8 @@ export default function RegistracijaContent() {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 15000);
     try {
-      const res = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        signal: controller.signal,
-        body: JSON.stringify({
+      const res = await send(
+        {
           name: fields.name,
           contactDetail,
           contact: contactPref,
@@ -153,13 +150,13 @@ export default function RegistracijaContent() {
           time: fields.time,
           message: fields.message,
           lang,
-          ...(await guardFields()),
-        }),
-      });
+        },
+        controller.signal,
+      );
       clearTimeout(timer);
       if (res.ok) {
         setSendState("success");
-        track("generate_lead", { form_name: "registracija" });
+        if (!(await isFlagged(res))) track("generate_lead", { form_name: "registracija" });
         return;
       }
       const why = await contactError(res);
