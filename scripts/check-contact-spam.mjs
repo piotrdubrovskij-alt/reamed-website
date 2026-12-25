@@ -3,7 +3,7 @@
 // Run: node scripts/check-contact-spam.mjs   (Node 22.18+ reads the .ts files directly)
 import assert from "node:assert/strict";
 import { SPAM_THRESHOLD, spamVerdict } from "../src/lib/contact/spam.ts";
-import { displayName, fromWithName, flaggedLetter, letterSubject, letterText } from "../src/lib/contact/letter.ts";
+import { displayName, fromWithName, flaggedLetter, letterSubject, letterText, withoutLinks } from "../src/lib/contact/letter.ts";
 import { ContactLimits, FLAGGED_PER_DAY, LETTERS_PER_DAY, PER_CONTACT } from "../src/lib/contact/limits.ts";
 import { flagReason, isLithuanianPhone } from "../src/lib/contact/triage.ts";
 
@@ -138,7 +138,16 @@ for (const p of ["+44 7700 900123", "+48 600 000 000", "+371 20000000", ""]) ass
 // The marked letter: subject, explained, links dead, the person's words kept.
 const note = flaggedLetter({ subject: "Klausimas iš svetainės — Eva", text: "See http://x.example/a and wa.me/44\n" }, "contact-only");
 assert.ok(note.subject.startsWith("[Įtartina] "));
-assert.ok(note.text.includes("hxxp://x.example/a and wa[.]me/44") && !/https?:\/\//.test(note.text));
+assert.ok(note.text.includes("hxxp://x[.]example/a and wa[.]me/44") && !/https?:\/\//.test(note.text));
+
+for (const link of [
+  "http://example.com/a", "HTTPS://Example.com", "www.example.com", "example.com/offer", "telegram.me/x", "t.me/x",
+  "пример.рф", "ftp://example.com", "sub.shop.example.co.uk/p?x=1", "xn--e1afmkfd.xn--p1ai", "a@example.com", "http://203.0.113.5/x",
+]) {
+  const dead = withoutLinks(`see ${link} now`);
+  assert.ok(!/(?:https?|ftp):\/\/|[\p{L}\p{N}]\.\p{L}{2,}/iu.test(dead), `still a link: ${dead}`);
+}
+assert.equal(withoutLinks("Tel. +370 600 00000. Kaina 60.50 €."), "Tel. +370 600 00000. Kaina 60.50 €.");
 
 // Limits: one letter a token, repeats marked, suspicious ones cannot take all the places.
 const long = "I saw your page and would like to know about treatment for my knee.";

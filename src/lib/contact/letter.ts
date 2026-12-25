@@ -111,11 +111,24 @@ const flagWhy: Record<FlagReason, string> = {
 };
 
 /**
+ * Mail programs make a link of "http://…" and also of a bare "example.com/offer" or "пример.рф". Every address gets
+ * brackets, "example[.]com": still readable, no longer a link. The sender's e-mail loses its link too; «Atsakyti» uses
+ * Reply-To, so an answer still goes to them. Our own line «Forma: reamed.lt/…» is in brackets as well, harmlessly.
+ */
+export function withoutLinks(text: string): string {
+  return text
+    .normalize("NFKC")
+    .replace(/http(s?):\/\//gi, "hxxp$1://")
+    .replace(/(?<!hxxps?):\/\//gi, "[:]//")
+    .replace(/(?<=[\p{L}\p{N}_-])\.(?=(?:[\p{L}\p{N}-]+\.)*(?:\p{L}{2,}|xn--[a-z0-9-]+)(?![\p{L}\p{N}]))/gu, "[.]");
+}
+
+/**
  * The same letter marked as suspicious (Piotr 25.12.2026): «[Įtartina]» in front of the subject, the reason on top, and
  * links that cannot be clicked by accident. Always in Lithuanian, it is a note to the clinic.
  */
 export function flaggedLetter(letter: { subject: string; text: string }, reason: FlagReason): { subject: string; text: string } {
-  const text = letter.text.replace(/http(s?):\/\//gi, "hxxp$1://").replace(/\b(www|wa|t)\.(?=[a-z])/gi, "$1[.]");
+  const text = withoutLinks(letter.text);
   return {
     subject: `[Įtartina] ${letter.subject}`,
     text:
