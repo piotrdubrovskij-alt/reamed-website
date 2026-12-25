@@ -20,7 +20,7 @@ import {
   ReviewsSection,
   SourcesSection,
   TeamSection,
-  WarningSection,
+  UrgentSection,
   dot,
   h2,
   prose,
@@ -228,8 +228,8 @@ export default function ConditionPageContent({
         </section>
       )}
 
-      {/* Red flags */}
-      <WarningSection
+      {/* Red flags, one row that opens (Piotr, 25.12.2026) */}
+      <UrgentSection
         id="skubu-h"
         title="Kada reikalingas skubesnis įvertinimas?"
         note={
