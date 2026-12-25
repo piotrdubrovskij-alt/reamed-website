@@ -1,15 +1,15 @@
 /**
- * Second look at a request that passed spam.ts: does it go to the clinic's inbox or to the quarantine label?
+ * Second look at a request that passed spam.ts: does the clinic's letter get the mark «Įtartina»?
  * (Piotr 25.12.2026.)
  *
  * What arrived in December 2026 reads like a person: "If I don't reply, please message me on WhatsApp", with a foreign
  * number and nothing else. The aim is to make the clinic write to that number. Neither the messenger, nor the foreign
  * number, nor the language says anything by itself, patients have all three. What gives these letters away is that
  * they ask to be contacted and never say what about. So the rule is about what is missing: a request to write back
- * in a messenger is held only when the letter has no word about treatment, a visit, a price, a time or the clinic.
+ * in a messenger is marked only when the letter has no word about treatment, a visit, a price, a time or the clinic.
  *
- * Nothing is thrown away here: a held request is delivered to the same mailbox under another address (route.ts), so
- * the rule can be stricter than the refusals in spam.ts. Pure functions; `node scripts/check-contact-spam.mjs`.
+ * Nothing is thrown away or put aside: a marked request arrives in the same inbox (Piotr did not want a separate folder
+ * where letters get lost), so the rule can be stricter than the refusals in spam.ts. Pure functions; `node scripts/check-contact-spam.mjs`.
  */
 
 export type TriageInput = {
@@ -20,7 +20,7 @@ export type TriageInput = {
   time: string;
 };
 
-export type HoldReason = "contact-only" | "advert" | "link" | "repeat" | "limit";
+export type FlagReason = "contact-only" | "advert" | "link" | "repeat";
 
 const CYRILLIC_LOOKALIKES: Record<string, string> = {
   а: "a", в: "b", с: "c", е: "e", н: "h", к: "k", м: "m", о: "o", р: "p", т: "t", х: "x", у: "y", і: "i",
@@ -116,8 +116,8 @@ function asksSomething(text: string): boolean {
   });
 }
 
-/** null: straight to the inbox. Otherwise why the request is held for a person to look at. */
-export function holdReason(input: TriageInput): Exclude<HoldReason, "repeat" | "limit"> | null {
+/** null: an ordinary request. Otherwise why its letter is marked. */
+export function flagReason(input: TriageInput): Exclude<FlagReason, "repeat"> | null {
   const text = normalize(input.message);
   if (ADVERT.test(text)) return "advert";
 

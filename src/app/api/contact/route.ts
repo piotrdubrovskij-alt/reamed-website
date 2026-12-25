@@ -4,9 +4,9 @@ import nodemailer from "nodemailer";
 import { Resend } from "resend";
 import { SPAM_THRESHOLD, spamVerdict } from "@/lib/contact/spam";
 import { checkFormToken, formTokenId, issueFormToken } from "@/lib/contact/token";
-import { fromWithName, heldLetter, letterSubject, letterText, oneLine } from "@/lib/contact/letter";
+import { fromWithName, flaggedLetter, letterSubject, letterText, oneLine } from "@/lib/contact/letter";
 import { ContactLimits } from "@/lib/contact/limits";
-import { holdReason, type HoldReason } from "@/lib/contact/triage";
+import { flagReason, type FlagReason } from "@/lib/contact/triage";
 
 // The site's two forms: the question on /kontaktai (kind "question") and the request on /registracija.
 // Since 30.11.2026 (Piotr): the clinic gets a plain-text letter under the person's name with Reply-To set to them,
@@ -14,12 +14,9 @@ import { holdReason, type HoldReason } from "@/lib/contact/triage";
 // takes mail (src/lib/contact/*). Refusals are visible to the sender with the clinic's phone: a real person who
 // trips a rule can still call.
 // Since 25.12.2026 (Piotr): a request that reads like a person but says nothing about the clinic (triage.ts) is not
-// refused and not put in the inbox: it goes to QUARANTINE, where he can look at it. The sender sees the usual thanks.
+// refused: its letter arrives in the inbox marked «[Įtartina]». The sender sees the usual thanks.
 
 const RECIPIENT = "reamedklinika@gmail.com";
-// The same mailbox: Gmail delivers name+anything to name. A filter on this address puts the letters under the label
-// «Karantinas» past the inbox; without the filter they arrive in the inbox with [Karantinas] in the subject.
-const QUARANTINE = "reamedklinika+karantinas@gmail.com";
 // reamed.lt is verified in the clinic's Resend account (reamedklinika, region Ireland, 02.11.2026: DKIM resend._domainkey,
 // Return-Path send.reamed.lt, DMARC since 24.11.2026), the same account as this site's key. Letters from it pass
 // SPF/DKIM/DMARC; Resend's test sender onboarding@resend.dev landed in spam and stays only as the last resort
@@ -142,7 +139,7 @@ async function readBody(req: NextRequest): Promise<string | null> {
 
 const limits = new ContactLimits();
 
-type Mail = { to: string; name: string; from: string; replyTo: string; subject: string; text: string };
+type Mail = { name: string; from: string; replyTo: string; subject: string; text: string };
 type SendResult = "sent" | "failed" | "token-used";
 
 async function sendViaResend(mail: Mail, plainFrom: string, tokenId: string): Promise<SendResult> {
@@ -152,7 +149,7 @@ async function sendViaResend(mail: Mail, plainFrom: string, tokenId: string): Pr
   // another letter with the same token is refused.
   const send = (from: string, i: number) =>
     resend.emails.send(
-      { from, to: mail.to, replyTo: mail.replyTo, subject: mail.subject, text: mail.text },
+      { from, to: RECIPIENT, replyTo: mail.replyTo, subject: mail.subject, text: mail.text },
       { idempotencyKey: `contact/${tokenId}/${i}` },
     );
 
@@ -183,7 +180,7 @@ async function sendViaSmtp(mail: Mail): Promise<boolean> {
   try {
     await transporter.sendMail({
       from: fromWithName(mail.name, `<${process.env.SMTP_USER}>`),
-      to: mail.to,
+      to: RECIPIENT,
       replyTo: mail.replyTo,
       subject: mail.subject,
       text: mail.text,
@@ -257,15 +254,13 @@ export async function POST(req: NextRequest) {
   if (use === "same") return json(200, { ok: true });
   if (use === "other") return json(409, { error: "stale" });
 
-  let held: HoldReason | null = holdReason(request) ?? (limits.isRepeat(request) ? "repeat" : null);
-  const box = limits.reserve(held ? "held" : "inbox");
-  if (!box) {
+  const flag: FlagReason | null = flagReason(request) ?? (limits.isRepeat(request) ? "repeat" : null);
+  if (!limits.reserve(flag !== null)) {
     // Never thanks for a letter that did not leave: the form shows the clinic's phone.
-    console.warn("Contact form: the day's letter limit is reached");
+    console.warn("Contact form: the day's letter limit is reached", flag ?? "");
     return json(429, { error: "Too many requests. Please try again later." });
   }
-  if (box === "held" && !held) held = "limit";
-  if (held) console.warn("Contact form request held:", held);
+  if (flag) console.warn("Contact form request marked:", flag);
 
   const kind = isQuestion ? "question" : "booking";
   const plainFrom = siteFrom();
@@ -274,11 +269,10 @@ export async function POST(req: NextRequest) {
     text: letterText({ kind, lang, name, email, phone, message, time, contact }),
   };
   const mail: Mail = {
-    to: held ? QUARANTINE : RECIPIENT,
     name,
     from: fromWithName(name, plainFrom),
     replyTo: email,
-    ...(held ? heldLetter(letter, held) : letter),
+    ...(flag ? flaggedLetter(letter, flag) : letter),
   };
 
   try {
@@ -287,8 +281,8 @@ export async function POST(req: NextRequest) {
     if (result === "failed" && (await sendViaSmtp(mail))) result = "sent";
     if (result === "failed") return json(500, { error: "Failed to send email" });
     limits.remember(request);
-    // `review` keeps a held letter out of the Google Ads conversions; the person sees the same thanks.
-    return json(200, held ? { ok: true, review: true } : { ok: true });
+    // `review` keeps a marked letter out of the Google Ads conversions; the person sees the same thanks.
+    return json(200, flag ? { ok: true, review: true } : { ok: true });
   } catch (err) {
     console.error("Email send error:", err);
     return json(500, { error: "Failed to send email" });

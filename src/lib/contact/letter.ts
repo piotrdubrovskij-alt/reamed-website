@@ -8,7 +8,7 @@
  * would fail SPF/DMARC and land in spam or be refused.
  */
 
-import type { HoldReason } from "./triage";
+import type { FlagReason } from "./triage";
 
 export type LetterInput = {
   kind: "question" | "booking";
@@ -103,25 +103,23 @@ export function letterText(input: LetterInput): string {
   return `${parts.filter(Boolean).join("\n\n")}\n\n-- \n${signature.join("\n")}\n`;
 }
 
-const heldWhy: Record<HoldReason, string> = {
+const flagWhy: Record<FlagReason, string> = {
   "contact-only": "prašoma parašyti ar paskambinti, bet nieko nepasakyta apie vizitą, gydymą ar kainą",
   advert: "panašu į reklamą",
   link: "yra nuoroda, bet nieko apie vizitą ar gydymą",
   repeat: "toks pats tekstas jau atėjo iš kito adreso arba šiandien iš šio žmogaus gauta daug laiškų",
-  limit: "per trumpą laiką iš svetainės atėjo neįprastai daug užklausų",
 };
 
 /**
- * The same letter for the quarantine label (Piotr 25.12.2026): says why it was held, and its links cannot be clicked
- * by accident. Always in Lithuanian, it is a note to the clinic. The subject starts with [Karantinas], so it is
- * recognised even where the mailbox has no filter.
+ * The same letter marked as suspicious (Piotr 25.12.2026): «[Įtartina]» in front of the subject, the reason on top, and
+ * links that cannot be clicked by accident. Always in Lithuanian, it is a note to the clinic.
  */
-export function heldLetter(letter: { subject: string; text: string }, reason: HoldReason): { subject: string; text: string } {
+export function flaggedLetter(letter: { subject: string; text: string }, reason: FlagReason): { subject: string; text: string } {
   const text = letter.text.replace(/http(s?):\/\//gi, "hxxp$1://").replace(/\b(www|wa|t)\.(?=[a-z])/gi, "$1[.]");
   return {
-    subject: `[Karantinas] ${letter.subject}`,
+    subject: `[Įtartina] ${letter.subject}`,
     text:
-      `Svetainės apsauga sulaikė šią užklausą: ${heldWhy[reason]}.\n` +
+      `Svetainės apsauga pažymėjo šią užklausą kaip įtartiną: ${flagWhy[reason]}.\n` +
       `Jei tai tikras pacientas, atsakykite į šį laišką kaip įprasta. Jei ne, neatsakykite ir nerašykite nurodytu numeriu.\n\n` +
       `----------\n\n${text}`,
   };

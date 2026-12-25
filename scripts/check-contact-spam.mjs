@@ -3,9 +3,9 @@
 // Run: node scripts/check-contact-spam.mjs   (Node 22.18+ reads the .ts files directly)
 import assert from "node:assert/strict";
 import { SPAM_THRESHOLD, spamVerdict } from "../src/lib/contact/spam.ts";
-import { displayName, fromWithName, heldLetter, letterSubject, letterText } from "../src/lib/contact/letter.ts";
-import { ContactLimits, HELD_PER_DAY, INBOX_PER_HOUR, PER_CONTACT } from "../src/lib/contact/limits.ts";
-import { holdReason, isLithuanianPhone } from "../src/lib/contact/triage.ts";
+import { displayName, fromWithName, flaggedLetter, letterSubject, letterText } from "../src/lib/contact/letter.ts";
+import { ContactLimits, FLAGGED_PER_DAY, LETTERS_PER_DAY, PER_CONTACT } from "../src/lib/contact/limits.ts";
+import { flagReason, isLithuanianPhone } from "../src/lib/contact/triage.ts";
 
 const spam = [
   { name: "HdIntObJdHIBbdJE", email: "o.teze.r.adu.d08@gmail.com", message: "NZeXbwNBxqrnoroW" },
@@ -72,10 +72,10 @@ assert.ok(
 
 
 // ---------------------------------------------------------------------------
-// Quarantine (triage.ts, Piotr 25.12.2026). The first five are the letters of 11–25 December 2026 by their wording;
+// The mark «Įtartina» (triage.ts, Piotr 25.12.2026). The first five are the letters of 11–25 December 2026 by their wording;
 // names, addresses and numbers are invented.
 // ---------------------------------------------------------------------------
-const held = [
+const flagged = [
   { name: "Anna", email: "anna.k@example.com", phone: "+44 7700 900123", message: "I might not answer, if anything, write to me on WhatsApp" },
   { name: "Mila", email: "anna.k@example.com", phone: "+44 7700 900456", message: "If I don't reply, please send a message via WhatsApp" },
   { name: "Ольга", email: "olga@example.com", phone: "+7 900 000 00 00", message: "напишите мне в Ватсапп" },
@@ -103,7 +103,7 @@ const held = [
 ];
 
 const delivered = [
-  // Foreign numbers, messengers, three languages: with a word about why they write, they go straight to the inbox.
+  // Foreign numbers, messengers, three languages: with a word about why they write, no mark.
   { name: "John", phone: "+44 7700 900123", message: "Hi, I'd like to book an appointment for lower back pain. I might not answer, please write on WhatsApp." },
   { name: "Kate", phone: "+1 202 555 0123", message: "How much is the first visit? WhatsApp is best for me" },
   { name: "Tom", phone: "+49 1512 0000000", message: "ACL surgery three weeks ago, can I start with you? If you can't reach me by phone, message me on MAX or WhatsApp" },
@@ -128,19 +128,19 @@ const delivered = [
   { name: "Ann", phone: "", message: "Where can I leave the car? I found www.reamed.lt/kontaktai but no answer there" },
 ];
 
-const triage = (r) => holdReason({ email: "a@example.com", phone: "", time: "", ...r });
-for (const r of held) assert.ok(triage(r), `should be held: ${JSON.stringify(r)}`);
-for (const r of [...delivered, ...people]) assert.equal(triage(r), null, `should reach the inbox: ${JSON.stringify(r)}`);
+const triage = (r) => flagReason({ email: "a@example.com", phone: "", time: "", ...r });
+for (const r of flagged) assert.ok(triage(r), `should be marked: ${JSON.stringify(r)}`);
+for (const r of [...delivered, ...people]) assert.equal(triage(r), null, `should not be marked: ${JSON.stringify(r)}`);
 
 for (const p of ["+370 600 00000", "00370 600 00000", "8 600 00000", "0600 00000", "60000000"]) assert.ok(isLithuanianPhone(p), p);
 for (const p of ["+44 7700 900123", "+48 600 000 000", "+371 20000000", ""]) assert.ok(!isLithuanianPhone(p), p);
 
-// The held letter: marked, explained, links dead, the person's words kept.
-const note = heldLetter({ subject: "Klausimas iš svetainės — Eva", text: "See http://x.example/a and wa.me/44\n" }, "contact-only");
-assert.ok(note.subject.startsWith("[Karantinas] "));
+// The marked letter: subject, explained, links dead, the person's words kept.
+const note = flaggedLetter({ subject: "Klausimas iš svetainės — Eva", text: "See http://x.example/a and wa.me/44\n" }, "contact-only");
+assert.ok(note.subject.startsWith("[Įtartina] "));
 assert.ok(note.text.includes("hxxp://x.example/a and wa[.]me/44") && !/https?:\/\//.test(note.text));
 
-// Limits: one letter a token, repeats held, a flood ends in the quarantine and then stops.
+// Limits: one letter a token, repeats marked, suspicious ones cannot take all the places.
 const long = "I saw your page and would like to know about treatment for my knee.";
 const one = { tokenId: "t1", name: "A", email: "a@example.com", phone: "", message: long, time: "" };
 const now = 1_800_000_000_000;
@@ -155,12 +155,12 @@ assert.ok(!l.isRepeat({ ...one, email: "b@example.com" }, now + 25 * 3600_000), 
 for (let i = 1; i < PER_CONTACT; i++) l.remember({ ...one, message: `m${i}` }, now);
 assert.ok(l.isRepeat({ ...one, message: "one more" }, now));
 l = new ContactLimits();
-const boxes = Array.from({ length: INBOX_PER_HOUR + HELD_PER_DAY + 1 }, () => l.reserve("inbox", now));
-assert.equal(boxes.filter((b) => b === "inbox").length, INBOX_PER_HOUR);
-assert.equal(boxes.filter((b) => b === "held").length, HELD_PER_DAY);
-assert.equal(boxes.at(-1), null);
-assert.equal(l.reserve("inbox", now + 2 * 3600_000), "inbox");
+const took = (n, mark) => Array.from({ length: n }, () => l.reserve(mark, now)).filter(Boolean).length;
+assert.equal(took(50, true), FLAGGED_PER_DAY);
+assert.equal(took(50, false), LETTERS_PER_DAY - FLAGGED_PER_DAY, "real requests keep their places");
+assert.equal(l.reserve(false, now), false);
+assert.equal(l.reserve(false, now + 25 * 3600_000), true);
 
 console.log(
-  `ok: ${spam.length} spam refused, ${held.length} held, ${delivered.length + people.length} requests reach the inbox, limits and letter format as expected`,
+  `ok: ${spam.length} spam refused, ${flagged.length} marked, ${delivered.length + people.length} requests arrive unmarked, limits and letter format as expected`,
 );

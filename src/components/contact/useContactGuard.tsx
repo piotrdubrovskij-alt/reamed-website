@@ -94,8 +94,8 @@ export async function contactError(res: Response): Promise<ContactError> {
   return "other";
 }
 
-/** A letter held for review is not counted as a request in the statistics. */
-export async function isHeld(res: Response): Promise<boolean> {
+/** A letter marked as suspicious is not counted as a request in the statistics. */
+export async function isFlagged(res: Response): Promise<boolean> {
   try {
     return ((await res.json()) as { review?: boolean }).review === true;
   } catch {

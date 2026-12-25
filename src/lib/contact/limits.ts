@@ -9,13 +9,13 @@ import { createHash } from "node:crypto";
  * Only hashes are kept, for a day.
  */
 
-const HOUR = 60 * 60 * 1000;
-const DAY = 24 * HOUR;
+const DAY = 24 * 60 * 60 * 1000;
 
-export const INBOX_PER_HOUR = 10;
-export const INBOX_PER_DAY = 30;
-export const HELD_PER_DAY = 20;
-/** Letters a day from one e-mail or phone; the next ones are held. */
+/** Letters a day from both forms (Piotr 25.12.2026); after that the form shows the clinic's phone. */
+export const LETTERS_PER_DAY = 30;
+/** Of them marked as suspicious at most: a flood of those must not take the places of real patients. */
+export const FLAGGED_PER_DAY = 10;
+/** Letters a day from one e-mail or phone; the next ones are marked. */
 export const PER_CONTACT = 3;
 
 const MAX_ENTRIES = 5000;
@@ -26,8 +26,7 @@ const squash = (value: string) => value.toLowerCase().replace(/[^\p{L}\p{N}]+/gu
 export type Sent = { tokenId: string; name: string; email: string; phone: string; message: string; time: string };
 
 export class ContactLimits {
-  private inbox: number[] = [];
-  private held: number[] = [];
+  private letters: { at: number; flagged: boolean }[] = [];
   private contacts = new Map<string, number[]>();
   private texts = new Map<string, { contact: string; at: number }>();
   private tokens = new Map<string, { content: string; at: number }>();
@@ -59,21 +58,13 @@ export class ContactLimits {
     return Boolean(seen && now - seen.at < DAY && seen.contact !== keys[0]);
   }
 
-  /** Takes a place in the day's budget: the wanted box, the quarantine when the inbox is full, or null when both are. */
-  reserve(wanted: "inbox" | "held", now = Date.now()): "inbox" | "held" | null {
-    this.inbox = this.inbox.filter((t) => now - t < DAY);
-    this.held = this.held.filter((t) => now - t < DAY);
-    if (
-      wanted === "inbox" &&
-      this.inbox.length < INBOX_PER_DAY &&
-      this.inbox.filter((t) => now - t < HOUR).length < INBOX_PER_HOUR
-    ) {
-      this.inbox.push(now);
-      return "inbox";
-    }
-    if (this.held.length >= HELD_PER_DAY) return null;
-    this.held.push(now);
-    return "held";
+  /** Takes a place in the day's budget; false when there is none left. */
+  reserve(flagged: boolean, now = Date.now()): boolean {
+    this.letters = this.letters.filter((l) => now - l.at < DAY);
+    if (this.letters.length >= LETTERS_PER_DAY) return false;
+    if (flagged && this.letters.filter((l) => l.flagged).length >= FLAGGED_PER_DAY) return false;
+    this.letters.push({ at: now, flagged });
+    return true;
   }
 
   /** After the letter has left. */

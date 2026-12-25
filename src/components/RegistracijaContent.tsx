@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Phone, ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { track } from "@/lib/analytics";
-import { contactError, isHeld, useContactGuard, type ContactError } from "@/components/contact/useContactGuard";
+import { contactError, isFlagged, useContactGuard, type ContactError } from "@/components/contact/useContactGuard";
 
 const content = {
   lt: {
@@ -156,7 +156,7 @@ export default function RegistracijaContent() {
       clearTimeout(timer);
       if (res.ok) {
         setSendState("success");
-        if (!(await isHeld(res))) track("generate_lead", { form_name: "registracija" });
+        if (!(await isFlagged(res))) track("generate_lead", { form_name: "registracija" });
         return;
       }
       const why = await contactError(res);

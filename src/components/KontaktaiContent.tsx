@@ -9,7 +9,7 @@ import ContactDetails from "@/components/ContactDetails";
 import { Dots, FaqSection, dot, twoCols } from "@/components/g/PageBlocks";
 import { FAQ, faqTitle } from "@/content/faq/practical";
 import { track } from "@/lib/analytics";
-import { contactError, isHeld, useContactGuard, type ContactError } from "@/components/contact/useContactGuard";
+import { contactError, isFlagged, useContactGuard, type ContactError } from "@/components/contact/useContactGuard";
 
 // /kontaktai in the G layout (Piotr, 14.11.2026): the page opens with the same graphite list as the footer, then how to
 // find the door (two photos, map, parking, bus), four lines before the first visit and a question form that answers by
@@ -198,7 +198,7 @@ export default function KontaktaiContent() {
       );
       if (res.ok) {
         setState("success");
-        if (!(await isHeld(res))) track("generate_lead", { form_name: "kontaktai_klausimas" });
+        if (!(await isFlagged(res))) track("generate_lead", { form_name: "kontaktai_klausimas" });
         return;
       }
       const why = await contactError(res);
