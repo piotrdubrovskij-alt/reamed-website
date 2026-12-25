@@ -4,7 +4,7 @@ import Image from "next/image";
 import type { ProcedurePhoto } from "@/lib/procedure-photos";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArrowDown, ChevronDown, Phone } from "lucide-react";
+import { ArrowDown, ChevronDown, Phone, TriangleAlert } from "lucide-react";
 import { sourceHref, type Source } from "@/content/conditions/types";
 import type { Review, SpecialistSlug } from "@/data/reviews";
 import { GOOGLE_REVIEWS } from "@/data/reviews";
@@ -163,7 +163,40 @@ export function ArchPhoto({ photo }: { photo: ProcedurePhoto }) {
   );
 }
 
-/** Red flags or "when it does not fit": dark dots on the darker ground. */
+/** A long block folded into one row (Piotr, 25.12.2026): the row is the section's heading, a press opens the rest.
+ *  <details> works without script, and the folded text stays in the HTML for search. */
+function Disclosure({ id, title, icon, band, children }: { id: string; title: string; icon?: ReactNode; band: "bg-paper" | "bg-ground"; children: ReactNode }) {
+  return (
+    <details className={`group rounded-[24px] ${band} px-6 desk:px-8`}>
+      <summary className="flex items-center justify-between gap-4 min-h-16 py-3 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+        <span className="flex items-center gap-3">
+          {icon}
+          <h2 id={id} className="text-body desk:text-lead font-medium">
+            {title}
+          </h2>
+        </span>
+        <ChevronDown size={20} aria-hidden="true" className="shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none" />
+      </summary>
+      <div className="pt-3 pb-8">{children}</div>
+    </details>
+  );
+}
+
+/** Red flags on the problem pages: one row, the signs and where to go open under it. */
+export function UrgentSection({ id, title, note, items }: { id: string; title: string; note: string; items: string[] }) {
+  return (
+    <section aria-labelledby={id} className="bg-ground-hover py-8 desk:py-10">
+      <div className="wrap">
+        <Disclosure id={id} title={title} band="bg-paper" icon={<TriangleAlert size={20} aria-hidden="true" className="shrink-0" />}>
+          {note && <p className={`mb-6 ${prose}`}>{note}</p>}
+          <Dots items={items} dark />
+        </Disclosure>
+      </div>
+    </section>
+  );
+}
+
+/** "When it does not fit" on the service pages: dark dots on the darker ground. */
 export function WarningSection({ id, title, note, items }: { id: string; title: string; note: string; items: string[] }) {
   return (
     <section aria-labelledby={id} className="bg-ground-hover py-16 desk:py-24">
@@ -344,7 +377,7 @@ export function ReviewsSection({ reviews }: { reviews: Review[] }) {
   );
 }
 
-/** Sources (DOI, or the page link when there is none), the reviewer (only once a specialist has approved the text), related pages. */
+/** Sources folded into one row (DOI, or the page link when there is none), the reviewer (only once a specialist has approved the text), related pages. */
 export function SourcesSection({
   sources,
   reviewed,
@@ -360,23 +393,9 @@ export function SourcesSection({
   const reviewer = reviewed ? getSpecialistBySlug(reviewed.by) : undefined;
   return (
     <section aria-labelledby="saltiniai-h" className="bg-paper py-16 desk:py-20">
-      <div className={`wrap ${twoCols}`}>
-        <div>
-          <h2 id="saltiniai-h" className="text-h3-m desk:text-h3">
-            Šaltiniai
-          </h2>
-          {reviewer && reviewed && (
-            <p className="mt-4 text-small text-graphite">
-              Peržiūrėjo{" "}
-              <Link href={`/specialistai/${reviewer.slug}`} className="link-action text-ink">
-                {reviewer.name}
-              </Link>
-              , {reviewer.role.toLowerCase()}, {reviewed.date}
-            </p>
-          )}
-        </div>
-        <div className="flex flex-col gap-10">
-          <ol className="flex flex-col gap-3 text-small list-decimal pl-5 marker:text-graphite">
+      <div className="wrap">
+        <Disclosure id="saltiniai-h" title="Šaltiniai" band="bg-ground">
+          <ol className="flex flex-col gap-3 max-w-[760px] text-small list-decimal pl-5 marker:text-graphite">
             {sources.map((s) => (
               <li key={sourceHref(s)}>
                 {s.authors} {s.title}
@@ -403,35 +422,48 @@ export function SourcesSection({
               </li>
             ))}
           </ol>
-          {neighbours.length > 0 && (
-            <div>
-              <h2 className="text-body font-medium">Kitos šio skyriaus temos</h2>
-              <ul className="mt-2 flex flex-wrap gap-x-7 gap-y-1">
-                {neighbours.map((r) => (
-                  <li key={r.href}>
-                    <Link href={r.href} className="link-action inline-flex items-center min-h-11 text-body">
-                      {r.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-          {related.length > 0 && (
-            <div>
-              <h2 className="text-body font-medium">Susiję puslapiai</h2>
-              <ul className="mt-2 flex flex-wrap gap-x-7 gap-y-1">
-                {related.map((r) => (
-                  <li key={r.href}>
-                    <Link href={r.href} className="link-action inline-flex items-center min-h-11 text-body">
-                      {r.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </div>
+        </Disclosure>
+        {reviewer && reviewed && (
+          <p className="mt-4 text-small text-graphite">
+            Peržiūrėjo{" "}
+            <Link href={`/specialistai/${reviewer.slug}`} className="link-action text-ink">
+              {reviewer.name}
+            </Link>
+            , {reviewer.role.toLowerCase()}, {reviewed.date}
+          </p>
+        )}
+        {(neighbours.length > 0 || related.length > 0) && (
+          <div className="mt-10 flex flex-col gap-10">
+            {neighbours.length > 0 && (
+              <div>
+                <h2 className="text-body font-medium">Kitos šio skyriaus temos</h2>
+                <ul className="mt-2 flex flex-wrap gap-x-7 gap-y-1">
+                  {neighbours.map((r) => (
+                    <li key={r.href}>
+                      <Link href={r.href} className="link-action inline-flex items-center min-h-11 text-body">
+                        {r.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {related.length > 0 && (
+              <div>
+                <h2 className="text-body font-medium">Susiję puslapiai</h2>
+                <ul className="mt-2 flex flex-wrap gap-x-7 gap-y-1">
+                  {related.map((r) => (
+                    <li key={r.href}>
+                      <Link href={r.href} className="link-action inline-flex items-center min-h-11 text-body">
+                        {r.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </section>
   );
