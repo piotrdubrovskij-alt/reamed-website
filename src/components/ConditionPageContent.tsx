@@ -188,7 +188,7 @@ export default function ConditionPageContent({
             </h2>
             <p className="mt-6 text-small text-graphite max-w-[36ch]">
               Pirmasis vizitas: {FIRST_VISIT.name.lt.toLowerCase()},{" "}
-              {FIRST_VISIT.duration}, {formatPrice(FIRST_VISIT.price, "lt")}.{" "}
+              {FIRST_VISIT.duration.lt}, {formatPrice(FIRST_VISIT.price, "lt")}.{" "}
               <Link href="/kainos" className="link-action">
                 Visos kainos
               </Link>

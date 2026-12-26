@@ -12,9 +12,9 @@ export function packEur(id: PriceId, count: 5 | 10): string {
   return formatPrice(pack.unit, "lt");
 }
 
-/** "60 min" */
+/** "iki 60 min" */
 export function minutes(id: PriceId): string {
-  const d = getPricedService(id).duration;
+  const d = getPricedService(id).duration?.lt;
   if (!d) throw new Error(`prices.ts: «${id}» has no duration`);
   return d;
 }

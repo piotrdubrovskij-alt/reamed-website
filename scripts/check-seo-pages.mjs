@@ -202,7 +202,7 @@ for (const [path, lang] of [["/kainos", "lt"], ["/paslaugos/kineziterapija", "lt
   if (!text.includes("https://reamed.lt/rezervacija")) errors.push("no https://reamed.lt/rezervacija");
   if (text.includes("/registracija")) errors.push("still names /registracija");
   for (const s of [getPricedService("pirmasis-vizitas"), getPricedService("kineziterapija"), specialistVisit.service]) {
-    const want = `${s.duration}, ${formatPrice(s.price, "lt")}`;
+    const want = `${s.duration.lt}, ${formatPrice(s.price, "lt")}`;
     if (!text.includes(want) || !text.includes(s.id === "piotr" ? s.name.lt : "")) errors.push(`no «${want}» (${s.id})`);
   }
   console.log(`${errors.length ? "FAIL" : "ok  "} /llms.txt booking address and prices${errors.length ? "  → " + errors.join("; ") : ""}`);

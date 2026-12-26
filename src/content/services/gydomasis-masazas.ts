@@ -8,7 +8,7 @@ export const gydomasisMasazas: ServicePage = {
   navTitle: "Gydomasis masažas",
   meta: {
     title: "Gydomasis masažas Vilniuje: nugaros, kaklo, sporto | ReaMed",
-    description: `Gydomasis masažas Vilniaus centre raumenų įtampai ir skausmui mažinti: 30 min. ${eur("masazas-30")}, 60 min. ${eur("masazas-60")}. Atlieka kineziterapeutai, prireikus deriname su pratimais.`,
+    description: `Gydomasis masažas Vilniuje raumenų įtampai ir skausmui: iki 30 min. ${eur("masazas-30")}, iki 60 min. ${eur("masazas-60")}. Atlieka kineziterapeutai, prireikus deriname su pratimais.`,
   },
   therapyName: "Gydomasis masažas",
   hero: {
@@ -49,7 +49,7 @@ export const gydomasisMasazas: ServicePage = {
       { title: "Derinimas su kineziterapija,", text: "kai problema kartojasi." },
     ],
     paragraphs: [
-      "Masažas trunka 30 arba 60 min. Pusvalandžio pakanka vienai sričiai, pavyzdžiui, kaklui ir pečiams; valanda tinka nugarai ir kojoms ar visam kūnui.",
+      "Masažas trunka iki 30 arba iki 60 min. Pusvalandžio pakanka vienai sričiai, pavyzdžiui, kaklui ir pečiams; valanda tinka nugarai ir kojoms ar visam kūnui.",
       "Tyrimuose masažas rimtų nepageidaujamų reiškinių nesukėlė. Dažniausias buvo laikinas skausmo padidėjimas.",
     ],
   },
@@ -78,7 +78,7 @@ export const gydomasisMasazas: ServicePage = {
     },
     {
       q: "Kiek kainuoja masažas?",
-      a: `30 min. masažas kainuoja ${eur("masazas-30")}, 60 min. ${eur("masazas-60")}. Perkant 5 ar 10 procedūrų paketą, viena procedūra pigesnė.`,
+      a: `Masažas iki 30 min. kainuoja ${eur("masazas-30")}, iki 60 min. ${eur("masazas-60")}. Perkant 5 ar 10 procedūrų paketą, viena procedūra pigesnė.`,
     },
     {
       q: "Kiek kartų reikia ateiti?",

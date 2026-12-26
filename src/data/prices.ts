@@ -32,8 +32,8 @@ export type PricedService = {
   name: Text;
   /** €. */
   price: number;
-  /** Same in both languages, e.g. "60 min". */
-  duration?: string;
+  /** The longest the visit can take, never an exact length (Piotr, 26.12.2026): "iki 60 min", as in the booking form. */
+  duration?: Text;
   note?: Text;
   packs?: Pack[];
 };
@@ -44,11 +44,13 @@ export type PriceGroup = {
   services: PricedService[];
 };
 
+const upTo = (min: number): Text => ({ lt: `iki ${min} min`, en: `up to ${min} min` });
+
 const firstVisit = {
   id: "pirmasis-vizitas",
   name: { lt: "Konsultacija, ištyrimas ir gydymo planas", en: "Consultation, assessment and treatment plan" },
   price: 80,
-  duration: "60 min",
+  duration: upTo(60),
 } satisfies PricedService;
 
 export const priceGroups: PriceGroup[] = [
@@ -65,7 +67,7 @@ export const priceGroups: PriceGroup[] = [
         id: "kineziterapija",
         name: { lt: "Kineziterapija", en: "Physiotherapy" },
         price: 70,
-        duration: "45 min",
+        duration: upTo(45),
         packs: [
           { count: 5, unit: 65, total: 325 },
           { count: 10, unit: 60, total: 600 },
@@ -75,7 +77,7 @@ export const priceGroups: PriceGroup[] = [
         id: "kompleksine",
         name: { lt: "Kompleksinė reabilitacija", en: "Combined rehabilitation" },
         price: 85,
-        duration: "60 min",
+        duration: upTo(60),
         note: {
           lt: "kineziterapija ir viena papildoma priemonė pagal indikacijas",
           en: "physiotherapy and one add-on procedure as indicated",
@@ -89,7 +91,7 @@ export const priceGroups: PriceGroup[] = [
         id: "kompleksine-isplestine",
         name: { lt: "Kompleksinė išplėstinė", en: "Combined extended" },
         price: 100,
-        duration: "75 min",
+        duration: upTo(75),
         note: {
           lt: "kineziterapija ir dvi papildomos priemonės pagal indikacijas",
           en: "physiotherapy and two add-on procedures as indicated",
@@ -109,7 +111,7 @@ export const priceGroups: PriceGroup[] = [
         id: "papildomas-modulis",
         name: { lt: "Papildomas modulis", en: "Add-on module" },
         price: 20,
-        duration: "15 min",
+        duration: upTo(15),
         note: {
           lt: "tik kartu su vizitu: fizioterapija, elektroterapija, ultragarsas, mobilizacija, masažas ar teipavimas",
           en: "only together with a visit: physiotherapy modalities, electrotherapy, ultrasound, mobilisation, massage or taping",
@@ -117,7 +119,7 @@ export const priceGroups: PriceGroup[] = [
       },
       {
         id: "masazas-30",
-        name: { lt: "Masažas, 30 min", en: "Massage, 30 min" },
+        name: { lt: "Masažas, iki 30 min", en: "Massage, up to 30 min" },
         price: 40,
         packs: [
           { count: 5, unit: 36, total: 180 },
@@ -126,7 +128,7 @@ export const priceGroups: PriceGroup[] = [
       },
       {
         id: "masazas-60",
-        name: { lt: "Masažas, 60 min", en: "Massage, 60 min" },
+        name: { lt: "Masažas, iki 60 min", en: "Massage, up to 60 min" },
         price: 65,
         packs: [
           { count: 5, unit: 58, total: 290 },
@@ -137,7 +139,7 @@ export const priceGroups: PriceGroup[] = [
         id: "fizioterapija",
         name: { lt: "Fizioterapija", en: "Physiotherapy modalities" },
         price: 20,
-        duration: "15–20 min",
+        duration: upTo(20),
         note: { lt: "pagal indikacijas", en: "as indicated" },
         packs: [
           { count: 5, unit: 18, total: 90 },
@@ -155,7 +157,7 @@ export const specialistVisit = {
     id: "piotr",
     name: { lt: "Individualus vizitas", en: "Individual visit" },
     price: 100,
-    duration: "60 min",
+    duration: upTo(60),
     note: {
       lt: "vizito pobūdis parenkamas pagal būklę, kaina nuo metodo nepriklauso",
       en: "the type of visit is chosen to suit the condition, the price does not depend on the method",
@@ -185,8 +187,8 @@ export function formatCount(count: Pack["count"], lang: Language): string {
   return `${count} ${count === 10 ? "kartų" : "kartai"}`;
 }
 
-/** Duration and note on one line: "60 min · kineziterapija ir …". */
+/** Duration and note on one line: "iki 60 min · kineziterapija ir …". */
 export function serviceMeta(service: PricedService, lang: Language): string | null {
-  const parts = [service.duration, service.note?.[lang]].filter(Boolean);
+  const parts = [service.duration?.[lang], service.note?.[lang]].filter(Boolean);
   return parts.length ? parts.join(" · ") : null;
 }

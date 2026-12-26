@@ -240,7 +240,7 @@ function VisitFacts({
           return (
             <li key={v.label}>
               <PriceRow
-                name={[v.label, priced.duration?.replace(" ", "\u00a0")]
+                name={[v.label, priced.duration?.lt.replaceAll(" ", "\u00a0")]
                   .filter(Boolean)
                   .join(", ")}
                 price={formatPrice(priced.price, "lt")}
@@ -271,7 +271,7 @@ function HeroNote({ hero }: { hero: ServicePage["hero"] }) {
         <ul className="flex flex-col gap-2.5">
           {hero.visitChoices.map((v) => {
             const priced = getPricedService(v.price);
-            const facts = [priced.duration, formatPrice(priced.price, "lt")].filter(Boolean).join(", ");
+            const facts = [priced.duration?.lt, formatPrice(priced.price, "lt")].filter(Boolean).join(", ");
             return (
               <li key={v.label} className={`${dot} before:bg-mint`}>
                 <span>
