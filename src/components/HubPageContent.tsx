@@ -167,7 +167,7 @@ export default function HubPageContent({ kind, children }: { kind: HubKind; chil
               {c.unsure}
             </h2>
             <p className="mt-3 max-w-[46ch]">
-              {c.firstVisit}: {FIRST_VISIT.duration}, {formatPrice(FIRST_VISIT.price, lang)}.
+              {c.firstVisit}: {FIRST_VISIT.duration[lang]}, {formatPrice(FIRST_VISIT.price, lang)}.
             </p>
           </div>
           <BookingLink scope={{ nearest: true }} className="btn btn-dark self-start desk:self-auto">

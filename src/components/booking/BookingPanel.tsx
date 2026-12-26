@@ -125,7 +125,7 @@ export function BookingStart({ scope, tone = "ground" }: { scope: BookingScope; 
   const price = formatPrice(FIRST_VISIT.price, lang);
   const own = !scope.team || scope.team.some((slug) => slug === specialistVisit.slug);
   const answers = [
-    ["first_visit", c.firstVisit, `${FIRST_VISIT.name[lang]}, ${FIRST_VISIT.duration}, ${own ? c.startFrom(price) : price}`],
+    ["first_visit", c.firstVisit, `${FIRST_VISIT.name[lang]}, ${FIRST_VISIT.duration[lang]}, ${own ? c.startFrom(price) : price}`],
     ["returning", c.returning, scope.service === "gydomasis-masazas" ? c.returningHint : c.startFollowUp],
   ] as const;
   return (

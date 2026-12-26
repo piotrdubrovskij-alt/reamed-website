@@ -77,7 +77,7 @@ export const skausmasNugarosApacioje: ConditionPage = {
     { q: "Ar reikia MRT?", a: "Dažniausiai ne. MRT reikalingas, kai yra skubaus įvertinimo požymių, silpnėja kojos ar svarstoma operacija." },
     {
       q: "Kokie pratimai geriausi?",
-      a: "Tie, kuriuos galite daryti reguliariai ir kurie neblogina simptomų. Pirmojo vizito metu parenkame 2–4 pratimus ir parodome, kaip didinti krūvį.",
+      a: "Tie, kuriuos galite daryti reguliariai ir kurie neblogina simptomų. Vizitų metu parenkame 2–4 pratimus ir parodome, kaip didinti krūvį.",
     },
     { q: "Ar reikia siuntimo?", a: "Ne. ReaMed yra privati klinika, registruojatės tiesiogiai." },
   ],
