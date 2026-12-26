@@ -15,7 +15,7 @@ const lt = {
   returning: "Ne, jau lankiausi",
   returningHint: "Kineziterapija ar masažas",
   firstVisitNote:
-    "Pirmo vizito metu specialistas įvertina jūsų būklę, sudaro planą ir pradeda gydymą. Procedūros registruojamos po konsultacijos.",
+    "Pirmo vizito metu specialistas įvertina jūsų būklę ir sudaro planą. Jei lieka laiko ir tai kliniškai tikslinga, pradeda gydymą. Procedūros registruojamos po konsultacijos.",
 
   specialist: "Specialistas",
   service: "Paslauga",
@@ -194,7 +194,7 @@ const en: typeof lt = {
   returning: "No, I have been before",
   returningHint: "Physiotherapy or massage",
   firstVisitNote:
-    "During the first visit the specialist assesses your condition, makes a plan and starts treatment. Procedures are booked after the consultation.",
+    "During the first visit the specialist assesses your condition and makes a plan. If time allows and it is clinically appropriate, treatment starts at the same visit. Procedures are booked after the consultation.",
 
   specialist: "Specialist",
   service: "Service",

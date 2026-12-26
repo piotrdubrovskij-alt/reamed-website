@@ -15,7 +15,7 @@ export const kineziterapija: ServicePage = {
     h1: "Kineziterapija Vilniuje",
     lead: "Kineziterapija yra gydymas judesiu: kineziterapeutas ištiria, kas sukelia skausmą ar riboja judesį, ir parenka pratimus, rankų technikas ir krūvį, kurie padeda atkurti funkciją. Tai pagrindinis nugaros, kaklo ir sąnarių skausmo gydymo būdas, taip pat reabilitacija po traumų ir operacijų. ReaMed yra privati klinika Vilniaus centre: siuntimo nereikia, eilių nėra.",
     firstVisit:
-      "Per pirmąjį vizitą įvertiname, kas riboja judesį ar sukelia skausmą, sudarome gydymo planą ir kartu atliekame pirmuosius pratimus.",
+      "Per pirmąjį vizitą įvertiname, kas riboja judesį ar sukelia skausmą, ir sudarome gydymo planą. Jei lieka laiko ir tai kliniškai tikslinga, kartu atliekame pirmuosius pratimus.",
     visitChoices: [
       {
         label: "Pirmasis vizitas",
@@ -65,7 +65,7 @@ export const kineziterapija: ServicePage = {
     { lead: "Pirmiausia išklausome:", text: "kada prasidėjo, kas didina ir mažina skausmą, ko norite vėl galėti daryti." },
     { lead: "Tada ištiriame:", text: "judesius, jėgą, sąnarių judrumą, o prireikus jutimą ir refleksus." },
     { lead: "Paaiškiname, kas vyksta,", text: "ir kartu nusprendžiame, ko siekiame ir per kiek laiko." },
-    { lead: "Gydyti pradedame tą pačią dieną:", text: "parodome pirmuosius pratimus ir ką daryti namuose." },
+    { lead: "Jei lieka laiko ir tai kliniškai tikslinga,", text: "gydyti pradedame tą pačią dieną: parodome pirmuosius pratimus ir ką daryti namuose." },
   ],
   visitNote: `Pirmasis vizitas trunka ${minutes("pirmasis-vizitas")}. Vilkėkite patogius drabužius, atsineškite tyrimų aprašymus ar gydytojų išrašus, jei jų turite.`,
   methods: {
@@ -112,7 +112,7 @@ export const kineziterapija: ServicePage = {
       title: "Kodėl verta rinktis ReaMed?",
       lead: [
         "Trys mūsų kineziterapeutai dirba su Lietuvos ledo ritulio ir futbolo rinktinėmis.",
-        "Per pirmąjį vizitą parodome, kaip atlikti pratimus namuose. Aptariame, kiek ir kaip dažnai juos kartoti.",
+        "Parodome, kaip atlikti pratimus namuose. Aptariame, kiek ir kaip dažnai juos kartoti.",
       ],
     },
   },
