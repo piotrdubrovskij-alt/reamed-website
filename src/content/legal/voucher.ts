@@ -1,13 +1,12 @@
 import type { LegalDoc } from "@/components/legal/LegalDocument";
 
-// ReaMed dovanų kuponų taisyklės, redakcija 2026-11-22 (the voucher terms of 2026-11-15 brought in line with the
-// purchase rules and the privacy policy of the same redakcija; Piotr 2026-11-22: the validity is not extended).
+// ReaMed dovanų kuponų taisyklės, redakcija 2026-12-27 (Piotr: any whole euro amount within the same limits).
 // The rules themselves live in klinika-system (src/gift-voucher.ts, VOUCHER_TERMS_VERSION, AGENTS.md "Gift vouchers");
 // the voucher sheet (server/gift-voucher-pdf.ts) and its letters say the same in short. Change only by a new redakcija.
 export const voucherRules: Record<"lt" | "en", LegalDoc> = {
   lt: {
     title: "Dovanų kuponų taisyklės",
-    edition: "MB „Kineziterapija“ · Redakcija 2026-11-22",
+    edition: "MB „Kineziterapija“ · Redakcija 2026-12-27",
     sections: [
       {
         h: "1. Kas yra dovanų kuponas",
@@ -16,7 +15,7 @@ export const voucherRules: Record<"lt" | "en", LegalDoc> = {
             p: "ReaMed dovanų kuponas yra išankstinis apmokėjimas už ReaMed klinikos paslaugas. Kuponą parduoda ir paslaugas teikia MB „Kineziterapija“, juridinio asmens kodas 305136936, Olimpiečių g. 1A-7, LT-09235 Vilnius; info@reamed.lt, +370 601 34304. Toliau – Klinika.",
           },
           {
-            p: "Kupono suma pasirenkama perkant: nuo 50 € iki 2 000 €, kas 10 €. Didesnę sumą suderinkite su Klinika.",
+            p: "Pirkdami kuponą galite pasirinkti bet kurią sumą sveikais eurais nuo 50 € iki 2 000 €. Didesnę sumą suderinkite su Klinika.",
           },
           {
             p: "Šios taisyklės taikomos kuponui. Kuponu apmokėtiems vizitams ir vizitų paketams taikomos [ReaMed paslaugų pirkimo, registracijos ir atšaukimo taisyklės](/rezervacija/salygos).",
@@ -97,7 +96,7 @@ export const voucherRules: Record<"lt" | "en", LegalDoc> = {
   },
   en: {
     title: "Gift voucher rules",
-    edition: "MB Kineziterapija · Version of 22 November 2026",
+    edition: "MB Kineziterapija · Version of 27 December 2026",
     sections: [
       {
         h: "1. What the gift voucher is",
@@ -106,7 +105,7 @@ export const voucherRules: Record<"lt" | "en", LegalDoc> = {
             p: "A ReaMed gift voucher is a prepayment for the services of the ReaMed clinic. It is sold, and the services are provided, by MB Kineziterapija, company code 305136936, Olimpiečių g. 1A-7, LT-09235 Vilnius; info@reamed.lt, +370 601 34304. Hereinafter, the Clinic.",
           },
           {
-            p: "The amount is chosen at purchase: from €50 to €2,000, in steps of €10. For a larger amount, contact the Clinic.",
+            p: "When buying a voucher, you can choose any amount in whole euros from €50 to €2,000. For a larger amount, contact the Clinic.",
           },
           {
             p: "These rules apply to the voucher. Visits and visit packages paid with a voucher are covered by the [ReaMed rules for buying services, booking and cancellation](/rezervacija/salygos).",
