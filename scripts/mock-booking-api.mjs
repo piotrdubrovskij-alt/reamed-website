@@ -49,7 +49,7 @@ const services = [
   specialists: ids.map((sid) => ({ id: sid, name: people[sid], status: "enabled" })),
 }));
 
-const VOUCHER = { minCents: 5000, maxCents: 200000, stepCents: 1000, presetCents: [5000, 10000, 15000], validityMonths: 12, messageMax: 300, nameMax: 60, deliveryMaxDays: 90, payMinutes: 30, termsVersion: "mock" };
+const VOUCHER = { minCents: 5000, maxCents: 200000, stepCents: 100, presetCents: [5000, 10000, 15000], validityMonths: 12, messageMax: 300, nameMax: 60, deliveryMaxDays: 90, payMinutes: 30, termsVersion: "mock" };
 const vouchers = new Map([["RM-TEST-2345", { code: "RM-TEST-2345", amountCents: 15000, balanceCents: 6500, validUntil: "2027-11-15", state: "active", test: true }]]);
 const voucherCode = () => {
   const abc = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
@@ -395,7 +395,7 @@ const server = createServer(async (req, res) => {
       if (!input || input.acceptedTerms !== true) return bad(res, "Reikia sutikti su dovanų kupono sąlygomis.");
       const cents = input.amountCents;
       if (!Number.isInteger(cents) || cents < VOUCHER.minCents || cents > VOUCHER.maxCents || cents % VOUCHER.stepCents)
-        return bad(res, "Kupono suma: nuo 50 € iki 2 000 €, kas 10 €.");
+        return bad(res, "Kupono suma: nuo 50 € iki 2 000 €, kas 1 €.");
       const p = input.buyer ?? {};
       for (const [k, msg] of [["firstName", "Įveskite vardą."], ["lastName", "Įveskite pavardę."], ["email", "Įveskite el. pašto adresą."]])
         if (typeof p[k] !== "string" || !p[k].trim()) return bad(res, msg);

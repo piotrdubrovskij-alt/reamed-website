@@ -17,7 +17,7 @@ import { Button, Card, CardTitle, Choice, Field, Notice, Spinner, inputClass } f
 import VoucherPreview from "./VoucherPreview";
 
 /**
- * Buying a gift voucher (Piotr 15.11.2026): a sum from 50 € in steps of 10, optional words for
+ * Buying a gift voucher (Piotr 15.11.2026): a whole euro amount from €50, optional words for
  * the recipient, the voucher e-mailed to the buyer or straight to the recipient, paid through
  * Paysera. The page only collects the choices: the limits come from the clinic system
  * (`vouchers/config`), which also checks everything again, creates the voucher after the
@@ -145,7 +145,7 @@ export default function VoucherContent() {
   const euros = (cents: number) => wholeEuros(cents, lang);
   const min = config?.minCents ?? 5_000;
   const max = config?.maxCents ?? 200_000;
-  const step = config?.stepCents ?? 1_000;
+  const step = config?.stepCents ?? 100;
   const messageMax = config?.messageMax ?? 300;
   const nameMax = config?.nameMax ?? 60;
   const maxDays = config?.deliveryMaxDays ?? 90;
