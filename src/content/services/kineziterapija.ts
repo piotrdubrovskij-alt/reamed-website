@@ -1,6 +1,6 @@
 import type { ServicePage } from "./types";
 import { BACK_PAIN_CPG, HAYDEN_2021, NECK_PAIN_CPG, OARSI_2019 } from "@/content/conditions/sources";
-import { eur, minutes, packEur } from "./price-text";
+import { eur, minutes, packEur, piotrVisitLabel } from "./price-text";
 
 // Batch 6 (services on template G), draft of 07.11.2026, waiting for Piotr's review (Claude Doc «пачка 6»).
 export const kineziterapija: ServicePage = {
@@ -24,7 +24,7 @@ export const kineziterapija: ServicePage = {
       },
       { label: "Pakartotinis vizitas", price: "kineziterapija", text: "tolesni vizitai po pirmojo, pagal sudarytą planą." },
       {
-        label: "Individualus vizitas pas Piotr Dubrovskij",
+        label: piotrVisitLabel,
         price: "piotr",
         text: "vizito pobūdis parenkamas pagal būklę, paketai jo vizitams netaikomi.",
       },

@@ -1,4 +1,5 @@
 import type { ServicePage } from "./types";
+import { piotrVisitLabel } from "./price-text";
 import { ANKLE_FRACTURE_REHAB, MAZUQUIN_2021, OOSTERHUIS_2014, VAN_MELICK_2016 } from "@/content/conditions/sources";
 
 // Batch 6, draft of 07.11.2026. The service page: how it works, stages, price, who leads it.
@@ -19,7 +20,7 @@ export const pooperacineReabilitacija: ServicePage = {
       "Per pirmąjį vizitą peržiūrime operacijos išrašą ir chirurgo nurodymus. Įvertiname, kaip judate, ir sudarome planą pagal tai, koks krūvis jau leidžiamas.",
     visitChoices: [
       { label: "Pirmasis vizitas", price: "pirmasis-vizitas" },
-      { label: "Individualus vizitas pas Piotr Dubrovskij", price: "piotr" },
+      { label: piotrVisitLabel, price: "piotr" },
     ],
   },
   picker: true,

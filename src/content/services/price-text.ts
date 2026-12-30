@@ -2,6 +2,8 @@ import { formatPrice, getPricedService, type PriceId } from "@/data/prices";
 
 // Prices inside service texts come from src/data/prices.ts, so a price change updates the texts too.
 
+export const piotrVisitLabel = `${getPricedService("piotr").name.lt} (Piotr Dubrovskij)`;
+
 /** "70 €" */
 export const eur = (id: PriceId) => formatPrice(getPricedService(id).price, "lt");
 
