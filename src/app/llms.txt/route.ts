@@ -34,6 +34,7 @@ export function GET() {
 - Paslaugos mokamos, siuntimo nereikia, su ligonių kasomis nedirbame.
 - Pirmasis vizitas: konsultacija, ištyrimas ir gydymo planas, ${minutes("pirmasis-vizitas")}, ${eur("pirmasis-vizitas")}.
 - Įprastas užsiėmimas: kineziterapija, ${minutes("kineziterapija")}, ${eur("kineziterapija")}.
+- ${specialistVisit.consultation.name.lt} (${piotrName}): ${minutes("piotr")}, ${eur("piotr")}.
 - ${piotr.name.lt} (${piotrName}): ${minutes("piotr")}, ${eur("piotr")}.
 - Visos kainos: ${SITE_URL}/kainos
 - Registracija internetu: ${SITE_URL}/rezervacija

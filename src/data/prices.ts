@@ -150,14 +150,18 @@ export const priceGroups: PriceGroup[] = [
   },
 ];
 
-/** Piotr's own visit, shown on its own slip next to the receipt. */
+/** Piotr's first and returning visits share the same price and time limit. */
+const specialistTariff = { price: 100, duration: upTo(60) };
 export const specialistVisit = {
   slug: "piotr-dubrovskij",
+  consultation: {
+    ...specialistTariff,
+    name: { lt: "Pirminė kineziterapeuto konsultacija", en: "Initial consultation with a physiotherapist" },
+  } satisfies PricedService,
   service: {
+    ...specialistTariff,
     id: "piotr",
-    name: { lt: "Individualus vizitas", en: "Individual visit" },
-    price: 100,
-    duration: upTo(60),
+    name: { lt: "Individualus vizitas pas kineziterapeutą", en: "Individual visit with a physiotherapist" },
     note: {
       lt: "vizito pobūdis parenkamas pagal būklę, kaina nuo metodo nepriklauso",
       en: "the type of visit is chosen to suit the condition, the price does not depend on the method",

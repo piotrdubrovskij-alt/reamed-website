@@ -32,8 +32,8 @@ const services = [
   ["reamed-kinesiotherapy", "kinesiotherapy", "Kineziterapija", 7000, 45, 60, team, false],
   ["reamed-complex", "kinesiotherapy", "Kompleksinė reabilitacija", 8500, 60, 60, team, false],
   ["reamed-extended", "kinesiotherapy", "Kompleksinė išplėstinė", 10000, 75, 75, team, false],
-  ["reamed-piotr-consultation", "consultation", "Gydomasis seansas pas Piotr", 10000, 60, 60, ["rm-piotr"], true],
-  ["reamed-piotr-individual", "kinesiotherapy", "Gydomasis seansas pas Piotr", 10000, 60, 60, ["rm-piotr"], false],
+  ["reamed-piotr-consultation", "consultation", "Pirminė kineziterapeuto konsultacija", 10000, 60, 60, ["rm-piotr"], true],
+  ["reamed-piotr-individual", "kinesiotherapy", "Individualus vizitas pas kineziterapeutą", 10000, 60, 60, ["rm-piotr"], false],
   ["reamed-massage-30", "massage", "Masažas", 4000, 30, 30, massageTeam, false],
   ["reamed-massage-60", "massage", "Masažas", 6500, 60, 60, massageTeam, false],
 ].map(([id, category, name, amountCents, durationMinutes, reservationMinutes, ids, firstVisitRecommended]) => ({

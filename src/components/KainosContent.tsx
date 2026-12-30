@@ -164,6 +164,9 @@ export default function KainosContent() {
               </div>
             </div>
             <div className="mt-7">
+              <Service service={specialistVisit.consultation} lang={lang} onMint />
+            </div>
+            <div className="mt-5">
               <Service service={specialistVisit.service} lang={lang} onMint />
             </div>
             <Link

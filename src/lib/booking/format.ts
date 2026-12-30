@@ -1,3 +1,4 @@
+import { specialistVisit } from "@/data/prices";
 import type { Language } from "@/lib/translations";
 import type { CatalogueService } from "./types";
 
@@ -130,8 +131,8 @@ const SERVICE_NAMES_EN: Record<string, string> = {
   "reamed-kinesiotherapy": "Physiotherapy",
   "reamed-complex": "Complex rehabilitation",
   "reamed-extended": "Complex rehabilitation, extended",
-  "reamed-piotr-consultation": "Treatment session with Piotr",
-  "reamed-piotr-individual": "Treatment session with Piotr",
+  "reamed-piotr-consultation": specialistVisit.consultation.name.en,
+  "reamed-piotr-individual": specialistVisit.service.name.en,
   "reamed-massage-30": "Massage",
   "reamed-massage-60": "Massage",
 };
