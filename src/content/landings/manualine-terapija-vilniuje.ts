@@ -24,7 +24,6 @@ export const manualineTerapijaVilniuje: LandingPage = {
       width: 1620,
       height: 1080,
       alt: "Specialistas atlieka manualinę terapiją: rankomis dirba su ant kušetės gulinčio paciento nugara",
-      note: "Vaizdas sukurtas naudojant dirbtinį intelektą.",
     },
   },
   team: {

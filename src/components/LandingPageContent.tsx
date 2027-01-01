@@ -54,7 +54,7 @@ export default function LandingPageContent({ page }: { page: LandingPage }) {
               ))}
             </ul>
           </div>
-          <figure className="mt-6 -mx-gutter md:-mx-gutter-md desk:mx-0 desk:mt-0">
+          <div className="mt-6 -mx-gutter md:-mx-gutter-md desk:mx-0 desk:mt-0">
             <Image
               src={hero.photo.src}
               alt={hero.photo.alt}
@@ -65,10 +65,7 @@ export default function LandingPageContent({ page }: { page: LandingPage }) {
               sizes="(min-width: 1440px) 686px, (min-width: 821px) 55vw, 100vw"
               className="block w-full h-auto"
             />
-            {hero.photo.note && (
-              <figcaption className="px-gutter md:px-gutter-md desk:px-0 py-3 desk:pb-0 text-small text-graphite">{hero.photo.note}</figcaption>
-            )}
-          </figure>
+          </div>
         </div>
       </section>
 

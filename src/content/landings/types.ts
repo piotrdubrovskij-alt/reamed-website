@@ -22,8 +22,8 @@ export type LandingPage = {
     lead: string;
     /** The earliest free time on the first screen, above the facts. */
     nearest: boolean;
-    /** 3:2, shown whole. `note` stands under it: an image made by AI that shows a real person has to say so. */
-    photo: { src: string; width: number; height: number; alt: string; note?: string };
+    /** 3:2, shown whole. */
+    photo: { src: string; width: number; height: number; alt: string };
   };
   team: { title: string; specialists: LandingSpecialist[] };
   helps: { title: string; items: string[]; photo: { src: string; alt: string; altEn: string } };
