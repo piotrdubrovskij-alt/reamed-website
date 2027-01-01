@@ -332,9 +332,9 @@ function Panel({ session, open, status, other, trigger, fold, onContinue, onNew,
     return () => {
       dialog.close();
       document.documentElement.style.overflow = previous;
-      // Back to where the person was: the link that opened the form, or the bar if that page is gone.
+      // Back to where the person was: the link that opened the form, or the bar if that link is gone or hidden.
       requestAnimationFrame(() => {
-        const back = opener?.isConnected ? opener : document.querySelector<HTMLElement>("[data-booking-resume] button");
+        const back = opener?.getClientRects().length ? opener : document.querySelector<HTMLElement>("[data-booking-resume] button");
         back?.focus({ preventScroll: true });
       });
     };

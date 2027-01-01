@@ -17,8 +17,7 @@ export const manualineTerapijaVilniuje: LandingPage = {
   },
   hero: {
     h1: "Manualinė terapija Vilniuje",
-    lead: "Kai skausmas ar sustingimas trukdo laisvai judėti, svarbu suprasti, kas jį sukelia. Per pirmąjį vizitą įvertinsime Jūsų būklę ir sudarysime individualų gydymo planą. Manualinės terapijos metodus parinksime pagal ištyrimo rezultatus ir derinsime su pratimais.",
-    nearest: true,
+    lead: "Įvertinsime Jūsų būklę ir sudarysime individualų gydymo planą. Manualinę terapiją derinsime su pratimais.",
     photo: {
       src: "/photos/landings/manualine-terapija.jpg",
       width: 1620,
@@ -32,7 +31,7 @@ export const manualineTerapijaVilniuje: LandingPage = {
       {
         slug: "piotr-dubrovskij",
         role: "Kineziterapeutas, osteopatas, manualinės terapijos specialistas",
-        text: "Stuburo ir kaklo problemos, sudėtingesnės judamojo aparato būklės. Nuo 2012 m. Lietuvos nacionalinės ir jaunimo ledo ritulio rinktinių vyr. kineziterapeutas, nuo 2020 m. dėsto Vilniaus universitete.",
+        text: "Stuburo ir kaklo problemos, sudėtingesnės būklės. Lietuvos ledo ritulio rinktinių vyr. kineziterapeutas, dėsto Vilniaus universitete.",
         visits: {
           first_visit: { service: "reamed-piotr-consultation", price: specialistVisit.consultation },
           returning: { service: "reamed-piotr-individual", price: specialistVisit.service },
@@ -41,7 +40,7 @@ export const manualineTerapijaVilniuje: LandingPage = {
       {
         slug: "mangirdas-kazacenko",
         role: "Kineziterapeutas",
-        text: "Nugaros, kaklo ir sąnarių skausmai, atsistatymas po ortopedinių operacijų. Baigė Maitland manualinės terapijos koncepcijos 1, 2A ir 2B lygių kursus.",
+        text: "Nugaros, kaklo ir sąnarių skausmai, atsistatymas po ortopedinių operacijų. Baigė Maitland koncepcijos 1, 2A ir 2B lygių kursus.",
         visits: {
           first_visit: { service: "reamed-consultation", price: FIRST_VISIT },
           returning: { service: "reamed-kinesiotherapy", price: followUp },

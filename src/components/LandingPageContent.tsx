@@ -3,18 +3,18 @@ import Link from "next/link";
 import { MapPin, Phone } from "lucide-react";
 import { ArchPhoto, Dots, FaqSection, Phrases, ReviewsSection, dot, h2, prose, twoCols } from "@/components/g/PageBlocks";
 import { PageBookingLink } from "@/components/booking/PageBooking";
-import LandingNearest from "@/components/LandingNearest";
+import LandingActions from "@/components/LandingActions";
 import LandingTeam from "@/components/LandingTeam";
-import { LandingTimesProvider } from "@/components/LandingTimes";
 import { SPECIALIST_NAMES } from "@/components/reviews/format";
 import type { LandingPage } from "@/content/landings/types";
 import { formatPrice } from "@/data/prices";
 import { getReviewById } from "@/data/reviews";
 import { translations } from "@/lib/translations";
 
-// Ad landing page (/vizitas/<slug>): the blocks of the service pages in another order. First what, how much and
-// where with the photo, then the people with their free times, and only then the explanations.
-// The first screen follows the home page: the photo whole (3:2), edge to edge on the phone, 55% on a computer.
+// Ad landing page (/vizitas/<slug>): the blocks of the service pages in the order Piotr set on 01.01.2027: title, photo
+// and booking, the people with their free times, when it helps, the first visit, reviews, the method, questions, contacts.
+// First screen on the phone: title, the photo whole (3:2) and edge to edge, two sentences, the buttons, then price and
+// address. On a computer the photo keeps its own column, 55%.
 
 const t = translations.lt;
 
@@ -26,35 +26,13 @@ export default function LandingPageContent({ page }: { page: LandingPage }) {
   const reviews = page.reviews.flatMap((id) => getReviewById(id) ?? []);
 
   return (
-    <LandingTimesProvider specialists={page.team.specialists}>
+    <>
       <section aria-labelledby="h1" className="bg-ground">
-        <div className="wrap desk:grid desk:grid-cols-[45fr_55fr] desk:items-center desk:gap-10 lg:gap-16 desk:py-12">
-          <div className="flex flex-col gap-[18px] pt-6 desk:gap-7 desk:pt-0">
-            <h1 id="h1" className="text-h1-m desk:text-h1 text-balance">
-              {hero.h1}
-            </h1>
-            <p className="text-lead-m desk:text-lead max-w-[52ch]">{hero.lead}</p>
-            <div className="flex flex-wrap items-center gap-x-7 gap-y-2">
-              <PageBookingLink className="btn btn-dark" />
-              <a href={t.contact.phoneHref} className="link-action inline-flex items-center gap-2.5 min-h-11 text-body">
-                <Phone size={20} aria-hidden="true" />
-                Skambinti
-              </a>
-            </div>
-            {hero.nearest && <LandingNearest specialists={page.team.specialists} />}
-            <ul className="flex flex-col gap-2">
-              {[
-                `Pirmasis vizitas nuo ${formatPrice(first.price, "lt")}, ${first.duration!.lt}`,
-                "Siuntimo nereikia",
-                t.contact.address,
-              ].map((fact) => (
-                <li key={fact} className={`${dot} before:bg-mint`}>
-                  {fact}
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="mt-6 -mx-gutter md:-mx-gutter-md desk:mx-0 desk:mt-0">
+        <div className="wrap flex flex-col gap-5 pt-6 pb-12 desk:grid desk:grid-cols-[45fr_55fr] desk:gap-x-10 lg:gap-x-16 desk:gap-y-7 desk:py-12">
+          <h1 id="h1" className="text-h1-m desk:text-h1 text-balance desk:self-end">
+            {hero.h1}
+          </h1>
+          <div className="-mx-gutter md:-mx-gutter-md desk:mx-0 desk:col-start-2 desk:row-start-1 desk:row-span-2 desk:self-center">
             <Image
               src={hero.photo.src}
               alt={hero.photo.alt}
@@ -65,6 +43,21 @@ export default function LandingPageContent({ page }: { page: LandingPage }) {
               sizes="(min-width: 1440px) 686px, (min-width: 821px) 55vw, 100vw"
               className="block w-full h-auto"
             />
+          </div>
+          <div className="flex flex-col gap-5 desk:gap-7">
+            <p className="text-lead-m desk:text-lead max-w-[52ch] text-pretty">{hero.lead}</p>
+            <LandingActions />
+            <ul className="flex flex-col gap-2">
+              {[
+                `Pirmasis vizitas nuo ${formatPrice(first.price, "lt")}, ${first.duration!.lt}`,
+                t.contact.address,
+                "Siuntimo nereikia",
+              ].map((fact) => (
+                <li key={fact} className={`${dot} before:bg-mint`}>
+                  {fact}
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>
@@ -95,7 +88,9 @@ export default function LandingPageContent({ page }: { page: LandingPage }) {
         </div>
       </section>
 
-      <section aria-labelledby="apie-h" className="bg-paper section-y">
+      <ReviewsSection reviews={reviews} band="bg-paper" fold />
+
+      <section aria-labelledby="apie-h" className="bg-ground section-y">
         <div className={`wrap ${twoCols}`}>
           <h2 id="apie-h" className={h2}>
             {about.title}
@@ -103,8 +98,6 @@ export default function LandingPageContent({ page }: { page: LandingPage }) {
           <p className={prose}>{about.text}</p>
         </div>
       </section>
-
-      <ReviewsSection reviews={reviews} />
 
       <FaqSection faq={page.faq} />
 
@@ -143,6 +136,6 @@ export default function LandingPageContent({ page }: { page: LandingPage }) {
           </div>
         </div>
       </section>
-    </LandingTimesProvider>
+    </>
   );
 }

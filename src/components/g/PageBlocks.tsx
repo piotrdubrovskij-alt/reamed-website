@@ -11,6 +11,7 @@ import { GOOGLE_REVIEWS } from "@/data/reviews";
 import { getSpecialistBySlug } from "@/lib/specialists";
 import { translations } from "@/lib/translations";
 import { SPECIALIST_NAMES, firstSentences, formatRating, reviewsCountLabel, specialistPhoto } from "@/components/reviews/format";
+import ReviewText from "@/components/reviews/ReviewText";
 
 // Blocks shared by the problem pages (ConditionPageContent) and the service pages (ServicePageContent):
 // mockup G, docs/design/redesign-g/nugaros-skausmas.html. Sections change background instead of lines or cards.
@@ -322,10 +323,19 @@ export function FaqSection({
 }
 
 /** Reviews: only when at least two match the page's tag. */
-export function ReviewsSection({ reviews }: { reviews: Review[] }) {
+export function ReviewsSection({
+  reviews,
+  band = "bg-ground",
+  fold = false,
+}: {
+  reviews: Review[];
+  band?: "bg-paper" | "bg-ground";
+  /** The whole review folded to four lines with «Skaityti daugiau» (ad landing pages) instead of its first sentences. */
+  fold?: boolean;
+}) {
   if (reviews.length < 2) return null;
   return (
-    <section aria-labelledby="atsiliepimai-h" className="bg-ground section-y">
+    <section aria-labelledby="atsiliepimai-h" className={`${band} section-y`}>
       <div className="wrap grid gap-10 desk:grid-cols-[4fr_8fr] desk:gap-[72px] desk:items-start">
         <div>
           <h2 id="atsiliepimai-h" className={h2}>
@@ -342,7 +352,7 @@ export function ReviewsSection({ reviews }: { reviews: Review[] }) {
             return (
               <figure key={r.id} className="m-0">
                 <blockquote lang={r.lang} className="m-0 text-lead-m desk:text-lead leading-[1.45] max-w-[46ch]">
-                  <p>{firstSentences(r.text, 3)}</p>
+                  {fold ? <ReviewText text={r.text} /> : <p>{firstSentences(r.text, 3)}</p>}
                 </blockquote>
                 <figcaption className="mt-3.5 flex flex-wrap items-center gap-x-2 text-small text-graphite">
                   <span className="font-medium text-ink">{r.author}</span>

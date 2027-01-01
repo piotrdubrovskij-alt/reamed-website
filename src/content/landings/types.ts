@@ -9,6 +9,7 @@ import type { VisitType } from "@/lib/booking/types";
 export type LandingSpecialist = {
   slug: SpecialistSlug;
   role: string;
+  /** Four lines on a phone at most, about 135 characters. */
   text: string;
   /** The clinic system's service for each visit, and the price shown until its catalogue has loaded. */
   visits: Record<VisitType, { service: string; price: PricedService }>;
@@ -19,9 +20,8 @@ export type LandingPage = {
   meta: { title: string; description: string };
   hero: {
     h1: string;
+    /** Two short sentences: on the phone they stand between the photo and the buttons. */
     lead: string;
-    /** The earliest free time on the first screen, above the facts. */
-    nearest: boolean;
     /** 3:2, shown whole. */
     photo: { src: string; width: number; height: number; alt: string };
   };

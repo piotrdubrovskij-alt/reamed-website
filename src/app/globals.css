@@ -220,8 +220,13 @@ html {
   }
 }
 
-/* The bar of an unfinished booking is fixed to the bottom of the screen: the footer's last line
-   («Slapukų nustatymai») must be able to scroll out from under it. */
+/* The bars fixed to the bottom of the screen (the two buttons of an ad landing page, LandingActions; an unfinished
+   booking): the footer's last line («Slapukų nustatymai») must be able to scroll out from under them. */
+@media (width < 64rem) {
+  body:has([data-landing-actions]) footer {
+    padding-bottom: 6.5rem;
+  }
+}
 body:has([data-booking-resume]) footer {
   padding-bottom: 13.5rem;
 }

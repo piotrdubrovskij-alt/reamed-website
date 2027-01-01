@@ -13,16 +13,19 @@ export function PriceRow({
   name,
   price,
   sub = false,
+  large = false,
   dots = "text-graphite/55",
 }: {
   name: ReactNode;
   price: string;
   sub?: boolean;
+  /** The price in heading size (ad landing pages). */
+  large?: boolean;
   dots?: string;
 }) {
   return (
     <div
-      className={`flex items-end ${
+      className={`flex ${large ? "items-baseline" : "items-end"} ${
         sub ? "mt-2 pl-3.5 max-[360px]:pl-0 desk:pl-5 text-small text-graphite" : "text-body desk:text-lead leading-[1.35] font-medium"
       }`}
     >
@@ -31,7 +34,7 @@ export function PriceRow({
       {/* Text separator for copying, readers without CSS and text extraction: "5 kartai × 65 € = 325 €",
           "Kineziterapija 70 €" instead of "65 €325 €". Hidden on screen, where the dotted leader does the job. */}
       <span className="sr-only">{sub ? " = " : " "}</span>
-      <span className="whitespace-nowrap tabular-nums">{price}</span>
+      <span className={`whitespace-nowrap ${large ? "text-h3" : "tabular-nums"}`}>{price}</span>
     </div>
   );
 }
