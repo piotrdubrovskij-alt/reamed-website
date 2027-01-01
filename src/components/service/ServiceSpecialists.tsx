@@ -33,7 +33,7 @@ export default function ServiceSpecialists({ title, triage, people }: { title: s
           {title}
         </h2>
         {several && triage && (
-          <div className="mt-6 flex flex-col gap-3 max-w-[640px] text-body">
+          <div className="mt-6 flex flex-col gap-3 max-w-[640px] text-body text-pretty">
             {triage.map((p) => (
               <p key={p}>{p}</p>
             ))}
@@ -168,7 +168,7 @@ function Price({ label, person, visit }: { label: string; person: Person; visit:
   return (
     <li>
       <PriceRow large name={label} price={live ? money(live.amountCents, "lt") : formatPrice(price, "lt")} dots="text-white/55" />
-      <p className="text-small text-on-dark">{visit === "returning" ? `${length}, ${pack}` : length}</p>
+      <p className="text-small text-on-dark text-pretty">{visit === "returning" ? `${length}, ${pack}` : length}</p>
     </li>
   );
 }
