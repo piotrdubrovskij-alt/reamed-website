@@ -15,11 +15,13 @@ const {
 
 const origin = "https://reamed.lt";
 const source = origin + "/ka-gydome/test-only?secret=hidden#fragment";
-for (const href of ["/rezervacija", "/rezervacija/", "/rezervacija?specialistas=test&paslauga=test", origin + "/rezervacija#time"]) {
+for (const href of ["/rezervacija", "/rezervacija/", "/rezervacija?specialistas=test&paslauga=test", origin + "/rezervacija#time",
+  "/vizitas/test/rezervacija", "/vizitas/test/rezervacija?specialistas=test&laikas=1"]) {
   assert.equal(isBookingLink(href, source), true, href);
 }
 for (const href of ["", "#top", "?a=b", "/registracija", "/rezervacija/salygos", "/rezervacija/uzsakymas?t=hidden",
   "/rezervacija/mano-vizitai", "/rezervacija/rezultatas", "/rezervacija-test", "//example.org/rezervacija",
+  "/vizitas/test", "/vizitas/rezervacija", "/vizitas/test/rezervacija/more", "#registracija",
   "https://reamed.lt.example.org/rezervacija", "mailto:test@example.org", "tel:123", "http://["]) {
   assert.equal(isBookingLink(href, source), false, href);
 }
@@ -145,6 +147,9 @@ for (const [path, seen] of [
   ["/rezervacija/hidden-page", "/"],
   ["/rezervacija/constructor", "/"],
   ["/rezervacija/rezultatas/hidden", "/rezervacija/rezultatas"],
+  // An ad landing page, and its form on a page of its own: that one is the form.
+  ["/vizitas/hidden?gclid=hidden", "/vizitas"],
+  ["/vizitas/hidden/rezervacija?specialistas=hidden&vizitas=hidden&laikas=hidden", "/rezervacija"],
 ]) {
   window.location = Object.assign(new URL(path, origin), { reload() {} });
   document.referrer = "";
@@ -152,6 +157,28 @@ for (const [path, seen] of [
   assert.equal(views().at(-1)[2].page_location, origin + seen, path);
   trackBooking("booking_payment_retry");
   assert.equal(events().at(-1)[2].page_location, origin + seen, path);
+  declineConsent();
+}
+
+// That page in a new tab: the ad's tags in its address, or the address of the landing page it was opened from.
+const ad = "rm_campaign=22980271360&rm_group=206516771967&rm_ad=834614875145";
+for (const [query, from, medium] of [
+  ["?vizitas=hidden&" + ad, origin + "/vizitas/hidden?gclid=hidden", "cpc"],
+  ["?vizitas=hidden", origin + "/vizitas/hidden?" + ad, "cpc"],
+  ["?vizitas=hidden", origin + "/vizitas/hidden?gclid=hidden", "cpc"],
+  ["?vizitas=hidden", origin + "/vizitas/hidden", undefined],
+  ["?vizitas=hidden", origin + "/vizitas/hidden-other?gclid=hidden", undefined],
+  ["?vizitas=hidden", "https://hidden.example/vizitas/hidden?gclid=hidden", undefined],
+]) {
+  window.location = Object.assign(new URL("/vizitas/hidden/rezervacija" + query, origin), { reload() {} });
+  document.referrer = from;
+  const before = views().length;
+  acceptConsent();
+  assert.equal(loadGoogleTag(), false); // Consent reported again by another tab.
+  assert.equal(views().length, before + 1);
+  const { page_location, page_referrer, campaign_source, campaign_medium } = views().at(-1)[2];
+  assert.deepEqual([page_location, page_referrer, campaign_source, campaign_medium],
+    [origin + "/rezervacija", "", medium && "google", medium], query + from);
   declineConsent();
 }
 

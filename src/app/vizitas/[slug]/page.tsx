@@ -4,7 +4,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import LandingPageContent from "@/components/LandingPageContent";
 import { PageBookingProvider } from "@/components/booking/PageBooking";
-import { getLandingPage, landingPages, landingScope } from "@/content/landings";
+import { getLandingPage, landingForm, landingPages, landingScope } from "@/content/landings";
 import { pageMetadata } from "@/lib/seo";
 
 // Landing pages for Google Ads (src/content/landings): noindex, follow, open to AdsBot, not in the menu or sitemap.
@@ -24,7 +24,7 @@ export default async function LandingRoute({ params }: { params: Promise<{ slug:
   const page = getLandingPage((await params).slug);
   if (!page) notFound();
   return (
-    <PageBookingProvider scope={landingScope(page)}>
+    <PageBookingProvider scope={landingScope(page)} form={landingForm(page)}>
       <Header />
       <main>
         <LandingPageContent page={page} />

@@ -38,6 +38,25 @@ function landing(params: URLSearchParams) {
   return encode(params.get(fields[0])!, params.get(fields[1])!, params.get(fields[2])!);
 }
 
+/** The query this visit came with. The registration page of a landing page (/vizitas/<slug>/rezervacija) opened by a
+ * press before the landing page's script could add the tags to its links has no query of the ad: then it is the query of
+ * the page it was opened from. */
+export function arrivalQuery(): URLSearchParams {
+  const here = new URL(window.location.href);
+  if (!marked(here.searchParams) && document.referrer) {
+    const from = new URL(document.referrer);
+    if (from.origin === here.origin && here.pathname === `${from.pathname}/rezervacija`) return from.searchParams;
+  }
+  return here.searchParams;
+}
+
+/** The approved tags for the address of that registration page: a new tab gets no session storage, and consent may be
+ * given only there. Nothing else of the query goes along, the Google click ID neither. */
+export function adTags(): string {
+  const params = arrivalQuery();
+  return landing(params) ? fields.map((key) => `${key}=${params.get(key)}`).join("&") : "";
+}
+
 /** Only a yes/no answer for the consented landing view. Never export the tags to GA. */
 export function isApprovedAd(params: URLSearchParams) {
   return landing(params) !== null;
@@ -88,9 +107,10 @@ export function captureAds(granted: boolean) {
         url.searchParams.has("order") || url.searchParams.has("result") || url.searchParams.has("t")) {
       return forget();
     }
-    const token = landing(url.searchParams);
+    const query = arrivalQuery();
+    const token = landing(query);
     if (revisiting) {
-      if (current() !== token && marked(url.searchParams)) forget();
+      if (current() !== token && marked(query)) forget();
       return;
     }
     if (token) {
@@ -101,7 +121,7 @@ export function captureAds(granted: boolean) {
       }
       return;
     }
-    if (marked(url.searchParams) || !document.referrer || new URL(document.referrer).origin !== url.origin) {
+    if (marked(query) || !document.referrer || new URL(document.referrer).origin !== url.origin) {
       return forget();
     }
     current();

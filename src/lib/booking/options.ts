@@ -17,6 +17,8 @@ export type BookingScope = {
   /** A free time pressed on the page itself, for `specialist` and `visitType`: the form opens at the contacts.
    * The clinic system checks the time again when it is held. */
   pick?: { start: number; end: number };
+  /** The time in the address of the landing page's own form (PageBookingForm) is no longer free. */
+  taken?: boolean;
 };
 
 export function offers(service: CatalogueService, specialistId: string, type: VisitType, scope?: BookingScope) {

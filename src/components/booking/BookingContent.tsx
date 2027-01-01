@@ -104,8 +104,10 @@ export default function BookingContent({ scope }: { scope?: BookingScope }) {
   useEffect(() => {
     shown.current = visible;
   }, [visible]);
+  // A form limited by `scope` is in the panel, or on a page of its own (PageBookingForm).
+  const inPanel = bridge !== null;
   // The panel's fields have names of their own: a folded form and the form of /rezervacija can meet on one page.
-  const ids = scope ? "visit" : "booking";
+  const ids = inPanel ? "visit" : "booking";
   /** The order for which a payment link has already been asked. */
   const started = useRef<string | null>(null);
   /** On the way to the bank or to the result: no «leave the page?» question. */
@@ -128,6 +130,8 @@ export default function BookingContent({ scope }: { scope?: BookingScope }) {
   const [slot, setSlot] = useState<Slot | null>(null);
   const [cart, setCart] = useState<CartLine[]>([]);
   const [selecting, setSelecting] = useState(true);
+  // The time in the address of the form's own page is gone: said above the calendar until another one is chosen.
+  const [taken, setTaken] = useState(scope?.taken ?? false);
   const [contacts, setContacts] = useState<Contacts>(emptyContacts);
   const [accepted, setAccepted] = useState(false);
   const [invoice, setInvoice] = useState<Invoice>(emptyInvoice);
@@ -163,11 +167,11 @@ export default function BookingContent({ scope }: { scope?: BookingScope }) {
   });
 
   useEffect(() => {
-    if (scope && visible && root.current) {
+    if (inPanel && visible && root.current) {
       root.current.closest("dialog")?.scrollTo(0, 0);
       root.current.focus({ preventScroll: true });
     }
-  }, [step, scope, visible]);
+  }, [step, inPanel, visible]);
 
   // The hold ends at the clinic system's `expiresAt`. One timer until that moment and none after it;
   // a tab that slept through it looks at the clock when it is shown again.
@@ -312,6 +316,7 @@ export default function BookingContent({ scope }: { scope?: BookingScope }) {
     trackBooking("booking_visit_type_selected");
     setVisitType(type);
     setError(null);
+    setTaken(false);
     setServiceId(null);
     setSlot(null);
     setCart([]);
@@ -351,6 +356,7 @@ export default function BookingContent({ scope }: { scope?: BookingScope }) {
     setSlot(null);
     setSelecting(false);
     setError(null);
+    setTaken(false);
   }
   const removeLine = (index: number) => {
     setCart((prev) => prev.filter((_, i) => i !== index));
@@ -491,7 +497,7 @@ export default function BookingContent({ scope }: { scope?: BookingScope }) {
     const held = await hold();
     if (held) {
       setStep(3);
-      if (!scope) window.scrollTo({ top: 0, behavior: "smooth" });
+      if (!inPanel) window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
 
@@ -553,7 +559,7 @@ export default function BookingContent({ scope }: { scope?: BookingScope }) {
   const goTo = (next: Step) => {
     setStep(next);
     setError(null);
-    if (!scope) window.scrollTo({ top: 0, behavior: "smooth" });
+    if (!inPanel) window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const expired = order !== null && heldFor === payloadKey && order.expiresAt <= now;
@@ -764,6 +770,7 @@ export default function BookingContent({ scope }: { scope?: BookingScope }) {
         <div className={scope ? "flex flex-col gap-4 min-w-0" : "flex flex-col gap-6 min-w-0"}>
           {step === 1 && (
             <>
+              {taken && <Notice kind="error">{c.timeTaken}</Notice>}
               {!panelHead && (!scope || selecting) && <Card className="flex flex-col gap-4">
                 {scope?.specialist && !showTeam && <p className="font-medium text-body">{specialists.find((p) => p.slug === scope.specialist)?.name}</p>}
                 <CardTitle>{c.visitTypeQuestion}</CardTitle>
@@ -771,7 +778,7 @@ export default function BookingContent({ scope }: { scope?: BookingScope }) {
                   {(
                     [
                       ["first_visit", c.firstVisit, c.firstVisitHint],
-                      ["returning", c.returning, scope?.service && scope.service !== "gydomasis-masazas"
+                      ["returning", c.returning, scope?.visits || (scope?.service && scope.service !== "gydomasis-masazas")
                         ? en ? "Follow-up according to your plan" : "Tolesnis vizitas pagal gydymo planą"
                         : c.returningHint],
                     ] as const

@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 
-/** A review in full, folded to four lines with «Skaityti daugiau». The button shows only when something is folded. */
+/** A review in full, folded to four lines with «Skaityti daugiau». The button shows only when something is folded;
+ * without JavaScript nothing is. */
 export default function ReviewText({ text }: { text: string }) {
   const ref = useRef<HTMLParagraphElement>(null);
   const [open, setOpen] = useState(false);
@@ -17,7 +18,7 @@ export default function ReviewText({ text }: { text: string }) {
 
   return (
     <>
-      <p ref={ref} className={open ? undefined : "line-clamp-4"}>
+      <p ref={ref} className={open ? undefined : "line-clamp-4 noscript:line-clamp-none"}>
         {text}
       </p>
       {(open || cut) && (
@@ -25,7 +26,7 @@ export default function ReviewText({ text }: { text: string }) {
           type="button"
           aria-expanded={open}
           onClick={() => setOpen(!open)}
-          className="link-action mt-1 inline-flex items-center min-h-11 text-small cursor-pointer"
+          className="link-action mt-1 inline-flex items-center min-h-11 text-small cursor-pointer noscript:hidden"
         >
           {open ? "Rodyti mažiau" : "Skaityti daugiau"}
         </button>

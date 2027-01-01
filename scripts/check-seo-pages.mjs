@@ -2,7 +2,8 @@
 // Checks the server HTML of the main pages: HTTP 200, one <h1>, own title/description/canonical/og:url,
 // no noindex, valid JSON-LD, internal links as plain <a href> (no www, UTM or trailing slash), no link inside a link,
 // and the links each page must carry. Then every /ka-gydome/* page of the sitemap: one <h1>, own canonical and the
-// first step of the booking form in the article (one question, two answers). No dependencies.
+// first step of the booking form in the article (one question, two answers). Ad landing pages (/vizitas/*): noindex, outside
+// the sitemap, and every booking link leads to the page's own form. No dependencies.
 //
 //   npm run build && npx next start -p 3101
 //   node scripts/check-seo-pages.mjs http://127.0.0.1:3101
@@ -262,7 +263,26 @@ for (const path of articles) {
   }
 }
 console.log(`${brokenArticles ? "FAIL" : "ok  "} /ka-gydome/*: ${articles.length} pages, one h1, own canonical, one booking question with two answers`);
-if (brokenArticles || articles.length < new Set([...topicLinks, ...sectionLinks]).size) failed++;
+if (brokenArticles || articles.length < new Set([...topicLinks, ...sectionLinks.map((slug) => `/ka-gydome/${slug}`)]).size) failed++;
+
+// Ad landing pages (src/content/landings) and their own form. /rezervacija lists every specialist, so no button may lead
+// there: the address counts in a new tab and without JavaScript.
+for (const landing of ["/vizitas/manualine-terapija-vilniuje"]) {
+  for (const path of [landing, `${landing}/rezervacija`]) {
+    const res = await fetch(base + path, { redirect: "manual" });
+    const html = await res.text();
+    const errors = [];
+    if (res.status !== 200) errors.push(`HTTP ${res.status}`);
+    if (meta(html, "name", "robots") !== "noindex, follow") errors.push("not noindex, follow");
+    if (urls.includes(`https://reamed.lt${path}`)) errors.push("in the sitemap");
+    const booking = [...html.matchAll(/<a\b[^>]*\shref="([^"]*)"/g)].map((m) => decode(m[1])).filter((h) => /rezervacija/.test(h));
+    const foreign = booking.filter((h) => h !== "/rezervacija/salygos" && !new RegExp(`^${landing}/rezervacija(\\?|$)`).test(h));
+    if (foreign.length) errors.push(`booking link to ${foreign.join(", ")}`);
+    if (path === landing && booking.length - foreign.length < 5) errors.push("booking buttons are missing");
+    console.log(`${errors.length ? "FAIL" : "ok  "} ${path}: noindex, ${booking.length - 1} booking links to its own form${errors.length ? "  → " + errors.join("; ") : ""}`);
+    if (errors.length) failed++;
+  }
+}
 if (process.argv.includes("--sitemap")) console.log(urls.join("\n"));
 
 process.exit(failed ? 1 : 0);

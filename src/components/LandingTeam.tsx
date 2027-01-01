@@ -10,7 +10,7 @@ import { SPECIALIST_NAMES, specialistPhoto } from "@/components/reviews/format";
 import type { LandingSpecialist } from "@/content/landings/types";
 import { formatPrice } from "@/data/prices";
 import { api } from "@/lib/booking/client";
-import { CLINIC_TZ, SPECIALIST_SLUGS, addDays, clinicDay, clockTime, money } from "@/lib/booking/format";
+import { CLINIC_TZ, addDays, clinicDay, clockTime, money, specialistIdOf } from "@/lib/booking/format";
 import { offers } from "@/lib/booking/options";
 import type { VisitType } from "@/lib/booking/types";
 import { useCatalogue } from "@/lib/booking/useCatalogue";
@@ -60,7 +60,7 @@ export default function LandingTeam({ title, specialists }: { title: string; spe
   const offered = useMemo(() => {
     const map = new Map<string, Offered>();
     for (const { slug } of specialists) {
-      const specialistId = Object.keys(SPECIALIST_SLUGS).find((id) => SPECIALIST_SLUGS[id] === slug)!;
+      const specialistId = specialistIdOf(slug);
       for (const [visit] of TYPES) {
         const s = services?.find((service) => offers(service, specialistId, visit, scope));
         if (s) map.set(`${slug}:${visit}`, { id: s.id, specialistId, amountCents: s.amountCents!, minutes: s.durationMinutes! });
@@ -177,7 +177,12 @@ export default function LandingTeam({ title, specialists }: { title: string; spe
                           ? `Per artimiausias ${WEEKS} savaites laisvų laikų internetu nėra. Paskambinkite mums.`
                           : time === "error" || gone
                             ? "Laisvų laikų šiuo metu parodyti nepavyko. Bandykite dar kartą arba paskambinkite."
-                            : "Ieškome artimiausio laiko…"}
+                            : (
+                              <>
+                                <span className="noscript:hidden">Ieškome artimiausio laiko…</span>
+                                <noscript>Dėl laisvų laikų paskambinkite mums.</noscript>
+                              </>
+                            )}
                       </p>
                     )}
                   </div>

@@ -201,7 +201,7 @@ export default function Header() {
             <Phone size={22} aria-hidden="true" />
           </a>
           {landing ? (
-            <PageBookingLink className={bookIcon}>
+            <PageBookingLink onJump={() => setOpen(false)} className={bookIcon}>
               <CalendarDays size={22} aria-hidden="true" />
               <span className="sr-only">{t.header.book}</span>
             </PageBookingLink>

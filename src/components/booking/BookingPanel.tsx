@@ -85,17 +85,18 @@ function fallback(specialist?: string) {
 }
 
 /** One label everywhere, «Rinktis laiką»; who and what it is about is added for screen readers only.
- * Normal HTML navigation without JS, on modified clicks or if the browser lacks modal dialogs.
+ * Normal HTML navigation without JS, on modified clicks or if the browser lacks modal dialogs: to /rezervacija, or to
+ * `href`, the page's own form (ad landing pages).
  * The existing document click listener counts this anchor, just like /rezervacija. */
-export function BookingLink({ scope = {}, className, children, context }: {
-  scope?: BookingScope; className?: string; children?: ReactNode; context?: string;
+export function BookingLink({ scope = {}, href = fallback(scope.specialist), className, children, context }: {
+  scope?: BookingScope; href?: string; className?: string; children?: ReactNode; context?: string;
 }) {
   const store = useContext(StoreContext);
   const { lang } = useLanguage();
   const en = lang === "en";
   return (
     <a
-      href={fallback(scope.specialist)}
+      href={href}
       aria-haspopup="dialog"
       className={className ?? "link-action inline-flex items-center min-h-11 text-small"}
       onClick={(event) => {

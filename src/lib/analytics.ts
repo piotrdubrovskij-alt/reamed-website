@@ -20,7 +20,7 @@
  * Never send names, e-mails, phone numbers or anything a patient typed.
  */
 
-import { isApprovedAd } from "@/lib/booking/ad-attribution";
+import { arrivalQuery, isApprovedAd } from "@/lib/booking/ad-attribution";
 
 export const GA_MEASUREMENT_ID = "G-MLXMMHFZZY";
 
@@ -84,8 +84,9 @@ const inForm = () => formOn !== null && formOn.path === window.location.pathname
 
 function safePath() {
   if (inForm()) return FORM_PATH;
-  const [, section, child] = window.location.pathname.split("/");
+  const [, section, child, form] = window.location.pathname.split("/");
   if (section === "rezervacija" && child) return afterForm.has(child) ? `${FORM_PATH}/${child}` : "/";
+  if (section === "vizitas" && form === "rezervacija") return FORM_PATH; // A landing page's form on its own page.
   return "/" + (sections.has(section) ? section : "");
 }
 
@@ -111,7 +112,7 @@ const assistants = new Map([
 // Translate known arrival signals to constants, never forwarding a query, click ID,
 // search term, campaign, arbitrary hostname or referrer path. No new storage.
 function entrySource() {
-  const params = new URLSearchParams(window.location.search);
+  const params = arrivalQuery();
   const sources = params.getAll("utm_source");
   const media = params.getAll("utm_medium");
   const otherClick = ["fbclid", "msclkid", "ttclid", "yclid"].some((key) => params.has(key));
@@ -161,9 +162,9 @@ export function trackPageView(entry = false) {
   }
 }
 
-/** Loads the Google tag. Call only after consent. */
-export function loadGoogleTag() {
-  if (tagLoaded || silenced || typeof window === "undefined" || readConsent() !== "granted") return;
+/** Loads the Google tag. Call only after consent. True when this call was the first one with consent in this document. */
+export function loadGoogleTag(): boolean {
+  if (tagLoaded || silenced || typeof window === "undefined" || readConsent() !== "granted") return false;
   tagLoaded = true;
   window.dataLayer = window.dataLayer || [];
   // gtag.js reads the arguments object itself, so this must stay a plain function, not an arrow with an array.
@@ -187,12 +188,13 @@ export function loadGoogleTag() {
   });
   trackPageView(true);
   // Local review may inspect the queue but must never contact Google.
-  if (["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname)) return;
+  if (["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname)) return true;
   const script = document.createElement("script");
   script.referrerPolicy = "no-referrer";
   script.async = true;
   script.src = `https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`;
   document.head.appendChild(script);
+  return true;
 }
 
 export function acceptConsent() {
@@ -320,7 +322,7 @@ export function isBookingLink(href: string, base: string): boolean {
   if (!href || href.startsWith("#") || href.startsWith("?")) return false;
   try {
     const url = new URL(href, base);
-    return url.origin === new URL(base).origin && /^\/rezervacija\/?$/.test(url.pathname);
+    return url.origin === new URL(base).origin && /^(\/vizitas\/[^/]+)?\/rezervacija\/?$/.test(url.pathname);
   } catch {
     return false;
   }

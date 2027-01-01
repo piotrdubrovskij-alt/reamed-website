@@ -97,15 +97,13 @@ export default function Footer() {
         <div className="grid gap-10 desk:grid-cols-[minmax(0,1.1fr)_auto_auto] desk:gap-x-14 lg:gap-x-[72px] desk:items-start">
           <div className="flex flex-col gap-6">
             <p className="max-w-[22ch] text-lead font-medium text-balance">{t.footer.tagline}</p>
-            {landing ? (
-              <PageBookingLink className={bookButton}>{t.booking.online}</PageBookingLink>
-            ) : (
-              !pathname.startsWith("/rezervacija") && (
-                <Link href="/rezervacija" className={bookButton}>
-                  {t.booking.online}
-                </Link>
-              )
-            )}
+            {landing
+              ? !pathname.endsWith("/rezervacija") && <PageBookingLink className={bookButton}>{t.booking.online}</PageBookingLink>
+              : !pathname.startsWith("/rezervacija") && (
+                  <Link href="/rezervacija" className={bookButton}>
+                    {t.booking.online}
+                  </Link>
+                )}
           </div>
 
           <ContactDetails />

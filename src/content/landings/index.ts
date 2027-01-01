@@ -17,6 +17,9 @@ export function landingScope(page: LandingPage): BookingScope {
   return { team: page.team.specialists.map((p) => p.slug), visits };
 }
 
+/** The address of the same form as a page of its own, for a new tab and without JavaScript. */
+export const landingForm = (page: LandingPage) => `/vizitas/${page.slug}/rezervacija`;
+
 // The build stops if a page names a review that does not exist or is on hold.
 for (const p of landingPages) {
   for (const id of p.reviews) if (!getReviewById(id)) throw new Error(`landings/${p.slug}: no review ${id}`);
