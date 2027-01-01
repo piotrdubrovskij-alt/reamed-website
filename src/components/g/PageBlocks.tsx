@@ -438,7 +438,8 @@ export function SourcesSection({
 }) {
   const reviewer = reviewed ? getSpecialistBySlug(reviewed.by) : undefined;
   return (
-    <section aria-labelledby="saltiniai-h" className="bg-paper py-16 desk:py-20">
+    // On a unified page the questions stand right above on the same background: their own bottom padding is the gap.
+    <section aria-labelledby="saltiniai-h" className={`bg-paper pb-16 desk:pb-20 ${licence ? "" : "pt-16 desk:pt-20"}`}>
       <div className="wrap">
         <Disclosure id="saltiniai-h" title="Šaltiniai" band="bg-ground">
           <ol className="flex flex-col gap-3 max-w-[760px] text-small list-decimal pl-5 marker:text-graphite">
@@ -478,7 +479,7 @@ export function SourcesSection({
               height={64}
               className="size-16 shrink-0 rounded-full object-cover object-[50%_18%]"
             />
-            <p className="text-small text-graphite max-w-[560px]">
+            <p className="text-small text-graphite max-w-[640px] text-pretty">
               Medicininį turinį peržiūrėjo{" "}
               <Link href={`/specialistai/${reviewer.slug}`} className="link-action text-ink">
                 {reviewer.name}
