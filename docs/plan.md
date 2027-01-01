@@ -287,7 +287,7 @@ Search Console — в аккаунте info@reamed.lt (`sc-domain:reamed.lt`), �
     «Ką gydome» есть страницы — PR #47
   - [x] Остальные темы всех разделов (решение Piotr 07.11: сначала закончить «Ką gydome», потом статьи) — пачки 8–14, PR #41–#47
 - [ ] **Одна страница услуги для Google Ads и поиска** (решение Piotr 01.01.2027, вместо отдельной рекламной страницы):
-  - [ ] этап 1: общий шаблон и `/paslaugos/manualine-terapija`, «jei lieka laiko» убрано по всему сайту — PR #117, ждёт «публикуем» от Piotr
+  - [x] этап 1: общий шаблон и `/paslaugos/manualine-terapija`, «jei lieka laiko» убрано по всему сайту — PR #117, влит по слову Piotr 02.01.2027
   - [ ] этап 2, только данными (`unified` в `src/content/services/<slug>.ts`): kineziterapija, osteopatija (один специалист),
     pooperacinė reabilitacija, sporto reabilitacija, gydomasis masažas, fizioterapija; для каждой нужно фото процедуры 3:2
     и «кого выбрать» от Piotr. Потом удалить `ServicePageContent`
