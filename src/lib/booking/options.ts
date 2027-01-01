@@ -1,4 +1,5 @@
 import type { ServiceSlug, SpecialistSlug } from "@/data/reviews";
+import { SPECIALIST_SLUGS } from "./format";
 import type { CatalogueService, VisitType } from "./types";
 
 // Only the list of suitable people and visit options lives in the UI. Never send
@@ -10,6 +11,12 @@ export type BookingScope = {
   nearest?: boolean;
   /** Answered on the page itself (BookingStart): the form opens with it and does not ask again. */
   visitType?: VisitType;
+  /** Ad landing pages (src/content/landings): exactly one catalogue service per person and visit type. Nobody and
+   * nothing outside this list is offered, and the panel has no link to the full /rezervacija. */
+  visits?: Partial<Record<SpecialistSlug, Record<VisitType, string>>>;
+  /** A free time pressed on the page itself, for `specialist` and `visitType`: the form opens at the contacts.
+   * The clinic system checks the time again when it is held. */
+  pick?: { start: number; end: number };
 };
 
 export function offers(service: CatalogueService, specialistId: string, type: VisitType, scope?: BookingScope) {
@@ -18,6 +25,11 @@ export function offers(service: CatalogueService, specialistId: string, type: Vi
     !service.durationMinutes || service.durationMinutes <= 0 ||
     !service.specialists.some((s) => s.id === specialistId && s.status === "enabled")
   ) return false;
+  if (scope?.visits) {
+    const slug = SPECIALIST_SLUGS[specialistId] as SpecialistSlug | undefined;
+    return (service.category === "consultation") === (type === "first_visit") &&
+      slug !== undefined && scope.visits[slug]?.[type] === service.id;
+  }
   if (type === "first_visit") return service.category === "consultation";
   if (service.category === "consultation") return false;
   if (!scope?.service) return true; // Specialist directory or the full booking page.

@@ -70,7 +70,7 @@ let tagLoaded = false;
 let silenced = false;
 /** Booking forms on this page with something to lose (a chosen time, the contacts step, a held order). */
 let unfinished = 0;
-const sections = new Set(["ka-gydome", "paslaugos", "specialistai", "kainos", "rezervacija", "kontaktai"]);
+const sections = new Set(["ka-gydome", "paslaugos", "specialistai", "kainos", "rezervacija", "kontaktai", "vizitas"]);
 const FORM_PATH = "/rezervacija";
 // The result, the order by its link, the account and the rules are not the form. A fixed list of their
 // paths, never the query: the real addresses carry an order number or a signed link.

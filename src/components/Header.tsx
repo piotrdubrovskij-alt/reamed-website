@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import { CalendarDays, Check, ChevronDown, Menu, Phone, X } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { Language } from "@/lib/translations";
+import { PageBookingLink, usePageBooking } from "@/components/booking/PageBooking";
 import { GIFT_VOUCHER_LIVE } from "@/lib/voucher/launch";
 
 function LanguageSwitch({ className = "" }: { className?: string }) {
@@ -113,10 +114,16 @@ function LanguageMenu() {
   );
 }
 
+const bookIcon =
+  "lg:hidden inline-flex items-center justify-center size-11 rounded-full bg-graphite text-white hover:bg-ink transition-colors duration-150";
+const bookButton = "max-lg:hidden btn btn-dark min-h-[46px] px-[22px] text-small";
+
 export default function Header() {
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  // An ad landing page has its own people: its booking buttons open the form on the page.
+  const landing = usePageBooking() !== null;
 
   // The logo always lands on the top of the home page. On the home page itself
   // (also /#kontaktai) scroll up and drop the anchor; elsewhere Link opens it at the top.
@@ -193,16 +200,23 @@ export default function Header() {
           >
             <Phone size={22} aria-hidden="true" />
           </a>
-          <Link
-            href="/rezervacija"
-            aria-label={t.header.book}
-            className="lg:hidden inline-flex items-center justify-center size-11 rounded-full bg-graphite text-white hover:bg-ink transition-colors duration-150"
-          >
-            <CalendarDays size={22} aria-hidden="true" />
-          </Link>
-          <Link href="/rezervacija" className="max-lg:hidden btn btn-dark min-h-[46px] px-[22px] text-small">
-            {t.header.register}
-          </Link>
+          {landing ? (
+            <PageBookingLink className={bookIcon}>
+              <CalendarDays size={22} aria-hidden="true" />
+              <span className="sr-only">{t.header.book}</span>
+            </PageBookingLink>
+          ) : (
+            <Link href="/rezervacija" aria-label={t.header.book} className={bookIcon}>
+              <CalendarDays size={22} aria-hidden="true" />
+            </Link>
+          )}
+          {landing ? (
+            <PageBookingLink className={bookButton}>{t.header.register}</PageBookingLink>
+          ) : (
+            <Link href="/rezervacija" className={bookButton}>
+              {t.header.register}
+            </Link>
+          )}
           <button
             type="button"
             onClick={() => setOpen((o) => !o)}

@@ -221,6 +221,16 @@ export default function BookingContent({ scope }: { scope?: BookingScope }) {
     setPreselect(null);
     if (scope?.specialist && id) {
       setSpecialistId(id);
+      // A free time pressed on the page (landing pages): its visit is the order, the contacts come next.
+      const { pick, visitType: type } = scope;
+      const fits = pick && type && pick.start > now ? services.filter((s) => offers(s, id, type, scope)) : [];
+      if (pick && fits.length === 1) {
+        const [chosen] = fits;
+        setCart([{ serviceId: chosen.id, specialistId: id, start: pick.start, end: pick.end,
+          amountCents: chosen.amountCents!, durationMinutes: chosen.durationMinutes! }]);
+        setSelecting(false);
+        setStep(2);
+      }
     } else if (found && id) {
       const type: VisitType = found.category === "consultation" ? "first_visit" : "returning";
       if (offers(found, id, type)) {
@@ -279,6 +289,14 @@ export default function BookingContent({ scope }: { scope?: BookingScope }) {
     answered.current = false;
     trackBooking("booking_visit_type_selected");
   }, []);
+
+  // So is a time pressed on the page, once it has become the order.
+  const picked = useRef(Boolean(scope?.pick));
+  useEffect(() => {
+    if (!picked.current || !services.length) return;
+    picked.current = false;
+    if (cart.length) trackBooking("booking_slot_selected");
+  }, [services.length, cart.length]);
 
   const total = cart.reduce((sum, line) => sum + line.amountCents, 0);
   const specialistName = (id: string) =>

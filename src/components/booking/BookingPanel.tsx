@@ -77,7 +77,8 @@ const marked = () => Boolean((window.history.state as Record<string, unknown> | 
 const AFTER_FORM = /^\/rezervacija\/(rezultatas|uzsakymas|mano-vizitai)(\/|$)/;
 
 const keyOf = (scope: BookingScope) =>
-  JSON.stringify([scope.service ?? null, scope.specialist ?? null, scope.team ?? null, Boolean(scope.nearest), scope.visitType ?? null]);
+  JSON.stringify([scope.service ?? null, scope.specialist ?? null, scope.team ?? null, Boolean(scope.nearest), scope.visitType ?? null,
+    scope.visits ?? null, scope.pick?.start ?? null]);
 
 function fallback(specialist?: string) {
   return specialist ? `/rezervacija?specialistas=${specialist}` : "/rezervacija";
@@ -383,8 +384,9 @@ function Panel({ session, open, status, other, trigger, fold, onContinue, onNew,
           <div hidden={other}>{children}</div>
           <div className="mt-6 flex flex-wrap items-center gap-x-7 text-small">
             {/* The way out to the booking page starts an empty form there. It is offered only while nothing would
-                be lost, and never in a form started by the answer in the article: that path stays on the article. */}
-            {!session.scope.visitType && !status.dirty && !other && (
+                be lost, and never in a form started by the answer in the article: that path stays on the article. An ad
+                landing page (`visits`) never offers it: /rezervacija lists every specialist. */}
+            {!session.scope.visitType && !session.scope.visits && !status.dirty && !other && (
               <Link className="link-action inline-flex items-center min-h-11" data-booking-fallback prefetch={false}
                 href={fallback(session.scope.specialist)}>
                 {copy.openBookingPage}
