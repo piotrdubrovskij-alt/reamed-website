@@ -100,6 +100,12 @@ html {
   scroll-padding-top: var(--header-h);
 }
 
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
 /* Graphite blocks set --focus-ring to mint. A utility can't recolour this rule: it is unlayered. */
 :focus-visible {
   outline: 3px solid var(--focus-ring, var(--color-focus));

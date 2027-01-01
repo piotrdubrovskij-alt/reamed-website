@@ -175,7 +175,7 @@ export default function Header() {
         <nav className="hidden lg:block" aria-label={t.header.mainMenu}>
           {/* Six items since the gift voucher: below xl tighter gaps and the phone-size wordmark, so that no item breaks into two
               lines and the button ends at the page's edge from 1024 px and, with the phone number, from 1280 px. */}
-          <ul className="flex gap-3.5 xl:gap-[26px] min-[1320px]:gap-[30px] text-small font-medium">
+          <ul className="flex gap-3.5 xl:gap-[26px] min-[82.5rem]:gap-[30px] text-small font-medium">
             {navItems.map((item) => (
               <li key={item.href}>
                 <Link

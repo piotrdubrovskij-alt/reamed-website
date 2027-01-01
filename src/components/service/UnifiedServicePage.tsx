@@ -65,7 +65,8 @@ export default function UnifiedServicePage({ page }: { page: UnifiedPage }) {
             alt={photo.alt}
             width={photo.width}
             height={photo.height}
-            priority
+            loading="eager"
+            fetchPriority="high"
             quality={90}
             sizes="(min-width: 1440px) 686px, (min-width: 821px) 55vw, 100vw"
             className="block w-full h-auto rounded-[20px] desk:rounded-[24px]"
