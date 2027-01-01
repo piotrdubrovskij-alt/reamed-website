@@ -1,7 +1,8 @@
 // node scripts/check-ad-attribution.mjs (Node 22.18+). Synthetic orders, no network.
 import assert from "node:assert/strict";
 import { registerHooks } from "node:module";
-import { ADS_HEADER, adsForHold, captureAds, validAdsHeader } from "../src/lib/booking/ad-attribution.ts";
+import { ADS_HEADER, adTags, adsForHold, captureAds, validAdsHeader } from "../src/lib/booking/ad-attribution.ts";
+import { formAddress, pressedIn } from "../src/lib/booking/form-address.ts";
 
 const origin = "https://reamed.lt";
 const tags = "rm_campaign=22980271360&rm_group=206516771967&rm_ad=834614875145";
@@ -76,6 +77,50 @@ for (const [group, ad] of [
   enter(`/?rm_campaign=22980271360&rm_group=${group}&rm_ad=${ad}`);
   assert.equal(adsForHold(true), `v1.22980271360.${group}.${ad}`);
 }
+
+// The form of a service page on a page of its own. Its address: the tags and what was pressed, nothing else of the query.
+const ad = "/paslaugos/test", form = "/rezervacija/paslauga/test";
+const team = ["piotr-dubrovskij", "mangirdas-kazacenko"];
+const pressed = { specialist: team[1], visitType: "returning", start: 1767776400000 };
+enter(ad + "?gclid=discard&" + tags + "&unrelated=discard", false);
+const address = formAddress(form, pressed, adTags());
+assert.equal(address, `${form}?specialistas=mangirdas-kazacenko&vizitas=pakartotinis&laikas=1767776400000&${tags}`);
+assert.deepEqual(pressedIn(new URL(address, origin).searchParams, team), pressed);
+assert.equal(formAddress(form, {}, ""), form);
+assert.equal(formAddress(form, { visitType: "first_visit", start: 1 }, ""), form + "?vizitas=pirmasis"); // No time without a person.
+for (const [query, read] of [
+  ["", {}], ["specialistas=kotryna-kairyte&vizitas=pirmasis&laikas=1767776400000", { visitType: "first_visit" }],
+  ["specialistas=piotr-dubrovskij&vizitas=x&laikas=1767776400000", { specialist: team[0] }],
+  ["specialistas=piotr-dubrovskij&vizitas=pirmasis&laikas=1e12", { specialist: team[0], visitType: "first_visit" }],
+  ["vizitas=constructor&specialistas=constructor", {}],
+]) assert.deepEqual(pressedIn(new URLSearchParams(query), team), read, query);
+// A new tab: no session storage of the first one. Consent there, or already given.
+for (const granted of [true, false]) {
+  session.clear();
+  enter(address, granted, origin + ad);
+  if (!granted) captureAds(true);
+  assert.equal(adsForHold(true), expected);
+}
+// Pressed before the service page's script could add the tags: they are in the address it was opened from.
+const early = formAddress(form, pressed, "");
+session.clear();
+enter(early, true, origin + ad + "?gclid=discard&" + tags);
+assert.equal(adsForHold(true), expected);
+assert.equal(formAddress(form, {}, adTags()), form + "?" + tags);
+assert.doesNotMatch(JSON.stringify([...session]), /discard|gclid|http/);
+clock += 1800000; // Neither a reload nor «back» starts the half hour again.
+enter(early, true, origin + ad + "?" + tags, "reload");
+assert.equal(adsForHold(true), null);
+for (const [path, referrer] of [
+  [early, ""], [early, origin + ad], [early, "https://example.org" + ad + "?" + tags], [early, origin + "/paslaugos/other?" + tags],
+  [early, origin + ad + "?" + tags + "&msclkid=x"], ["/rezervacija", origin + "/?" + tags], [early + "&gclid=other", origin + ad + "?" + tags],
+]) {
+  session.clear();
+  enter(path, true, referrer);
+  assert.equal(adsForHold(true), null, path + " " + referrer);
+  assert.equal(adTags(), "", path + " " + referrer);
+}
+
 for (const bad of [null, "", expected + ".1", expected + ", " + expected, expected + "x", " " + expected,
   expected.replace("206516771967", "0"), expected.replace("206516771967", "1".repeat(20)), expected.replace("v1", "v2"),
   expected.replace("834614875145", "834614875157"), "v1.22980271360.180055723850.772212819777"]) {
@@ -137,4 +182,4 @@ enter(landing);
 await api.hold(input);
 assert.equal(sent.headers[ADS_HEADER], undefined);
 assert.equal(sent.body, JSON.stringify(input));
-console.log("PASS: consent, fixed expiry, replacement, invalid tags, isolated visits, real client and proxy, no network");
+console.log("PASS: consent, fixed expiry, replacement, invalid tags, isolated visits, a service page's form in a new tab, real client and proxy, no network");

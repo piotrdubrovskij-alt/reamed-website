@@ -112,6 +112,7 @@ export const SPECIALIST_SLUGS: Record<string, string> = {
   "rm-erikas": "erikas-jatkauskas",
   "rm-mangirdas": "mangirdas-kazacenko",
 };
+export const specialistIdOf = (slug: string) => Object.keys(SPECIALIST_SLUGS).find((id) => SPECIALIST_SLUGS[id] === slug)!;
 
 /** Short roles under the photos on the booking page (Piotr 02.11.2026), by clinic system id. */
 const BOOKING_ROLES: Record<string, Record<Language, string>> = {

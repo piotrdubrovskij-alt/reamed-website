@@ -31,6 +31,7 @@ export const translations = {
       language: "Kalba",
       call: "Skambinti",
       book: "Registruotis vizitui",
+      time: "Rinktis laiką",
     },
     hero: {
       title: "Kineziterapijos klinika Vilniuje",
@@ -65,8 +66,8 @@ export const translations = {
     },
     visit: {
       title: "Pirmasis vizitas",
-      // Piotr, 26.12.2026: treatment at the first visit depends on time and clinical need, it is not promised.
-      statement: "Konsultacija, ištyrimas ir gydymo planas. Jei lieka laiko ir tai kliniškai tikslinga, gydymą pradedame iš karto.",
+      // Piotr, 01.01.2027: treatment starts at the first visit unless the assessment shows medical contraindications.
+      statement: "Konsultacija, ištyrimas ir gydymo planas. Jei ištyrimo metu nenustatome medicininių kontraindikacijų, gydymą pradedame iš karto.",
       // From src/data/prices.ts, so the home page and /kainos always agree.
       facts: [FIRST_VISIT.duration.lt, formatPrice(FIRST_VISIT.price, "lt")],
       offer: `Su paketu tolesni vizitai pigesni: kineziterapija nuo ${formatPrice(KT_FROM, "lt")} vietoj ${formatPrice(KT.price, "lt")}.`,
@@ -131,6 +132,7 @@ export const translations = {
       language: "Language",
       call: "Call",
       book: "Book a visit",
+      time: "Choose a time",
     },
     hero: {
       title: "Physiotherapy clinic in Vilnius",
@@ -164,7 +166,7 @@ export const translations = {
     },
     visit: {
       title: "First visit",
-      statement: "Consultation, assessment and a treatment plan. If time allows and it is clinically appropriate, we start treatment straight away.",
+      statement: "Consultation, assessment and a treatment plan. If the assessment shows no medical contraindications, we start treatment straight away.",
       facts: [FIRST_VISIT.duration.en, formatPrice(FIRST_VISIT.price, "en")],
       offer: `Follow-up visits cost less in a package: physiotherapy from ${formatPrice(KT_FROM, "en")} instead of ${formatPrice(KT.price, "en")}.`,
       cta: "Book a visit",

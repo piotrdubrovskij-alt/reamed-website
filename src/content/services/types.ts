@@ -1,10 +1,22 @@
 import type { ServiceSlug, SpecialistSlug } from "@/data/reviews";
 import type { Source } from "@/content/conditions/types";
-import type { PriceId } from "@/data/prices";
+import type { PriceId, PricedService } from "@/data/prices";
+import type { VisitType } from "@/lib/booking/types";
 
-// One service page (/paslaugos/<slug>) as data. The look lives in ServicePageContent (mockup G, the same
-// blocks as the problem pages); texts live here, one file per page. Lithuanian only for now.
+// One service page (/paslaugos/<slug>) as data. The look lives in UnifiedServicePage when the page has `unified`
+// (one page for Google Ads and for search, Piotr 01.01.2027), otherwise still in ServicePageContent (mockup G).
+// Texts live here, one file per page. Lithuanian only for now.
 // No long dashes in Lithuanian texts (CLAUDE.md). Plan of 07.11.2026: services are rewritten on template G.
+
+/** A person who can be booked from the unified page. Licence and languages come from src/lib/specialists.ts. */
+export type ServiceSpecialist = {
+  slug: SpecialistSlug;
+  role: string;
+  /** About 200 characters. Only what the specialist's own page says. */
+  text: string;
+  /** The clinic system's service for each visit, and the price shown until its catalogue has loaded. */
+  visits: Record<VisitType, { service: string; price: PricedService }>;
+};
 
 export type ServicePage = {
   slug: ServiceSlug;
@@ -29,8 +41,9 @@ export type ServicePage = {
   /** The operation picker (OperationPicker) above «Kas tai yra»; the topics it lists are not repeated lower on the page. */
   picker?: boolean;
   about: { title?: string; paragraphs: string[]; list?: { intro: string; items: string[] } };
-  /** "Kam tai padeda": complaints in plain words, then links to the problem pages (/ka-gydome/<slug>). */
-  helps: { items: string[]; note?: string; pages: string[] };
+  /** "Kam tai padeda": complaints in plain words, then links to the problem pages (/ka-gydome/<slug>).
+   *  An item may link to a problem page itself: [words](/ka-gydome/<slug>). */
+  helps: { title?: string; items: string[]; note?: string; pages: string[] };
   /** "Kaip vyksta vizitas": bold opening words, then the rest of the sentence. */
   visit: { lead: string; text: string }[];
   visitNote?: string;
@@ -61,4 +74,20 @@ export type ServicePage = {
   /** Filled in when the specialist has read and approved the text. Until then nothing is shown. */
   reviewed: { by: SpecialistSlug; date: string } | null;
   related: { href: string; label: string }[];
+  /** The unified page: booking first (rating, facts, symptoms, people with their free times), then the whole clinical
+   *  text above. Every booking button on it offers only `people` and their `visits`. */
+  unified?: {
+    /** 3:2, shown whole. */
+    photo: { src: string; width: number; height: number; alt: string };
+    /** Four short lines under the buttons. */
+    facts: string[];
+    /** What this treatment is not and how we work, under the symptoms. */
+    callout: string;
+    /** Whom to choose: the first paragraph is for everybody. Leave it out when there is one person. */
+    triage?: string[];
+    /** The same people, in the same order, as `team.specialists`. */
+    people: ServiceSpecialist[];
+    /** Ids from src/data/reviews.ts. The first three sentences are shown: check that the outcome is among them. */
+    reviews: string[];
+  };
 };

@@ -66,8 +66,9 @@ export default function ConsentBanner() {
       if (readConsent() !== "granted") {
         captureAds(false);
         stopAnalytics();
-      } else {
-        loadGoogleTag();
+      } else if (loadGoogleTag()) {
+        // «Sutinku» was pressed in another tab while this page was open.
+        captureAds(true);
       }
     };
     const onClick = (e: MouseEvent) => {

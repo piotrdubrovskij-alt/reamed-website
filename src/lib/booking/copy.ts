@@ -15,7 +15,7 @@ const lt = {
   returning: "Ne, jau lankiausi",
   returningHint: "Kineziterapija ar masažas",
   firstVisitNote:
-    "Pirmo vizito metu specialistas įvertina jūsų būklę ir sudaro planą. Jei lieka laiko ir tai kliniškai tikslinga, pradeda gydymą. Procedūros registruojamos po konsultacijos.",
+    "Pirmo vizito metu specialistas įvertina jūsų būklę ir sudaro planą. Jei ištyrimo metu nenustato medicininių kontraindikacijų, gydymą pradeda tą pačią dieną. Procedūros registruojamos po konsultacijos.",
 
   specialist: "Specialistas",
   service: "Paslauga",
@@ -26,6 +26,7 @@ const lt = {
   noSlotsWeek: "Šią savaitę laisvų laikų nėra. Pažiūrėkite kitą savaitę.",
   loadingSlots: "Ieškome laisvų laikų…",
   slotsUnavailable: "Nepavyko gauti laisvų laikų. Bandykite dar kartą arba skambinkite.",
+  timeTaken: "Šis laikas jau užimtas arba nebesiūlomas. Pasirinkite kitą laiką.",
   prevWeek: "Ankstesnė savaitė",
   nextWeek: "Kita savaitė",
   retry: "Bandyti dar kartą",
@@ -194,7 +195,7 @@ const en: typeof lt = {
   returning: "No, I have been before",
   returningHint: "Physiotherapy or massage",
   firstVisitNote:
-    "During the first visit the specialist assesses your condition and makes a plan. If time allows and it is clinically appropriate, treatment starts at the same visit. Procedures are booked after the consultation.",
+    "During the first visit the specialist assesses your condition and makes a plan. If the assessment shows no medical contraindications, treatment starts at the same visit. Procedures are booked after the consultation.",
 
   specialist: "Specialist",
   service: "Service",
@@ -205,6 +206,7 @@ const en: typeof lt = {
   noSlotsWeek: "No free times this week. Try the next week.",
   loadingSlots: "Looking for free times…",
   slotsUnavailable: "Could not load free times. Try again or call us.",
+  timeTaken: "This time is already taken or no longer offered. Please choose another one.",
   prevWeek: "Previous week",
   nextWeek: "Next week",
   retry: "Try again",

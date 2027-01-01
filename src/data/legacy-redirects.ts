@@ -43,6 +43,10 @@ const rules: Array<[string, string]> = [
   // /kineziterapija/anything stays 404 instead of guessing.
   ["/kineziterapija", PHYSIO],
   ["/manualine-terapija", "/paslaugos/manualine-terapija"],
+  // The separate ad page of PR #117 became the service page itself before it went live (Piotr 01.01.2027). Only test links
+  // may hold its address; the ad's query goes along.
+  ["/vizitas/manualine-terapija-vilniuje", "/paslaugos/manualine-terapija"],
+  ["/vizitas/manualine-terapija-vilniuje/rezervacija", "/rezervacija/paslauga/manualine-terapija"],
   ["/gydomasis-masazas", "/paslaugos/gydomasis-masazas"],
   ["/sporto-kineziterapija/:path*", "/paslaugos/sporto-reabilitacija"],
   ["/sporto-traumu-reabilitacija/:path*", "/paslaugos/sporto-reabilitacija"],

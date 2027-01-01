@@ -3,8 +3,9 @@ import { getSpecialistBySlug } from "@/lib/specialists";
 import { SITE_URL } from "@/lib/seo";
 import { sourceHref } from "@/content/conditions/types";
 
-// schema.org for a service page: the page itself (MedicalWebPage about a MedicalTherapy),
-// its questions (FAQPage) and the breadcrumb ReaMed › Paslaugos › page. The clinic node lives in the root layout (#clinic).
+// schema.org for a service page: the page itself (MedicalWebPage about a MedicalTherapy), who reviewed it and the licence
+// number already shown on the site, its questions (FAQPage) and the breadcrumb. The clinic node (MedicalClinic: address,
+// phone, opening hours) lives in the root layout (#clinic).
 export function serviceJsonLd(page: ServicePage) {
   const url = `${SITE_URL}/paslaugos/${page.slug}`;
   const reviewer = page.reviewed ? getSpecialistBySlug(page.reviewed.by) : undefined;
@@ -31,6 +32,7 @@ export function serviceJsonLd(page: ServicePage) {
                 "@id": `${SITE_URL}/specialistai/${reviewer.slug}#person`,
                 name: reviewer.name,
                 jobTitle: reviewer.role,
+                ...(reviewer.license ? { identifier: reviewer.license } : {}),
                 url: `${SITE_URL}/specialistai/${reviewer.slug}`,
                 worksFor: { "@id": `${SITE_URL}/#clinic` },
               },
@@ -61,9 +63,9 @@ export function serviceJsonLd(page: ServicePage) {
       {
         "@type": "BreadcrumbList",
         itemListElement: [
-          { name: "ReaMed", item: SITE_URL },
+          { name: page.unified ? "Pradžia" : "ReaMed", item: SITE_URL },
           { name: "Paslaugos", item: `${SITE_URL}/paslaugos` },
-          { name: page.navTitle, item: url },
+          { name: page.unified ? page.hero.h1 : page.navTitle, item: url },
         ].map((crumb, i) => ({ "@type": "ListItem", position: i + 1, ...crumb })),
       },
     ],

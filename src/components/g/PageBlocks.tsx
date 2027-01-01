@@ -5,6 +5,7 @@ import type { ProcedurePhoto } from "@/lib/procedure-photos";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ArrowDown, ChevronDown, Phone, TriangleAlert } from "lucide-react";
+import LinkedText from "@/components/g/LinkedText";
 import { sourceHref, type Source } from "@/content/conditions/types";
 import type { Review, SpecialistSlug } from "@/data/reviews";
 import { GOOGLE_REVIEWS } from "@/data/reviews";
@@ -12,7 +13,7 @@ import { getSpecialistBySlug } from "@/lib/specialists";
 import { translations } from "@/lib/translations";
 import { SPECIALIST_NAMES, firstSentences, formatRating, reviewsCountLabel, specialistPhoto } from "@/components/reviews/format";
 
-// Blocks shared by the problem pages (ConditionPageContent) and the service pages (ServicePageContent):
+// Blocks shared by the problem pages (ConditionPageContent) and the service pages (UnifiedServicePage, ServicePageContent):
 // mockup G, docs/design/redesign-g/nugaros-skausmas.html. Sections change background instead of lines or cards.
 // Server components: the text is Lithuanian only until /en and /ru exist.
 
@@ -26,12 +27,15 @@ export const prose = "text-body max-w-[500px]";
 export const dot =
   "flex gap-4 items-baseline text-body leading-[1.45] before:content-[''] before:shrink-0 before:size-3 before:rounded-full before:translate-y-[-2px]";
 
+/** An item may hold links to problem pages: [words](/ka-gydome/slug). */
 export function Dots({ items, dark = false }: { items: string[]; dark?: boolean }) {
   return (
     <ul className="grid gap-x-10 gap-y-5.5 sm:grid-cols-2 content-start">
       {items.map((item) => (
         <li key={item} className={`${dot} ${dark ? "before:bg-graphite" : "before:bg-mint"}`}>
-          {item}
+          <span>
+            <LinkedText text={item} />
+          </span>
         </li>
       ))}
     </ul>
@@ -197,7 +201,32 @@ export function UrgentSection({ id, title, note, items }: { id: string; title: s
 }
 
 /** "When it does not fit" on the service pages: dark dots on the darker ground. */
-export function WarningSection({ id, title, note, items }: { id: string; title: string; note: string; items: string[] }) {
+export function WarningSection({ id, title, note, items, card = false }: {
+  id: string;
+  title: string;
+  note: string;
+  items: string[];
+  /** A paper card on the same ground as the section above it (unified service pages). */
+  card?: boolean;
+}) {
+  if (card) {
+    return (
+      <section aria-labelledby={id} className="bg-ground pb-section md:pb-section-md">
+        <div className="wrap">
+          <div className="rounded-[24px] desk:rounded-[28px] bg-paper px-6 py-8 desk:p-12 grid gap-7 desk:grid-cols-[5fr_7fr] desk:gap-14">
+            <div>
+              <h2 id={id} className="flex items-start gap-3 text-h3-m desk:text-h3 text-balance">
+                <TriangleAlert size={24} aria-hidden="true" className="mt-0.5 desk:mt-1.5 shrink-0" />
+                {title}
+              </h2>
+              <p className="mt-4 text-body max-w-[500px]">{note}</p>
+            </div>
+            <Dots items={items} dark />
+          </div>
+        </div>
+      </section>
+    );
+  }
   return (
     <section aria-labelledby={id} className="bg-ground-hover py-16 desk:py-24">
       <div className={`wrap ${twoCols}`}>
@@ -215,6 +244,7 @@ export function WarningSection({ id, title, note, items }: { id: string; title: 
 
 /** Who works with it: graphite block with arched photos. */
 export function TeamSection({
+  id,
   title,
   specialists,
   note,
@@ -222,6 +252,8 @@ export function TeamSection({
   scope,
   lead,
 }: {
+  /** #specialistai on the service pages: «Rinktis laiką» in the header leads down to it. */
+  id?: string;
   title: string;
   specialists: SpecialistSlug[];
   note?: string;
@@ -233,7 +265,7 @@ export function TeamSection({
   lead?: string[];
 }) {
   return (
-    <section aria-labelledby="komanda-h" className="bg-graphite text-white section-y [--focus-ring:var(--color-mint)]">
+    <section id={id} aria-labelledby="komanda-h" className="bg-graphite text-white section-y [--focus-ring:var(--color-mint)]">
       <div className="wrap">
         <div className="mb-10 desk:mb-14">
           <h2 id="komanda-h" className={`${h2} text-mint`}>
@@ -322,18 +354,29 @@ export function FaqSection({
 }
 
 /** Reviews: only when at least two match the page's tag. */
-export function ReviewsSection({ reviews }: { reviews: Review[] }) {
+export function ReviewsSection({
+  reviews,
+  band = "bg-ground",
+  badge,
+}: {
+  reviews: Review[];
+  band?: "bg-paper" | "bg-ground";
+  /** The rating with its stars (unified service pages) instead of the plain link to the Google listing. */
+  badge?: ReactNode;
+}) {
   if (reviews.length < 2) return null;
   return (
-    <section aria-labelledby="atsiliepimai-h" className="bg-ground section-y">
+    <section id="atsiliepimai" aria-labelledby="atsiliepimai-h" className={`${band} section-y`}>
       <div className="wrap grid gap-10 desk:grid-cols-[4fr_8fr] desk:gap-[72px] desk:items-start">
         <div>
           <h2 id="atsiliepimai-h" className={h2}>
             Atsiliepimai
           </h2>
-          <a href={GOOGLE_REVIEWS.url} target="_blank" rel="noopener noreferrer" className="link-action mt-5 inline-flex items-center min-h-11 text-small">
-            {reviewsCountLabel(GOOGLE_REVIEWS.count, "lt", { quoted: false })}, {formatRating(GOOGLE_REVIEWS.rating, "lt")}
-          </a>
+          {badge ?? (
+            <a href={GOOGLE_REVIEWS.url} target="_blank" rel="noopener noreferrer" className="link-action mt-5 inline-flex items-center min-h-11 text-small">
+              {reviewsCountLabel(GOOGLE_REVIEWS.count, "lt", { quoted: false })}, {formatRating(GOOGLE_REVIEWS.rating, "lt")}
+            </a>
+          )}
         </div>
         <div className="flex flex-col gap-12">
           {/* As on the home page: the first sentences verbatim, author, then who it is about. */}
@@ -381,18 +424,22 @@ export function ReviewsSection({ reviews }: { reviews: Review[] }) {
 export function SourcesSection({
   sources,
   reviewed,
-  related,
+  related = [],
   neighbours = [],
+  licence = false,
 }: {
   sources: Source[];
   reviewed: { by: SpecialistSlug; date: string } | null;
-  related: { href: string; label: string }[];
+  /** The reviewer with a portrait and the licence number (unified service pages). */
+  licence?: boolean;
+  related?: { href: string; label: string }[];
   /** Other pages of the same section (problem pages only). */
   neighbours?: { href: string; label: string }[];
 }) {
   const reviewer = reviewed ? getSpecialistBySlug(reviewed.by) : undefined;
   return (
-    <section aria-labelledby="saltiniai-h" className="bg-paper py-16 desk:py-20">
+    // On a unified page the questions stand right above on the same background: their own bottom padding is the gap.
+    <section aria-labelledby="saltiniai-h" className={`bg-paper pb-16 desk:pb-20 ${licence ? "" : "pt-16 desk:pt-20"}`}>
       <div className="wrap">
         <Disclosure id="saltiniai-h" title="Šaltiniai" band="bg-ground">
           <ol className="flex flex-col gap-3 max-w-[760px] text-small list-decimal pl-5 marker:text-graphite">
@@ -423,7 +470,25 @@ export function SourcesSection({
             ))}
           </ol>
         </Disclosure>
-        {reviewer && reviewed && (
+        {licence && reviewer && reviewed && (
+          <div className="mt-6 flex items-center gap-4">
+            <Image
+              src={specialistPhoto(reviewed.by)}
+              alt=""
+              width={64}
+              height={64}
+              className="size-16 shrink-0 rounded-full object-cover object-[50%_18%]"
+            />
+            <p className="text-small text-graphite max-w-[640px] text-pretty">
+              Medicininį turinį peržiūrėjo{" "}
+              <Link href={`/specialistai/${reviewer.slug}`} className="link-action text-ink">
+                {reviewer.name}
+              </Link>
+              , {reviewer.role.toLowerCase()} (licencija {reviewer.license}). Peržiūrėta <span className="whitespace-nowrap">{reviewed.date}</span>.
+            </p>
+          </div>
+        )}
+        {!licence && reviewer && reviewed && (
           <p className="mt-4 text-small text-graphite">
             Peržiūrėjo{" "}
             <Link href={`/specialistai/${reviewer.slug}`} className="link-action text-ink">

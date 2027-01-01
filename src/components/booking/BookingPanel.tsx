@@ -77,24 +77,26 @@ const marked = () => Boolean((window.history.state as Record<string, unknown> | 
 const AFTER_FORM = /^\/rezervacija\/(rezultatas|uzsakymas|mano-vizitai)(\/|$)/;
 
 const keyOf = (scope: BookingScope) =>
-  JSON.stringify([scope.service ?? null, scope.specialist ?? null, scope.team ?? null, Boolean(scope.nearest), scope.visitType ?? null]);
+  JSON.stringify([scope.service ?? null, scope.specialist ?? null, scope.team ?? null, Boolean(scope.nearest), scope.visitType ?? null,
+    scope.visits ?? null, scope.pick?.start ?? null]);
 
 function fallback(specialist?: string) {
   return specialist ? `/rezervacija?specialistas=${specialist}` : "/rezervacija";
 }
 
 /** One label everywhere, «Rinktis laiką»; who and what it is about is added for screen readers only.
- * Normal HTML navigation without JS, on modified clicks or if the browser lacks modal dialogs.
+ * Normal HTML navigation without JS, on modified clicks or if the browser lacks modal dialogs: to /rezervacija, or to
+ * `href`, the page's own form (unified service pages).
  * The existing document click listener counts this anchor, just like /rezervacija. */
-export function BookingLink({ scope = {}, className, children, context }: {
-  scope?: BookingScope; className?: string; children?: ReactNode; context?: string;
+export function BookingLink({ scope = {}, href = fallback(scope.specialist), className, children, context }: {
+  scope?: BookingScope; href?: string; className?: string; children?: ReactNode; context?: string;
 }) {
   const store = useContext(StoreContext);
   const { lang } = useLanguage();
   const en = lang === "en";
   return (
     <a
-      href={fallback(scope.specialist)}
+      href={href}
       aria-haspopup="dialog"
       className={className ?? "link-action inline-flex items-center min-h-11 text-small"}
       onClick={(event) => {
@@ -331,9 +333,9 @@ function Panel({ session, open, status, other, trigger, fold, onContinue, onNew,
     return () => {
       dialog.close();
       document.documentElement.style.overflow = previous;
-      // Back to where the person was: the link that opened the form, or the bar if that page is gone.
+      // Back to where the person was: the link that opened the form, or the bar if that link is gone or hidden.
       requestAnimationFrame(() => {
-        const back = opener?.isConnected ? opener : document.querySelector<HTMLElement>("[data-booking-resume] button");
+        const back = opener?.getClientRects().length ? opener : document.querySelector<HTMLElement>("[data-booking-resume] button");
         back?.focus({ preventScroll: true });
       });
     };
@@ -383,8 +385,9 @@ function Panel({ session, open, status, other, trigger, fold, onContinue, onNew,
           <div hidden={other}>{children}</div>
           <div className="mt-6 flex flex-wrap items-center gap-x-7 text-small">
             {/* The way out to the booking page starts an empty form there. It is offered only while nothing would
-                be lost, and never in a form started by the answer in the article: that path stays on the article. */}
-            {!session.scope.visitType && !status.dirty && !other && (
+                be lost, and never in a form started by the answer in the article: that path stays on the article. A
+                unified service page (`visits`) never offers it: /rezervacija lists every specialist. */}
+            {!session.scope.visitType && !session.scope.visits && !status.dirty && !other && (
               <Link className="link-action inline-flex items-center min-h-11" data-booking-fallback prefetch={false}
                 href={fallback(session.scope.specialist)}>
                 {copy.openBookingPage}

@@ -100,6 +100,12 @@ html {
   scroll-padding-top: var(--header-h);
 }
 
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
 /* Graphite blocks set --focus-ring to mint. A utility can't recolour this rule: it is unlayered. */
 :focus-visible {
   outline: 3px solid var(--focus-ring, var(--color-focus));
@@ -220,8 +226,13 @@ html {
   }
 }
 
-/* The bar of an unfinished booking is fixed to the bottom of the screen: the footer's last line
-   («Slapukų nustatymai») must be able to scroll out from under it. */
+/* The bars fixed to the bottom of the screen (the two buttons of a service page, ServiceActions; an unfinished
+   booking): the footer's last line («Slapukų nustatymai») must be able to scroll out from under them. */
+@media (width < 64rem) {
+  body:has([data-service-actions]) footer {
+    padding-bottom: 6.5rem;
+  }
+}
 body:has([data-booking-resume]) footer {
   padding-bottom: 13.5rem;
 }

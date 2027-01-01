@@ -113,10 +113,19 @@ function LanguageMenu() {
   );
 }
 
+const bookIcon =
+  "lg:hidden inline-flex items-center justify-center size-11 rounded-full bg-graphite text-white hover:bg-ink transition-colors duration-150";
+const bookButton = "max-lg:hidden btn btn-dark min-h-[46px] px-[22px] text-small whitespace-nowrap";
+
 export default function Header() {
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  // A service page has its own people and times, and the form of such a page is already the form: the booking buttons go
+  // down to them on the same page, never to the general /rezervacija (Piotr, 01.01.2027).
+  const onService = /^\/paslaugos\/./.test(pathname);
+  const book = onService ? "#specialistai" : pathname.startsWith("/rezervacija/paslauga/") ? "#registracija" : "/rezervacija";
+  const Book = book === "/rezervacija" ? Link : "a";
 
   // The logo always lands on the top of the home page. On the home page itself
   // (also /#kontaktai) scroll up and drop the anchor; elsewhere Link opens it at the top.
@@ -151,7 +160,7 @@ export default function Header() {
 
   return (
     <header className="sticky top-0 z-50 bg-ground">
-      <div className="wrap flex items-center justify-between gap-3 lg:gap-6 h-header lg:h-header-lg">
+      <div className="wrap flex items-center justify-between gap-3 lg:gap-[18px] xl:gap-6 h-header lg:h-header-lg">
         <Link href="/" onClick={goHome} aria-label={t.header.home} className="shrink-0 inline-flex items-center min-h-11">
           <Image
             src="/brand/reamed-wordmark-graphite.svg"
@@ -164,8 +173,9 @@ export default function Header() {
         </Link>
 
         <nav className="hidden lg:block" aria-label={t.header.mainMenu}>
-          {/* Six items since the gift voucher: below xl a tighter gap and the phone-size wordmark, and no item breaks into two lines. */}
-          <ul className="flex gap-4 xl:gap-[30px] text-small font-medium">
+          {/* Six items since the gift voucher: below xl tighter gaps and the phone-size wordmark, so that no item breaks into two
+              lines and the button ends at the page's edge from 1024 px and, with the phone number, from 1280 px. */}
+          <ul className="flex gap-3.5 xl:gap-[26px] min-[82.5rem]:gap-[30px] text-small font-medium">
             {navItems.map((item) => (
               <li key={item.href}>
                 <Link
@@ -180,7 +190,7 @@ export default function Header() {
         </nav>
 
         {/* Below lg: language, phone, booking and menu as 44px zones with no gaps between them. */}
-        <div className="flex items-center lg:gap-[22px] text-small font-medium">
+        <div className="flex items-center lg:gap-3 xl:gap-[22px] text-small font-medium">
           <LanguageSwitch className="hidden lg:flex" />
           <LanguageMenu />
           <a href={t.contact.phoneHref} className="hidden xl:inline-flex items-center min-h-11 whitespace-nowrap">
@@ -193,16 +203,12 @@ export default function Header() {
           >
             <Phone size={22} aria-hidden="true" />
           </a>
-          <Link
-            href="/rezervacija"
-            aria-label={t.header.book}
-            className="lg:hidden inline-flex items-center justify-center size-11 rounded-full bg-graphite text-white hover:bg-ink transition-colors duration-150"
-          >
+          <Book href={book} onClick={() => setOpen(false)} aria-label={onService ? t.header.time : t.header.book} className={bookIcon}>
             <CalendarDays size={22} aria-hidden="true" />
-          </Link>
-          <Link href="/rezervacija" className="max-lg:hidden btn btn-dark min-h-[46px] px-[22px] text-small">
-            {t.header.register}
-          </Link>
+          </Book>
+          <Book href={book} className={bookButton}>
+            {onService ? t.header.time : t.header.register}
+          </Book>
           <button
             type="button"
             onClick={() => setOpen((o) => !o)}
