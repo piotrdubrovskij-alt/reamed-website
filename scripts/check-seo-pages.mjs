@@ -2,8 +2,9 @@
 // Checks the server HTML of the main pages: HTTP 200, one <h1>, own title/description/canonical/og:url,
 // no noindex, valid JSON-LD, internal links as plain <a href> (no www, UTM or trailing slash), no link inside a link,
 // and the links each page must carry. Then every /ka-gydome/* page of the sitemap: one <h1>, own canonical and the
-// first step of the booking form in the article (one question, two answers). Ad landing pages (/vizitas/*): noindex, outside
-// the sitemap, and every booking link leads to the page's own form. No dependencies.
+// first step of the booking form in the article (one question, two answers). Service pages: one specialists' block each (the
+// header's «Rinktis laiką» jumps to it), and on a page of the unified template (data field `unified`) every booking link
+// leads to the page's own form, which is noindex and outside the sitemap. No dependencies.
 //
 //   npm run build && npx next start -p 3101
 //   node scripts/check-seo-pages.mjs http://127.0.0.1:3101
@@ -24,7 +25,7 @@ const SERVICE_LINKS = {
   "piotr-dubrovskij": ["kineziterapija", "sporto-reabilitacija"],
   "kotryna-kairyte": ["sporto-reabilitacija", "pooperacine-reabilitacija"],
   "mangirdas-kazacenko": ["manualine-terapija", "pooperacine-reabilitacija"],
-  "erikas-jatkauskas": ["manualine-terapija", "kineziterapija"],
+  "erikas-jatkauskas": ["kineziterapija", "sporto-reabilitacija"],
 };
 
 /** path → { h1, links that must be in the HTML, links that must not } */
@@ -39,7 +40,10 @@ const PAGES = {
     ],
   },
   "/paslaugos/kineziterapija": { h1: "Kineziterapija Vilniuje", must: ["/specialistai", "/rezervacija"] },
-  "/paslaugos/manualine-terapija": { h1: "Manualinė terapija Vilniuje", must: ["/specialistai", "/rezervacija"] },
+  "/paslaugos/manualine-terapija": {
+    h1: "Manualinė terapija Vilniuje",
+    must: ["/specialistai", "#specialistai", "/rezervacija/paslauga/manualine-terapija"],
+  },
   "/paslaugos/sporto-reabilitacija": {
     h1: "Sporto reabilitacija Vilniuje",
     must: ["/specialistai", "/rezervacija", "/ka-gydome/ciurnos-patempimas"],
@@ -265,23 +269,41 @@ for (const path of articles) {
 console.log(`${brokenArticles ? "FAIL" : "ok  "} /ka-gydome/*: ${articles.length} pages, one h1, own canonical, one booking question with two answers`);
 if (brokenArticles || articles.length < new Set([...topicLinks, ...sectionLinks.map((slug) => `/ka-gydome/${slug}`)]).size) failed++;
 
-// Ad landing pages (src/content/landings) and their own form. /rezervacija lists every specialist, so no button may lead
-// there: the address counts in a new tab and without JavaScript.
-for (const landing of ["/vizitas/manualine-terapija-vilniuje"]) {
-  for (const path of [landing, `${landing}/rezervacija`]) {
-    const res = await fetch(base + path, { redirect: "manual" });
-    const html = await res.text();
-    const errors = [];
-    if (res.status !== 200) errors.push(`HTTP ${res.status}`);
-    if (meta(html, "name", "robots") !== "noindex, follow") errors.push("not noindex, follow");
-    if (urls.includes(`https://reamed.lt${path}`)) errors.push("in the sitemap");
-    const booking = [...html.matchAll(/<a\b[^>]*\shref="([^"]*)"/g)].map((m) => decode(m[1])).filter((h) => /rezervacija/.test(h));
-    const foreign = booking.filter((h) => h !== "/rezervacija/salygos" && !new RegExp(`^${landing}/rezervacija(\\?|$)`).test(h));
+// Service pages. The header's button jumps to #specialistai, so each of them has that block once. On a page of the unified
+// template (it has `data-service-actions`) no booking link may lead to /rezervacija, which lists every specialist: the
+// address counts in a new tab and without JavaScript. Its form on a page of its own stays out of the index.
+const services = urls.filter((url) => url.startsWith("https://reamed.lt/paslaugos/")).map((url) => url.slice("https://reamed.lt".length));
+let unified = 0;
+for (const path of services) {
+  const html = await (await fetch(base + path, { redirect: "manual" })).text();
+  const errors = [];
+  const team = html.match(/\sid="specialistai"/g)?.length ?? 0;
+  if (team !== 1) errors.push(`${team} × id="specialistai"`);
+  const hrefs = [...html.matchAll(/<a\b[^>]*\shref="([^"]*)"/g)].map((m) => decode(m[1]));
+  if (hrefs.filter((h) => h === "#specialistai").length < 1) errors.push("the header does not jump to the specialists");
+  if (/<meta[^>]*name="robots"[^>]*noindex/.test(html)) errors.push("noindex");
+  let own = 0;
+  if (html.includes("data-service-actions")) {
+    unified++;
+    const form = `/rezervacija/paslauga/${path.split("/").pop()}`;
+    const booking = hrefs.filter((h) => h.startsWith("/rezervacija") && h !== "/rezervacija/salygos");
+    const foreign = booking.filter((h) => h !== form && !h.startsWith(`${form}?`));
+    own = booking.length - foreign.length;
     if (foreign.length) errors.push(`booking link to ${foreign.join(", ")}`);
-    if (path === landing && booking.length - foreign.length < 5) errors.push("booking buttons are missing");
-    console.log(`${errors.length ? "FAIL" : "ok  "} ${path}: noindex, ${booking.length - 1} booking links to its own form${errors.length ? "  → " + errors.join("; ") : ""}`);
-    if (errors.length) failed++;
+    if (own < 4) errors.push("booking buttons are missing");
+
+    const res = await fetch(base + form, { redirect: "manual" });
+    const page = await res.text();
+    if (res.status !== 200) errors.push(`${form}: HTTP ${res.status}`);
+    if (meta(page, "name", "robots") !== "noindex, follow") errors.push(`${form}: not noindex, follow`);
+    if (urls.includes(`https://reamed.lt${form}`)) errors.push(`${form}: in the sitemap`);
   }
+  console.log(`${errors.length ? "FAIL" : "ok  "} ${path}: one specialists' block${own ? `, ${own} booking links to its own form` : ""}${errors.length ? "  → " + errors.join("; ") : ""}`);
+  if (errors.length) failed++;
+}
+if (!unified) {
+  console.error("FAIL no service page on the unified template");
+  failed++;
 }
 if (process.argv.includes("--sitemap")) console.log(urls.join("\n"));
 

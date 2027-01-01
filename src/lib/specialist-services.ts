@@ -21,7 +21,7 @@ export const SPECIALIST_SERVICES: Record<SpecialistSlug, readonly [LinkedService
   "piotr-dubrovskij": ["kineziterapija", "sporto-reabilitacija"],
   "kotryna-kairyte": ["sporto-reabilitacija", "pooperacine-reabilitacija"],
   "mangirdas-kazacenko": ["manualine-terapija", "pooperacine-reabilitacija"],
-  "erikas-jatkauskas": ["manualine-terapija", "kineziterapija"],
+  "erikas-jatkauskas": ["kineziterapija", "sporto-reabilitacija"],
 };
 
 /** Links for one specialist: [{ href: "/paslaugos/…", label }]. */

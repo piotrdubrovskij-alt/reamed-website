@@ -70,7 +70,7 @@ let tagLoaded = false;
 let silenced = false;
 /** Booking forms on this page with something to lose (a chosen time, the contacts step, a held order). */
 let unfinished = 0;
-const sections = new Set(["ka-gydome", "paslaugos", "specialistai", "kainos", "rezervacija", "kontaktai", "vizitas"]);
+const sections = new Set(["ka-gydome", "paslaugos", "specialistai", "kainos", "rezervacija", "kontaktai"]);
 const FORM_PATH = "/rezervacija";
 // The result, the order by its link, the account and the rules are not the form. A fixed list of their
 // paths, never the query: the real addresses carry an order number or a signed link.
@@ -84,9 +84,9 @@ const inForm = () => formOn !== null && formOn.path === window.location.pathname
 
 function safePath() {
   if (inForm()) return FORM_PATH;
-  const [, section, child, form] = window.location.pathname.split("/");
-  if (section === "rezervacija" && child) return afterForm.has(child) ? `${FORM_PATH}/${child}` : "/";
-  if (section === "vizitas" && form === "rezervacija") return FORM_PATH; // A landing page's form on its own page.
+  const [, section, child] = window.location.pathname.split("/");
+  // «paslauga»: the form of a service page on a page of its own. It counts as the form, and the service is not named.
+  if (section === "rezervacija" && child && child !== "paslauga") return afterForm.has(child) ? `${FORM_PATH}/${child}` : "/";
   return "/" + (sections.has(section) ? section : "");
 }
 
@@ -322,7 +322,7 @@ export function isBookingLink(href: string, base: string): boolean {
   if (!href || href.startsWith("#") || href.startsWith("?")) return false;
   try {
     const url = new URL(href, base);
-    return url.origin === new URL(base).origin && /^(\/vizitas\/[^/]+)?\/rezervacija\/?$/.test(url.pathname);
+    return url.origin === new URL(base).origin && /^\/rezervacija(\/paslauga\/[^/]+)?\/?$/.test(url.pathname);
   } catch {
     return false;
   }

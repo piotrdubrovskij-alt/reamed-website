@@ -63,7 +63,7 @@ const bookButton = "btn btn-mint text-body w-full desk:w-auto desk:self-start";
 export default function Footer() {
   const { t } = useLanguage();
   const pathname = usePathname();
-  const landing = usePageBooking() !== null;
+  const page = usePageBooking();
 
   if (pathname === "/kontaktai") {
     return (
@@ -97,13 +97,14 @@ export default function Footer() {
         <div className="grid gap-10 desk:grid-cols-[minmax(0,1.1fr)_auto_auto] desk:gap-x-14 lg:gap-x-[72px] desk:items-start">
           <div className="flex flex-col gap-6">
             <p className="max-w-[22ch] text-lead font-medium text-balance">{t.footer.tagline}</p>
-            {landing
-              ? !pathname.endsWith("/rezervacija") && <PageBookingLink className={bookButton}>{t.booking.online}</PageBookingLink>
-              : !pathname.startsWith("/rezervacija") && (
-                  <Link href="/rezervacija" className={bookButton}>
-                    {t.booking.online}
-                  </Link>
-                )}
+            {!pathname.startsWith("/rezervacija") &&
+              (page ? (
+                <PageBookingLink className={bookButton}>{t.booking.online}</PageBookingLink>
+              ) : (
+                <Link href="/rezervacija" className={bookButton}>
+                  {t.booking.online}
+                </Link>
+              ))}
           </div>
 
           <ContactDetails />

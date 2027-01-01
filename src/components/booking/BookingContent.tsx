@@ -225,7 +225,7 @@ export default function BookingContent({ scope }: { scope?: BookingScope }) {
     setPreselect(null);
     if (scope?.specialist && id) {
       setSpecialistId(id);
-      // A free time pressed on the page (landing pages): its visit is the order, the contacts come next.
+      // A free time pressed on the page (service pages): its visit is the order, the contacts come next.
       const { pick, visitType: type } = scope;
       const fits = pick && type && pick.start > now ? services.filter((s) => offers(s, id, type, scope)) : [];
       if (pick && fits.length === 1) {

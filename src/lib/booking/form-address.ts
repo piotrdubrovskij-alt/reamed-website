@@ -1,9 +1,9 @@
 import type { SpecialistSlug } from "@/data/reviews";
 import type { VisitType } from "./types";
 
-// A page with its own booking rules (ad landing pages) has the same form as a page of its own, /vizitas/<slug>/rezervacija:
+// A page with its own booking rules (a unified service page) has the same form as a page of its own, /rezervacija/paslauga/<slug>:
 // for a new tab, for a press before the page's script is ready, for a browser without modal dialogs and without JavaScript.
-// The address repeats only what was pressed on the landing page: the specialist, first or follow-up, the free time.
+// The address repeats only what was pressed on the service page: the specialist, first or follow-up, the free time.
 // Nothing the person typed goes into it, and a value that is not one of the page's own is ignored.
 
 const WORDS: Record<VisitType, string> = { first_visit: "pirmasis", returning: "pakartotinis" };

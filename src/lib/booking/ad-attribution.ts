@@ -38,19 +38,20 @@ function landing(params: URLSearchParams) {
   return encode(params.get(fields[0])!, params.get(fields[1])!, params.get(fields[2])!);
 }
 
-/** The query this visit came with. The registration page of a landing page (/vizitas/<slug>/rezervacija) opened by a
- * press before the landing page's script could add the tags to its links has no query of the ad: then it is the query of
- * the page it was opened from. */
+/** The query this visit came with. The form of a service page on a page of its own (/rezervacija/paslauga/<slug>), opened
+ * by a press before the service page's script could add the tags to its links, has no query of the ad: then it is the query
+ * of the service page it was opened from. */
 export function arrivalQuery(): URLSearchParams {
   const here = new URL(window.location.href);
   if (!marked(here.searchParams) && document.referrer) {
     const from = new URL(document.referrer);
-    if (from.origin === here.origin && here.pathname === `${from.pathname}/rezervacija`) return from.searchParams;
+    const service = /^\/paslaugos\/([^/]+)$/.exec(from.pathname)?.[1];
+    if (from.origin === here.origin && here.pathname === `/rezervacija/paslauga/${service}`) return from.searchParams;
   }
   return here.searchParams;
 }
 
-/** The approved tags for the address of that registration page: a new tab gets no session storage, and consent may be
+/** The approved tags for the address of that form page: a new tab gets no session storage, and consent may be
  * given only there. Nothing else of the query goes along, the Google click ID neither. */
 export function adTags(): string {
   const params = arrivalQuery();
@@ -103,7 +104,7 @@ export function captureAds(granted: boolean) {
     const url = new URL(window.location.href);
     const nav = window.performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
     const revisiting = nav?.type === "reload" || nav?.type === "back_forward";
-    if (/^\/(rezervacija\/[^/]|dovanu-kuponas(?:\/|$))/.test(url.pathname) ||
+    if (/^\/(rezervacija\/(?!paslauga\/)[^/]|dovanu-kuponas(?:\/|$))/.test(url.pathname) ||
         url.searchParams.has("order") || url.searchParams.has("result") || url.searchParams.has("t")) {
       return forget();
     }

@@ -19,7 +19,7 @@ export function PriceRow({
   name: ReactNode;
   price: string;
   sub?: boolean;
-  /** The price in heading size (ad landing pages). */
+  /** The price in heading size (the specialists' cards on the service pages). */
   large?: boolean;
   dots?: string;
 }) {

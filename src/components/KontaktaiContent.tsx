@@ -3,8 +3,8 @@
 import { useId, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
+import ClinicMap from "@/components/ClinicMap";
 import ContactDetails from "@/components/ContactDetails";
 import { Dots, FaqSection, dot, twoCols } from "@/components/g/PageBlocks";
 import { FAQ, faqTitle } from "@/content/faq/practical";
@@ -18,9 +18,7 @@ import { contactError, isFlagged, useContactGuard, type ContactError } from "@/c
 
 const external = { target: "_blank", rel: "noopener noreferrer" } as const;
 
-// The clinic's point (schema.org geo in layout.tsx) and the places around it, from the plus codes of the old page.
-const CLINIC = "54.6900422,25.2899553";
-const DIRECTIONS = `https://www.google.com/maps/dir/?api=1&destination=${CLINIC}`;
+// The places around the clinic, from the plus codes of the old page.
 const place = (lat: number, lng: number) => `https://www.google.com/maps/search/?api=1&query=${lat}%2C${lng}`;
 const PLACES = {
   museum: place(54.69006, 25.28819),
@@ -283,23 +281,7 @@ export default function KontaktaiContent() {
           </div>
 
           <div className={`mt-10 desk:mt-14 ${twoCols}`}>
-            {/* The footer's static OSM map, here as the way to a route. Nothing loads from Google or OSM. */}
-            <a
-              href={DIRECTIONS}
-              {...external}
-              aria-label={c.directionsLabel}
-              className="relative block h-[200px] desk:h-[260px] overflow-hidden rounded-[24px] desk:rounded-[28px] bg-paper"
-            >
-              <Image src="/map/reamed-map.svg" alt="" fill unoptimized sizes="(min-width: 821px) 40vw, 100vw" className="object-cover" />
-              <span className="absolute left-3 bottom-3 max-[360px]:bottom-8 inline-flex items-center gap-1.5 min-h-10 px-4 rounded-full bg-graphite text-white text-small font-medium">
-                {c.directions}
-                <ArrowUpRight size={16} aria-hidden="true" />
-              </span>
-              {/* OSM attribution is required; 13px is the one exception to the type scale. */}
-              <span className="absolute right-0 bottom-0 px-1.5 py-0.5 bg-white/75 text-ink text-[13px] leading-normal">
-                © OpenStreetMap
-              </span>
-            </a>
+            <ClinicMap label={c.directions} title={c.directionsLabel} />
 
             {/* The car park rows need the wider column so names stay on one or two lines. */}
             <dl className="grid gap-7 sm:grid-cols-[3fr_2fr]">

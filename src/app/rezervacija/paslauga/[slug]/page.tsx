@@ -9,24 +9,31 @@ import { PageBookingProvider } from "@/components/booking/PageBooking";
 import PageBookingForm from "@/components/booking/PageBookingForm";
 import { Card, CardTitle } from "@/components/booking/ui";
 import { SPECIALIST_NAMES } from "@/components/reviews/format";
-import { getLandingPage, landingForm, landingPages, landingScope } from "@/content/landings";
+import { bookingForm, bookingScope, unifiedPages } from "@/content/services";
 import { pageMetadata } from "@/lib/seo";
 import { translations } from "@/lib/translations";
 
-// The booking form of an ad landing page as a page: where its buttons lead in a new tab, in a browser without modal
-// dialogs, before the script of the landing page is ready, and without JavaScript. Only the people and visits of that
-// landing page (/rezervacija lists everyone). noindex, follow, like the landing page itself; not in the sitemap.
+// The booking form of a unified service page (/paslaugos/<slug>) as a page: where its buttons lead in a new tab, in a
+// browser without modal dialogs, before the script of the service page is ready, and without JavaScript. Only the people
+// and visits of that service page (/rezervacija lists everyone). noindex, follow; not in the sitemap. It lives here and
+// not under /paslaugos, where every page is for search (Piotr, 01.01.2027).
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return landingPages.map((p) => ({ slug: p.slug }));
+  return unifiedPages.map((p) => ({ slug: p.slug }));
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const page = getLandingPage((await params).slug);
+type Params = { params: Promise<{ slug: string }> };
+const getPage = async ({ params }: Params) => {
+  const { slug } = await params;
+  return unifiedPages.find((p) => p.slug === slug);
+};
+
+export async function generateMetadata(props: Params): Promise<Metadata> {
+  const page = await getPage(props);
   if (!page) return {};
   return pageMetadata({
-    path: landingForm(page),
+    path: bookingForm(page),
     title: `Registracija vizitui | ${page.hero.h1} | ReaMed`,
     description: page.meta.description,
     noindex: true,
@@ -35,11 +42,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 const { contact } = translations.lt;
 
-export default async function LandingFormRoute({ params }: { params: Promise<{ slug: string }> }) {
-  const page = getLandingPage((await params).slug);
+export default async function ServiceFormRoute(props: Params) {
+  const page = await getPage(props);
   if (!page) notFound();
   return (
-    <PageBookingProvider scope={landingScope(page)} form={landingForm(page)}>
+    <PageBookingProvider scope={bookingScope(page)} form={bookingForm(page)}>
       <Header />
       <main className="bg-ground">
         <div className="wrap pt-10 pb-16 md:pt-14 md:pb-24">
@@ -50,7 +57,7 @@ export default async function LandingFormRoute({ params }: { params: Promise<{ s
                 <CardTitle>Registracija internetu veikia tik su JavaScript</CardTitle>
                 <p className="text-body">
                   Įjunkite JavaScript naršyklėje ir atverkite puslapį iš naujo arba paskambinkite, užregistruosime jus telefonu.
-                  Pasakykite, pas ką norite atvykti: {page.team.specialists.map((p) => SPECIALIST_NAMES[p.slug]).join(" arba ")}.
+                  Pasakykite, pas ką norite atvykti: {page.unified.people.map((p) => SPECIALIST_NAMES[p.slug]).join(" arba ")}.
                 </p>
                 <a href={contact.phoneHref} className="btn btn-dark self-start">
                   <Phone size={20} aria-hidden="true" />
@@ -58,7 +65,7 @@ export default async function LandingFormRoute({ params }: { params: Promise<{ s
                 </a>
               </Card>
             </noscript>
-            {/* useSearchParams (what was pressed on the landing page) needs the boundary. */}
+            {/* useSearchParams (what was pressed on the service page) needs the boundary. */}
             <Suspense fallback={null}>
               <PageBookingForm />
             </Suspense>

@@ -31,8 +31,8 @@ async function recheck(scope: BookingScope, { specialist, visitType, start }: Re
   return pick ? { pick } : { taken: true };
 }
 
-/** The form of a landing page on a page of its own (/vizitas/<slug>/rezervacija): the same people and visits as in the
- * panel, with what was pressed on the landing page. The address may be hours old, so its time is asked about first.
+/** The form of a service page on a page of its own (/rezervacija/paslauga/<slug>): the same people and visits as in the
+ * panel, with what was pressed on the service page. The address may be hours old, so its time is asked about first.
  * Still free: the contacts come next, as in the panel. Taken: the calendar of the same specialist and a note. */
 export default function PageBookingForm() {
   const page = usePageBooking()!.scope;

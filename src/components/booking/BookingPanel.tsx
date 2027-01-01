@@ -86,7 +86,7 @@ function fallback(specialist?: string) {
 
 /** One label everywhere, «Rinktis laiką»; who and what it is about is added for screen readers only.
  * Normal HTML navigation without JS, on modified clicks or if the browser lacks modal dialogs: to /rezervacija, or to
- * `href`, the page's own form (ad landing pages).
+ * `href`, the page's own form (unified service pages).
  * The existing document click listener counts this anchor, just like /rezervacija. */
 export function BookingLink({ scope = {}, href = fallback(scope.specialist), className, children, context }: {
   scope?: BookingScope; href?: string; className?: string; children?: ReactNode; context?: string;
@@ -385,8 +385,8 @@ function Panel({ session, open, status, other, trigger, fold, onContinue, onNew,
           <div hidden={other}>{children}</div>
           <div className="mt-6 flex flex-wrap items-center gap-x-7 text-small">
             {/* The way out to the booking page starts an empty form there. It is offered only while nothing would
-                be lost, and never in a form started by the answer in the article: that path stays on the article. An ad
-                landing page (`visits`) never offers it: /rezervacija lists every specialist. */}
+                be lost, and never in a form started by the answer in the article: that path stays on the article. A
+                unified service page (`visits`) never offers it: /rezervacija lists every specialist. */}
             {!session.scope.visitType && !session.scope.visits && !status.dirty && !other && (
               <Link className="link-action inline-flex items-center min-h-11" data-booking-fallback prefetch={false}
                 href={fallback(session.scope.specialist)}>

@@ -78,8 +78,8 @@ for (const [group, ad] of [
   assert.equal(adsForHold(true), `v1.22980271360.${group}.${ad}`);
 }
 
-// The registration page of an ad landing page. Its address: the tags and what was pressed, nothing else of the query.
-const ad = "/vizitas/test", form = ad + "/rezervacija";
+// The form of a service page on a page of its own. Its address: the tags and what was pressed, nothing else of the query.
+const ad = "/paslaugos/test", form = "/rezervacija/paslauga/test";
 const team = ["piotr-dubrovskij", "mangirdas-kazacenko"];
 const pressed = { specialist: team[1], visitType: "returning", start: 1767776400000 };
 enter(ad + "?gclid=discard&" + tags + "&unrelated=discard", false);
@@ -101,7 +101,7 @@ for (const granted of [true, false]) {
   if (!granted) captureAds(true);
   assert.equal(adsForHold(true), expected);
 }
-// Pressed before the landing page's script could add the tags: they are in the address it was opened from.
+// Pressed before the service page's script could add the tags: they are in the address it was opened from.
 const early = formAddress(form, pressed, "");
 session.clear();
 enter(early, true, origin + ad + "?gclid=discard&" + tags);
@@ -112,7 +112,7 @@ clock += 1800000; // Neither a reload nor «back» starts the half hour again.
 enter(early, true, origin + ad + "?" + tags, "reload");
 assert.equal(adsForHold(true), null);
 for (const [path, referrer] of [
-  [early, ""], [early, origin + ad], [early, "https://example.org" + ad + "?" + tags], [early, origin + "/vizitas/other?" + tags],
+  [early, ""], [early, origin + ad], [early, "https://example.org" + ad + "?" + tags], [early, origin + "/paslaugos/other?" + tags],
   [early, origin + ad + "?" + tags + "&msclkid=x"], ["/rezervacija", origin + "/?" + tags], [early + "&gclid=other", origin + ad + "?" + tags],
 ]) {
   session.clear();
@@ -182,4 +182,4 @@ enter(landing);
 await api.hold(input);
 assert.equal(sent.headers[ADS_HEADER], undefined);
 assert.equal(sent.body, JSON.stringify(input));
-console.log("PASS: consent, fixed expiry, replacement, invalid tags, isolated visits, a landing page's form in a new tab, real client and proxy, no network");
+console.log("PASS: consent, fixed expiry, replacement, invalid tags, isolated visits, a service page's form in a new tab, real client and proxy, no network");

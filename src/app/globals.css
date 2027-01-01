@@ -220,10 +220,10 @@ html {
   }
 }
 
-/* The bars fixed to the bottom of the screen (the two buttons of an ad landing page, LandingActions; an unfinished
+/* The bars fixed to the bottom of the screen (the two buttons of a service page, ServiceActions; an unfinished
    booking): the footer's last line («Slapukų nustatymai») must be able to scroll out from under them. */
 @media (width < 64rem) {
-  body:has([data-landing-actions]) footer {
+  body:has([data-service-actions]) footer {
     padding-bottom: 6.5rem;
   }
 }

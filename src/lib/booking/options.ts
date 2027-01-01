@@ -11,13 +11,13 @@ export type BookingScope = {
   nearest?: boolean;
   /** Answered on the page itself (BookingStart): the form opens with it and does not ask again. */
   visitType?: VisitType;
-  /** Ad landing pages (src/content/landings): exactly one catalogue service per person and visit type. Nobody and
+  /** Unified service pages (src/content/services): exactly one catalogue service per person and visit type. Nobody and
    * nothing outside this list is offered, and the panel has no link to the full /rezervacija. */
   visits?: Partial<Record<SpecialistSlug, Record<VisitType, string>>>;
   /** A free time pressed on the page itself, for `specialist` and `visitType`: the form opens at the contacts.
    * The clinic system checks the time again when it is held. */
   pick?: { start: number; end: number };
-  /** The time in the address of the landing page's own form (PageBookingForm) is no longer free. */
+  /** The time in the address of the service page's own form (PageBookingForm) is no longer free. */
   taken?: boolean;
 };
 

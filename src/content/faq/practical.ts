@@ -2,8 +2,8 @@
 // business profiles in November 2025; Maps' "Ask" answers from the site, so these answers live here, in the HTML
 // (<details>) and as FAQPage JSON-LD. The insurance and first-visit answers are Piotr's own words (only the dash
 // between words became a colon, as in the site's rules); the parking, referral and ligonių kasos answers follow the
-// facts already on /kontaktai and /kainos. Treatment at the first visit is never promised, only if time allows and it is
-// clinically appropriate (Piotr 26.12.2026). Change the wording only with Piotr.
+// facts already on /kontaktai and /kainos. Treatment starts at the first visit unless the assessment shows medical
+// contraindications (Piotr 01.01.2027, instead of «jei lieka laiko» of 26.12.2026). Change the wording only with Piotr.
 
 export type FaqItem = { q: string; a: string };
 type Bilingual = { lt: FaqItem; en: FaqItem };
@@ -22,11 +22,11 @@ const parking: Bilingual = {
 const referral: Bilingual = {
   lt: {
     q: "Ar reikalingas gydytojo siuntimas kineziterapeuto ar osteopato konsultacijai?",
-    a: "Ne. ReaMed yra privati klinika, todėl siuntimo nereikia, o eilių nėra. Pirmojo vizito metu specialistas išsamiai išklauso, apžiūri ir įvertina judesius, paaiškina, kas vyksta, ir sudaro gydymo planą. Jei lieka laiko ir tai kliniškai tikslinga, gydymą pradeda tą pačią dieną. Jei turite tyrimų atsakymų ar gydytojų išvadų, pasiimkite juos.",
+    a: "Ne. ReaMed yra privati klinika, todėl siuntimo nereikia, o eilių nėra. Pirmojo vizito metu specialistas išsamiai išklauso, apžiūri ir įvertina judesius, paaiškina, kas vyksta, ir sudaro gydymo planą. Jei ištyrimo metu nenustato medicininių kontraindikacijų, gydymą pradeda tą pačią dieną. Jei turite tyrimų atsakymų ar gydytojų išvadų, pasiimkite juos.",
   },
   en: {
     q: "Do I need a doctor's referral to see a physiotherapist or osteopath?",
-    a: "No. ReaMed is a private clinic, so no referral is needed and there are no queues. At the first visit the specialist listens carefully, examines you and assesses your movement, explains what is going on and draws up a treatment plan. If time allows and it is clinically appropriate, treatment starts the same day. If you have test results or doctors' reports, bring them.",
+    a: "No. ReaMed is a private clinic, so no referral is needed and there are no queues. At the first visit the specialist listens carefully, examines you and assesses your movement, explains what is going on and draws up a treatment plan. If the assessment shows no medical contraindications, treatment starts the same day. If you have test results or doctors' reports, bring them.",
   },
 };
 
@@ -55,11 +55,11 @@ const insurance: Bilingual = {
 const firstVisit: Bilingual = {
   lt: {
     q: "Kuo skiriasi pirmasis vizitas nuo pakartotinės procedūros ir ką turėti su savimi?",
-    a: "Pirmojo vizito metu atliekame ne tik pokalbį ir išsamų funkcinį judamojo aparato, laikysenos bei raumenų balanso ištyrimą, bet ir sudarome individualų gydymo planą. Jei lieka laiko ir tai kliniškai tikslinga, per tą patį vizitą atliekame ir pirmąją tikslinę procedūrą skausmui sumažinti. Pakartotinių vizitų metu visas laikas skiriamas kryptingam gydymui (kineziterapijai, manualinei terapijai, Redcord ar fizioterapijai). Atvykstant rekomenduojame turėti patogią, judesių nevaržančią sportinę aprangą ir, jei turite, ankstesnių tyrimų (MRT, rentgeno ar gydytojo išrašų) atsakymus.",
+    a: "Pirmojo vizito metu atliekame ne tik pokalbį ir išsamų funkcinį judamojo aparato, laikysenos bei raumenų balanso ištyrimą, bet ir sudarome individualų gydymo planą. Jei ištyrimo metu nenustatome medicininių kontraindikacijų, per tą patį vizitą atliekame ir pirmąją tikslinę procedūrą skausmui sumažinti. Pakartotinių vizitų metu visas laikas skiriamas kryptingam gydymui (kineziterapijai, manualinei terapijai, Redcord ar fizioterapijai). Atvykstant rekomenduojame turėti patogią, judesių nevaržančią sportinę aprangą ir, jei turite, ankstesnių tyrimų (MRT, rentgeno ar gydytojo išrašų) atsakymus.",
   },
   en: {
     q: "How is the first visit different from a follow-up, and what should I bring?",
-    a: "At the first visit we not only talk and carry out a thorough functional assessment of your musculoskeletal system, posture and muscle balance, but also draw up an individual treatment plan. If time allows and it is clinically appropriate, we also do the first targeted procedure to reduce pain during the same visit. At follow-up visits all the time goes to focused treatment (physiotherapy, manual therapy, Redcord or electrotherapy). Please wear comfortable sportswear you can move in freely and, if you have them, bring earlier test results (MRI, X-ray or doctors' reports).",
+    a: "At the first visit we not only talk and carry out a thorough functional assessment of your musculoskeletal system, posture and muscle balance, but also draw up an individual treatment plan. If the assessment shows no medical contraindications, we also do the first targeted procedure to reduce pain during the same visit. At follow-up visits all the time goes to focused treatment (physiotherapy, manual therapy, Redcord or electrotherapy). Please wear comfortable sportswear you can move in freely and, if you have them, bring earlier test results (MRI, X-ray or doctors' reports).",
   },
 };
 
