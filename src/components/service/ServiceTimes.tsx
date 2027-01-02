@@ -10,15 +10,13 @@ import type { VisitType } from "@/lib/booking/types";
 import { useCatalogue } from "@/lib/booking/useCatalogue";
 
 // The live part of a unified service page, read once for the whole page from the clinic system: what each of its people
-// offers now (price, duration) and the earliest free time of a first visit. The first screen and the specialists' cards
-// show the same answer. Only open calendar windows are asked about: no person, no hold, no order.
+// offers now (price, duration) and the earliest free time of a first visit, for the specialists' cards. Only open calendar
+// windows are asked about: no person, no hold, no order.
 
 export const WEEKS = 6;
-/** «Artimiausiomis dienomis» is said only when a time really begins within four days. */
-const SOON = 4 * 24 * 60 * 60 * 1000;
 
 type Offered = { id: string; specialistId: string; amountCents: number; minutes: number };
-export type Nearest = { start: number; end: number; soon: boolean } | "none" | "error";
+export type Nearest = { start: number; end: number } | "none" | "error";
 
 type Times = {
   /** Undefined until the catalogue has loaded, or when the system does not offer this visit. */
@@ -39,7 +37,7 @@ async function findNearest({ id: serviceId, specialistId }: Offered, signal: Abo
     const [slot] = data.slots
       .filter((s) => Number.isFinite(s.start) && s.end > s.start && s.start > now)
       .sort((a, b) => a.start - b.start);
-    if (slot) return { start: slot.start, end: slot.end, soon: slot.start - now < SOON };
+    if (slot) return { start: slot.start, end: slot.end };
     fromDay = toDay;
   }
   return "none";

@@ -1,11 +1,14 @@
 import type { ServicePage } from "./types";
 import { BACK_PAIN_CPG, GROSS_2015, NECK_PAIN_CPG, RUBINSTEIN_2019 } from "@/content/conditions/sources";
 import { FIRST_VISIT, formatPrice, getPricedService, specialistVisit } from "@/data/prices";
+import { PIOTR_PRICE } from "./piotr-price";
 import { eur, minutes, packEur } from "./price-text";
 
-// Batch 6, draft of 07.11.2026. Plan: manual therapy by the Maitland concept, same price as kineziterapija.
+// Batch 6, draft of 07.11.2026. Plan: manual therapy, same price as kineziterapija.
 // 01.01.2027 (Piotr): one page for Google Ads and for search, the first one on the unified template. Here Piotr and
 // Mangirdas are booked; another person is one more entry in `team.specialists` and `unified.people`.
+// 02.01.2027 (Piotr): the clinic uses many methods (Maitland, Mulligan, the Norwegian Kaltenborn school, osteopathic
+// techniques), so no single school stands for the page. Maitland courses stay in Mangirdas's qualifications.
 
 const followUp = getPricedService("kineziterapija");
 const piotr = formatPrice(specialistVisit.consultation.price, "lt");
@@ -16,20 +19,21 @@ export const manualineTerapija: ServicePage = {
   slug: "manualine-terapija",
   navTitle: "Manualinė terapija",
   meta: {
-    title: `Manualinė terapija Vilniuje (Maitland), nuo ${eur("pirmasis-vizitas")} | ReaMed`,
-    description: `Manualinė terapija Vilniuje pagal Maitland koncepciją. Licencijuoti specialistai, pirmasis vizitas ${firstVisit}, be siuntimo, sąskaita draudimui.`,
+    // Piotr's own title, 02.01.2027, with his dash.
+    title: "Manualinė terapija Vilniuje – kainos ir registracija | ReaMed",
+    description: `Manualinė terapija Vilniuje, kai skauda nugarą, kaklą ar sąnarius. Licencijuoti specialistai, pirmasis vizitas ${firstVisit}, be siuntimo, sąskaita draudimui.`,
   },
-  therapyName: "Manualinė terapija (Maitland koncepcija)",
+  therapyName: "Manualinė terapija",
   hero: {
     h1: "Manualinė terapija Vilniuje",
-    lead: "Tikslinis nugaros, kaklo ir sąnarių skausmo gydymas pagal tarptautinę Maitland koncepciją. Per pirmąjį vizitą ištirsime, kas sukelia skausmą, parinksime saugias manualines technikas judesiui palengvinti ir parodysime pratimus, kad pagerėjimas išliktų.",
+    lead: "Skauda nugarą, kaklą ar sąnarius? Per pirmąjį vizitą įvertinsime jūsų būklę, parinksime individualiai tinkamas manualinės terapijos technikas ir parodysime pratimus.",
   },
   about: {
     title: "Kas yra manualinė terapija?",
     paragraphs: [
-      "Manualinė terapija yra gydymas rankomis: specialistas mobilizuoja sąnarius ir minkštuosius audinius, kad sumažėtų skausmas ir judesiai taptų laisvesni. ReaMed klinikoje dirbame pagal Maitland koncepciją: techniką renkamės pagal ištyrimą ir iš karto patikriname, ar judesys pagerėjo. Manualinę terapiją visada deriname su pratimais.",
-      "Tai tikslingos technikos konkrečiam sąnariui ar stuburo segmentui: lėtos ritmiškos mobilizacijos, o kai tinka, ir greita manipuliacija.",
-      "Maitland koncepciją sukūrė australų fizioterapeutas Geoffrey Maitland. Jos esmė: išsamus ištyrimas, mobilizacijos, dozuojamos pagal skausmą ir audinių pasipriešinimą (I–IV laipsniai), ir nuolatinis pakartotinis įvertinimas. Jei technika nepagerino judesio ar skausmo, ją keičiame.",
+      "Manualinė terapija yra gydymas rankomis: specialistas mobilizuoja sąnarius ir minkštuosius audinius, kad sumažėtų skausmas ir judesiai taptų laisvesni. Tai tikslingos technikos konkrečiam sąnariui ar stuburo segmentui: lėtos ritmiškos mobilizacijos, o kai tinka, ir greita manipuliacija.",
+      // Piotr's paragraph, 02.01.2027; Mulligan and the osteopathic techniques were added on his word the same night.
+      "ReaMed klinikoje taikome įvairias manualinės terapijos metodikas, tarp jų – Maitlando, Mulligano, norvegiškosios Kaltenborno mokyklos ir osteopatines technikas. Gydymo metodus parenkame individualiai, atsižvelgdami į ištyrimo rezultatus, judesių apribojimus, skausmo pobūdį ir paciento poreikius. Manualinę terapiją deriname su aktyvia kineziterapija.",
       "Tyrimų apžvalgos rodo, kad lėtiniam nugaros skausmui stuburo manipuliacijos ir mobilizacijos padeda panašiai kaip kiti rekomenduojami gydymo būdai, o kaklo skausmui krūtinės stuburo manipuliacija trumpuoju laikotarpiu mažina skausmą ir gerina funkciją. Todėl manualinė terapija yra gydymo dalis, o ne vienintelis gydymas.",
     ],
   },
@@ -82,7 +86,7 @@ export const manualineTerapija: ServicePage = {
       { title: "Pratimai", text: "judrumui ir jėgai, kad rezultatas išliktų." },
     ],
     paragraphs: [
-      "Pagal Maitland koncepciją kiekvieno vizito pradžioje ir pabaigoje tikriname tuos pačius judesius, todėl ir jūs matote, kas keičiasi.",
+      "Kiekvieno vizito pradžioje ir pabaigoje tikriname tuos pačius judesius, todėl ir jūs matote, kas keičiasi.",
       "Ūmiam skausmui dažnai pakanka kelių vizitų, tikslingam gydymui dažniausiai planuojame bent 5. Manualinė terapija dažniausiai yra kineziterapijos vizito dalis.",
       "Tyrimuose nepageidaujami reiškiniai po stuburo manipuliacijų dažniausiai būdavo laikini ir lengvi ar vidutiniai, pavyzdžiui, trumpalaikis raumenų maudimas.",
     ],
@@ -103,7 +107,7 @@ export const manualineTerapija: ServicePage = {
     note: "Tokiais atvejais pirmiausia reikia gydytojo. Jei vartojate kraujo krešėjimą mažinančius vaistus, pasakykite per ištyrimą: tada manipuliacijų netaikome ir renkamės švelnesnes technikas.",
   },
   team: {
-    title: "Pasirinkite specialistą ir laiką",
+    title: "Pasirinkite specialistą ir vizito laiką",
     specialists: ["piotr-dubrovskij", "mangirdas-kazacenko"],
   },
   faq: [
@@ -116,8 +120,8 @@ export const manualineTerapija: ServicePage = {
       a: "Ne. Slanksteliai ir diskai neiššoka, todėl jų nereikia „įstatyti“. Technikos mažina skausmą ir gerina judrumą, o traškesys sąnaryje yra tik dujų burbuliuko garsas.",
     },
     {
-      q: "Kas yra Maitland koncepcija?",
-      a: "Manualinės terapijos mokykla, kurioje technika ir jos stiprumas parenkami pagal ištyrimą, o poveikis tikrinamas iš karto po kiekvienos technikos.",
+      q: "Kokius manualinės terapijos metodus taikote?",
+      a: "Maitlando, Mulligano, norvegiškosios Kaltenborno mokyklos ir osteopatines technikas. Kurios tinka jums, sprendžiame po ištyrimo. Poveikį patikriname iš karto: jei technika nepadeda, ją keičiame.",
     },
     {
       q: "Ar tai skauda?",
@@ -135,6 +139,7 @@ export const manualineTerapija: ServicePage = {
       q: "Kiek kainuoja?",
       a: `Pas Mangirdą Kazačenko pirmasis vizitas su ištyrimu kainuoja ${eur("pirmasis-vizitas")}, pakartotinis ${eur("kineziterapija")}. Perkant 5 ar 10 vizitų paketą, vizitas kainuoja ${packEur("kineziterapija", 5)} arba ${packEur("kineziterapija", 10)}. Pas Piotrą Dubrovskij ir pirmasis, ir pakartotinis vizitas kainuoja ${piotr}, paketai netaikomi.`,
     },
+    { q: PIOTR_PRICE.question, a: PIOTR_PRICE.answer },
     { q: "Ar reikia siuntimo?", a: "Ne. ReaMed yra privati klinika, registruojatės tiesiogiai." },
     {
       // The facts of Piotr's own answer in src/content/faq/practical.ts (insurance), in the words of this page.
@@ -172,17 +177,18 @@ export const manualineTerapija: ServicePage = {
       "Olimpiečių g. 1A-7, Vilnius (1 aukštas, be laiptų)",
     ],
     callout:
-      "Manualinė terapija ReaMed klinikoje nėra paprastas masažas ir nėra grubus „kaulų įstatymas“. Dirbame pagal tarptautinę Maitland koncepciją: sąnarių mobilizacijas parenkame pagal ištyrimą ir iš karto tikriname, ar skausmas mažėja, o greitesnes manipuliacijas taikome tik tada, kai tai kliniškai saugu, ir tik jums sutikus.",
+      "Manualinė terapija ReaMed klinikoje nėra paprastas masažas ir nėra grubus „kaulų įstatymas“. Sąnarių mobilizacijas parenkame pagal ištyrimą ir iš karto tikriname, ar skausmas mažėja, o greitesnes manipuliacijas taikome tik tada, kai tai kliniškai saugu, ir tik jums sutikus.",
     triage: [
       "Abu specialistai atlieka išsamų funkcinį ištyrimą, taiko manualinę terapiją ir sudaro gydymo planą.",
-      "Pas Mangirdą rekomenduojame registruotis dėl ūmaus ar lėtinio nugaros, kaklo, sąnarių skausmo bei reabilitacijos po operacijų.",
       "Pas Piotrą rekomenduojame registruotis, kai stuburo ir kaklo būklė sudėtinga ar užsitęsusi arba kai reikalingas kompleksinis kineziterapijos ir osteopatijos požiūris.",
+      "Pas Mangirdą rekomenduojame registruotis dėl ūmaus ar lėtinio nugaros, kaklo, sąnarių skausmo bei reabilitacijos po operacijų.",
     ],
     people: [
       {
         slug: "piotr-dubrovskij",
         role: "Kineziterapeutas, osteopatas, manualinės terapijos specialistas",
-        text: "Lietuvos ledo ritulio rinktinių vyr. kineziterapeutas, dėsto Vilniaus universitete. Sudėtingesnės, užsitęsusios stuburo ir kaklo būklės.",
+        text: "Ilgametė klinikinė praktika kineziterapijos, manualinės terapijos ir osteopatijos srityse. Nuo 2012 m. Lietuvos ledo ritulio rinktinių vyr. kineziterapeutas, nuo 2020 m. dėsto manualinę terapiją Vilniaus universitete. Gydo sudėtingas, užsitęsusias ir pasikartojančias būkles.",
+        priceNote: PIOTR_PRICE,
         visits: {
           first_visit: { service: "reamed-piotr-consultation", price: specialistVisit.consultation },
           returning: { service: "reamed-piotr-individual", price: specialistVisit.service },

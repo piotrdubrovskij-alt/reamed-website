@@ -77,7 +77,6 @@ export const translations = {
     },
     reviews: {
       title: "Atsiliepimai",
-      stars: "5 iš 5 žvaigždučių",
       about: "apie",
       // `name`: the specialist after `about` (accusative in LT).
       // `sentences`: cut after whole sentences, never paraphrase.
@@ -175,7 +174,6 @@ export const translations = {
     },
     reviews: {
       title: "Reviews",
-      stars: "5 out of 5 stars",
       about: "about",
       quotes: [
         { review: "dominykas-d-2026-10", specialist: "erikas-jatkauskas", name: "Erikas Jatkauskas", sentences: 3 },

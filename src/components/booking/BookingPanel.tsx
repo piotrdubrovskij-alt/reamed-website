@@ -8,7 +8,7 @@ import { X } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { SPECIALIST_NAMES } from "@/components/reviews/format";
 import { enterForm, leaveForm } from "@/lib/analytics";
-import type { BookingScope } from "@/lib/booking/options";
+import { pageService, type BookingScope } from "@/lib/booking/options";
 import type { VisitType } from "@/lib/booking/types";
 import { bookingCopy } from "@/lib/booking/copy";
 import { clockTime, longDate } from "@/lib/booking/format";
@@ -321,6 +321,7 @@ function Panel({ session, open, status, other, trigger, fold, onContinue, onNew,
 }) {
   const { lang } = useLanguage();
   const copy = bookingCopy[lang];
+  const service = pageService(session.scope, lang);
   const ref = useRef<HTMLDialogElement>(null);
   const held = !status.expired && status.heldUntil !== null;
   useEffect(() => {
@@ -357,7 +358,10 @@ function Panel({ session, open, status, other, trigger, fold, onContinue, onNew,
       {/* Phone: a full-screen sheet with the page gutters. From sm: a card in the middle. */}
       <div>
         <div className="sticky top-0 z-10 bg-ground flex items-center justify-between gap-4 px-5 py-3 sm:px-8 sm:pt-6">
-          <h2 id="visit-panel-title" className="text-h3-m font-medium tracking-[-0.015em]">{copy.title}</h2>
+          <h2 id="visit-panel-title" className="text-h3-m font-medium tracking-[-0.015em]">
+            {service ?? copy.title}
+            {service && <span className="block text-small font-normal tracking-normal text-graphite">{copy.title}</span>}
+          </h2>
           <button type="button" onClick={fold} aria-label={copy.close}
             className="shrink-0 inline-flex items-center justify-center size-11 rounded-full bg-paper transition-colors hover:bg-ground-hover">
             <X aria-hidden="true" size={22} />

@@ -1,4 +1,5 @@
 import type { ServiceSlug, SpecialistSlug } from "@/data/reviews";
+import { translations, type Language } from "@/lib/translations";
 import { SPECIALIST_SLUGS } from "./format";
 import type { CatalogueService, VisitType } from "./types";
 
@@ -20,6 +21,12 @@ export type BookingScope = {
   /** The time in the address of the service page's own form (PageBookingForm) is no longer free. */
   taken?: boolean;
 };
+
+/** «Manualinė terapija»: what the person came for, shown by the form of a unified service page above the visits with their
+ * official names. Only words on the screen: the order, the invoice and the statistics do not carry it. */
+export function pageService(scope: Pick<BookingScope, "service" | "visits"> | undefined, lang: Language): string | undefined {
+  return scope?.visits && translations[lang].services.items.find((s) => s.slug === scope.service)?.title;
+}
 
 export function offers(service: CatalogueService, specialistId: string, type: VisitType, scope?: BookingScope) {
   if (

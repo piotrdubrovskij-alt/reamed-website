@@ -1,8 +1,8 @@
 import { Star, ArrowUpRight } from "lucide-react";
-import { GOOGLE_REVIEWS } from "@/data/reviews";
-import { formatRating, reviewsCountLabel } from "./format";
+import { GOOGLE_REVIEWS } from "@/data/google-reviews";
+import { RatingValue, ReviewsCount } from "./rating";
 
-/** "★ 5,0 · 55 atsiliepimai „Google“ ↗" — links to the Google listing. */
+/** "★ 5,0 · 58 atsiliepimai „Google“ ↗" — links to the Google listing. */
 export default function GoogleRating({ lang }: { lang: "lt" | "en" }) {
   return (
     <a
@@ -14,10 +14,10 @@ export default function GoogleRating({ lang }: { lang: "lt" | "en" }) {
       <Star size={16} className="text-amber-400 fill-amber-400" aria-hidden="true" />
       <span>
         <strong className="font-bold text-foreground">
-          {formatRating(GOOGLE_REVIEWS.rating, lang)}
+          <RatingValue lang={lang} />
         </strong>
         {" · "}
-        {reviewsCountLabel(GOOGLE_REVIEWS.count, lang)}
+        <ReviewsCount lang={lang} />
       </span>
       <ArrowUpRight size={14} strokeWidth={2} aria-hidden="true" />
     </a>

@@ -14,7 +14,8 @@ import {
   twoCols,
 } from "@/components/g/PageBlocks";
 import type { UnifiedPage } from "@/content/services";
-import { GOOGLE_REVIEWS, getReviewById } from "@/data/reviews";
+import { GOOGLE_REVIEWS } from "@/data/google-reviews";
+import { getReviewById } from "@/data/reviews";
 import { INLINE_LINK } from "@/lib/inline-links";
 import { servicePhotos } from "@/lib/procedure-photos";
 import { languageCodes } from "@/lib/specialist-schema";

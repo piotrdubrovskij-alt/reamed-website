@@ -22,10 +22,10 @@ const base = (process.argv[2] ?? "http://127.0.0.1:3000").replace(/\/$/, "");
 
 const SPECIALISTS = ["piotr-dubrovskij", "kotryna-kairyte", "mangirdas-kazacenko", "erikas-jatkauskas"];
 const SERVICE_LINKS = {
-  "piotr-dubrovskij": ["kineziterapija", "sporto-reabilitacija"],
-  "kotryna-kairyte": ["sporto-reabilitacija", "pooperacine-reabilitacija"],
-  "mangirdas-kazacenko": ["manualine-terapija", "pooperacine-reabilitacija"],
-  "erikas-jatkauskas": ["kineziterapija", "sporto-reabilitacija"],
+  "piotr-dubrovskij": ["kineziterapija", "manualine-terapija", "osteopatija", "sporto-reabilitacija"],
+  "kotryna-kairyte": ["kineziterapija", "sporto-reabilitacija", "pooperacine-reabilitacija"],
+  "mangirdas-kazacenko": ["kineziterapija", "manualine-terapija", "gydomasis-masazas", "pooperacine-reabilitacija"],
+  "erikas-jatkauskas": ["kineziterapija", "gydomasis-masazas", "sporto-reabilitacija"],
 };
 
 /** path → { h1, links that must be in the HTML, links that must not } */

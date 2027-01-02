@@ -1,10 +1,11 @@
 // Real Google reviews of ReaMed, picked by hand and tagged.
-// Source: Google Maps listing (GOOGLE_REVIEWS.url). Collected 2026-10-31.
+// Source: Google Maps listing (GOOGLE_REVIEWS.url in google-reviews.ts). Collected 2026-10-31.
 // `date` is approximate (Google shows only "prieš N mėn./metų").
 // Author is shown as "Vardas P." on purpose: reviews mention health details.
 // Left out by owner decision (2026-10-31): Liudmila V. (detailed health/disability
 // history), Jurgita G. (criticises another clinic). Star-only and one-word reviews skipped.
-// To update: re-collect from the listing, add new entries on top, bump GOOGLE_REVIEWS.
+// To update: re-collect from the listing, add new entries on top. The rating and the number of reviews update by
+// themselves (src/lib/google-rating.ts).
 
 export type ConditionSlug =
   | "nugaros-skausmas"
@@ -48,13 +49,6 @@ export interface Review {
   /** Waiting for owner decision; not shown while set */
   hold?: string;
 }
-
-export const GOOGLE_REVIEWS = {
-  rating: 5.0,
-  count: 55,
-  updated: "2026-10-31",
-  url: "https://www.google.com/maps?cid=5379242466351535503",
-};
 
 export const reviews: Review[] = [
   {

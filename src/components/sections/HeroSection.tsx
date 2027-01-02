@@ -4,8 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { Star } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { GOOGLE_REVIEWS } from "@/data/reviews";
-import { formatRating } from "@/components/reviews/format";
+import { GOOGLE_REVIEWS } from "@/data/google-reviews";
+import { RatingValue } from "@/components/reviews/rating";
 
 // First screen (Piotr, 15.11.2026): text and the team photo, nothing else. No mint circle, no mint band,
 // no card: the photo keeps its own studio grey and straight edges, whole, never cropped (3:2).
@@ -35,7 +35,7 @@ export default function HeroSection() {
             >
               <Star size={18} className="fill-current" aria-hidden="true" />
               <span>
-                <b className="font-semibold text-ink">{formatRating(GOOGLE_REVIEWS.rating, lang)}</b> Google
+                <b className="font-semibold text-ink"><RatingValue lang={lang} /></b> Google
               </span>
             </a>
           </div>

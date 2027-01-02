@@ -20,7 +20,7 @@ import {
   serviceName,
   longDate,
 } from "@/lib/booking/format";
-import { offers, type BookingScope, type TimedPair } from "@/lib/booking/options";
+import { offers, pageService, type BookingScope, type TimedPair } from "@/lib/booking/options";
 import { useFormBridge } from "./BookingPanel";
 import NearestTimes from "./NearestTimes";
 import type { CartItem, InvoiceBuyerInput, OrderView, VisitType } from "@/lib/booking/types";
@@ -640,6 +640,9 @@ export default function BookingContent({ scope }: { scope?: BookingScope }) {
 
   if (data && !data.paymentsEnabled) return <Notice>{c.paymentsOff} <a className="link-action" href={c.phoneHref}>{c.phone}</a></Notice>;
 
+  // «Manualinė terapija · Vardas Pavardė» on a service page's form: the visit itself keeps its official name above.
+  const visitWho = (id: string) => [pageService(scope, lang), specialistName(id)].filter(Boolean).join(" · ");
+
   const summary = (
     <Card className="flex flex-col gap-4 min-w-0">
       <div className="flex items-baseline justify-between gap-3">
@@ -656,7 +659,7 @@ export default function BookingContent({ scope }: { scope?: BookingScope }) {
             <li key={`${line.specialistId}-${line.start}`} className="rounded-2xl bg-white p-4 flex items-start justify-between gap-3">
               <div className="flex flex-col gap-0.5 min-w-0">
                 <p className="text-body font-medium text-ink">{serviceLabel(line.serviceId)}</p>
-                <p className="text-small text-graphite">{specialistName(line.specialistId)}</p>
+                <p className="text-small text-graphite">{visitWho(line.specialistId)}</p>
                 <p className="text-small text-ink mt-1">{longDate(line.start, lang)}, {clockTime(line.start, lang)} · {durationLabel(line.durationMinutes, lang)}</p>
                 <p className="text-small text-graphite">{money(line.amountCents, lang)}</p>
               </div>
@@ -746,7 +749,7 @@ export default function BookingContent({ scope }: { scope?: BookingScope }) {
             {serviceLabel(line.serviceId)}
             <span className="whitespace-nowrap tabular-nums">{money(line.amountCents, lang)}</span>
           </p>
-          <p>{specialistName(line.specialistId)}</p>
+          <p>{visitWho(line.specialistId)}</p>
           <p className="tabular-nums">
             {longDate(line.start, lang)}, {clockTime(line.start, lang)} · {durationLabel(line.durationMinutes, lang)}
           </p>

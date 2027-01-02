@@ -2,10 +2,11 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Star } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { GOOGLE_REVIEWS, getReviewById, type SpecialistSlug } from "@/data/reviews";
-import { firstSentences, formatRating, reviewsCountLabel, specialistPhoto } from "@/components/reviews/format";
+import { GOOGLE_REVIEWS } from "@/data/google-reviews";
+import { getReviewById, type SpecialistSlug } from "@/data/reviews";
+import { firstSentences, specialistPhoto } from "@/components/reviews/format";
+import { RatingStars, RatingValue, ReviewsCount } from "@/components/reviews/rating";
 
 export default function ReviewsSection() {
   const { lang, t } = useLanguage();
@@ -18,20 +19,16 @@ export default function ReviewsSection() {
             {t.reviews.title}
           </h2>
           <p className="text-h1-m md:text-h1 tracking-[-0.04em] leading-none">
-            {formatRating(GOOGLE_REVIEWS.rating, lang)}
+            <RatingValue lang={lang} />
           </p>
-          <p className="flex gap-1" role="img" aria-label={t.reviews.stars}>
-            {Array.from({ length: 5 }, (_, i) => (
-              <Star key={i} size={18} className="fill-current" aria-hidden="true" />
-            ))}
-          </p>
+          <RatingStars lang={lang} size={18} className="gap-1" />
           <a
             href={GOOGLE_REVIEWS.url}
             target="_blank"
             rel="noopener noreferrer"
             className="link-action inline-flex items-center min-h-11"
           >
-            {reviewsCountLabel(GOOGLE_REVIEWS.count, lang, { quoted: false })}
+            <ReviewsCount lang={lang} quoted={false} />
           </a>
         </div>
 
