@@ -58,7 +58,8 @@
 | Sausgyslės (`tendinopatijos`) | Teniso alkūnė; Golfo alkūnė; Šokėjo kelis; Achilo tendinopatija; Peties sausgyslių tendinopatija; Dvigalvio raumens sausgyslės uždegimas; Sėdmenų sausgyslių tendinopatija; De Quervain sindromas | 2 |
 
 **Остальное по плану.**
-- Услуги: kineziterapija; manualinė terapija (по методу Мейтланда, Mangirdas); osteopatija (структуральная,
+- Услуги: kineziterapija; manualinė terapija (разные методы: Maitland, Mulligan, норвежская школа Kaltenborn, остеопатические
+  техники; ни одну школу не делать лицом услуги, решение Piotr 02.01.2027); osteopatija (структуральная,
   без «чудес», краниосакральные и висцеральные техники — мягко и без обещаний); gydomasis masažas (развиваем);
   sporto reabilitacija; pooperacinė reabilitacija; fizioterapija (elektroterapija + ultragarsas одной страницей).
   Dry needling нет. Smūginė banga и TECAR — когда появятся в клинике.
@@ -185,18 +186,25 @@
   (фото 3:2, четыре факта, `callout` о том, чем услуга не является, `triage` «кого выбрать», `people` с услугами каталога,
   `reviews` по id) и ссылки на страницы болезней прямо в `helps.items` (`[слова](/ka-gydome/slug)`). Один специалист —
   `triage` не нужен. Перейдёт последняя — `ServicePageContent` и его поля удалить.
-  Порядок блоков (`src/components/service/`): рейтинг над H1, вступление, «Rinktis specialistą ir laiką», телефон, факты, фото;
-  жалобы словами пациента и `callout`; специалисты (`ServiceSpecialists`: лицензия и языки из `specialists.ts`, цены, ближайшее
+  Порядок блоков (`src/components/service/`): рейтинг над H1, вступление, кнопки «Registruotis internetu» (мятная, главная)
+  и «Pasitarti telefonu» (бирюзовая обводка), часы работы, факты, фото; жалобы словами пациента и `callout`; специалисты
+  («Pasirinkite specialistą ir vizito laiką», `ServiceSpecialists`: лицензия и языки из `specialists.ts`, цены, ближайшее
   время первого визита, «Žiūrėti kitus laikus», повторный визит отдельной ссылкой, правила оплаты и отмены); первый визит; отзывы;
   метод, цена, противопоказания, вопросы, источники, кто проверил; адрес с картой и ссылки. Переключателя
-  «Pirmasis / Pakartotinis» нет: новый пациент не должен попасть на повторный визит. «Laisvų laikų yra artimiausiomis dienomis»
-  пишем, только когда время есть в ближайшие 4 дня, иначе ближайшую дату (`ServiceTimes`). Место под время занято заранее:
-  загрузка ничего не сдвигает.
+  «Pirmasis / Pakartotinis» нет: новый пациент не должен попасть на повторный визит. На первом экране о свободном времени не
+  пишем (решение Piotr 02.01.2027): ближайшее время стоит в карточках специалистов (`ServiceTimes`), место под него занято
+  заранее, загрузка ничего не сдвигает. Порядок людей один в `triage`, `people` и карточках; первый Piotr.
+  Почему визит к Piotr стоит дороже, объясняет один текст в `src/content/services/piotr-price.ts` (`PIOTR_PRICE`): под ценой
+  в карточке («Kodėl tokia vizito kaina?», поле `priceNote`) и вопросом в FAQ; сумма берётся из `prices.ts`.
+  Форма записи с такой страницы называет её услугу (`pageService` в `src/lib/booking/options.ts`): «Manualinė terapija» над
+  «Registracija vizitui» в окне, на отдельной странице и в сводке. Это только подпись на экране: официальные названия визитов,
+  ID, цены и длительность приходят из системы клиники, название страницы в заказ не уходит.
   На всех `/paslaugos/*` кнопка шапки «Rinktis laiką» ведёт к специалистам той же страницы (`#specialistai`), не на `/rezervacija`.
   Внизу экрана телефона и планшета (до 1024 px) панель «Skambinti» и «Rinktis laiką» (`ServiceActions`): появляется после первого
   экрана, скрыта рядом со специалистами, при открытой форме и при полосе «Registracija nebaigta», стоит над баннером cookies.
   Специалисты мануальной терапии на странице — Piotr и Mangirdas. Mangirdas «baigė» курсы Maitland 1, 2A, 2B, не «sertifikuotas»;
-  Piotr курс Maitland не приписывать. Фото первого экрана сгенерировано; оставить его без подписи об этом решил Piotr.
+  Piotr курс Maitland не приписывать. О методах говорим от имени клиники: лично специалисту — только то, что есть в его профиле
+  (`specialists.ts`). Фото первого экрана сгенерировано; оставить его без подписи об этом решил Piotr.
 - Выбор области (декабрь 2026). Один `OperationPicker` на главной, `/ka-gydome`, `/ka-gydome/atsistatymas-po-operaciju`
   и `/paslaugos/pooperacine-reabilitacija` (`picker: true`). В «Po operacijų ir lūžių» сразу семь частей тела,
   ниже два общих пункта про гипс или ортез и про остеопороз и переломы. На телефоне и внутри колонки список раскрывается
@@ -223,7 +231,9 @@
   Сами кнопки — `src/components/ServiceButtons.tsx`; те же кнопки на `/paslaugos` (пункт меню «Paslaugos»).
   Список услуг везде выглядит одинаково: простым списком ссылок услуги не выводить.
 - `src/lib/translations.ts` — тексты главной и общих блоков (lt/en).
-- `src/lib/specialists.ts` — специалисты (slug, био, лицензия, курсы).
+- `src/lib/specialists.ts` — специалисты (slug, био, лицензия, курсы). Ссылки на услуги у специалиста (профиль и `/specialistai`) —
+  `src/lib/specialist-services.ts`, сколько есть, без ограничения двумя (решение Piotr 02.01.2027); сборка сверяет их
+  с `team.specialists` услуги.
 - `src/contexts/LanguageContext.tsx` — язык переключается на клиенте и хранится в localStorage;
   URL не меняется, `<html lang>` всегда `lt`. Переход на `/en/...` — пункт плана.
   На телефоне (до lg) язык переключается в шапке: кнопка «LT ▾» со списком; в мобильном меню и футере переключателя нет.
@@ -390,8 +400,17 @@
 - Вывод: `getReviews({ condition, service, specialist })`; компоненты в `src/components/reviews/`.
   `<ReviewsBlock condition="…" />` скрывается сам, пока по метке меньше 2 отзывов.
 - Правила: текст дословный; автор как «Vardas P.»; никаких придуманных или «примерных» отзывов;
-  не брать отзывы сотрудников; при обновлении менять `GOOGLE_REVIEWS.count`.
-  Решения владельца о том, что не показываем, записаны в шапке файла.
+  не брать отзывы сотрудников. Решения владельца о том, что не показываем, записаны в шапке файла.
+- Рейтинг и число отзывов обновляются сами раз в сутки (решение Piotr 02.01.2027) из профиля клиники в Google, через официальный
+  Business Profile API. Единый источник для всего сайта — `/api/google-rating` (`src/lib/google-rating.ts`); показывать только
+  компонентами из `src/components/reviews/rating.tsx` (звёзды, число, литовские формы слова). Ключ только на сервере
+  (`GOOGLE_RATING_ACCESS`, Secret Manager). Пока доступа нет или Google не отвечает, остаются последние известные числа; в HTML
+  и для поиска стоят проверенные вручную из `src/data/google-reviews.ts` (`GOOGLE_REVIEWS`), их иногда сверять.
+  Places API не брать: его условия запрещают хранить рейтинг, а Business Profile API разрешает 30 дней.
+- Подключение к Google: 1) заявка «Application for Basic API Access» на https://support.google.com/business/contact/api_default
+  от info@reamed.lt, проект `reamed-site`, номер 986835987912 (ответ до 14 дней); 2) после одобрения в Cloud Shell
+  `node scripts/cloud-google-rating.mjs`, «Разрешить» в окне Google нажимает Piotr; там же `status` и `off`.
+  Меняя этот код, прогнать `node scripts/check-google-rating.mjs`.
 
 ## Дизайн: текущее состояние и решённое направление
 

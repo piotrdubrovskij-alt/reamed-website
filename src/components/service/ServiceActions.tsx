@@ -4,14 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Phone } from "lucide-react";
 import { useBookingOpen } from "@/components/booking/BookingPanel";
-import { usePageBooking } from "@/components/booking/PageBooking";
-import { dayMonth } from "./dates";
-import { useServiceTimes } from "./ServiceTimes";
 import { translations } from "@/lib/translations";
 
-// The two actions of a unified service page: down to the people and their free times, or a call. Under the first one a
-// line says how soon there is a time, and only what the calendar says now. Once the pair has scrolled away, phones and
-// tablets keep the same two in a bar at the bottom (Piotr, 01.01.2027); beside the people themselves it is not needed.
+// The two actions of a unified service page: down to the people and their free times, or a call. Nothing live stands here:
+// the nearest time is in each specialist's card (Piotr, 02.01.2027). A computer also shows the number to dial. Once the pair
+// has scrolled away, phones and tablets keep the same two in a bar at the bottom; beside the people it is not needed.
 // The bar lives in the dock (providers.tsx) above the cookie question. It gives way to the open form and to the bar of an
 // unfinished booking, and on a low screen (a phone on its side, or the cookie question on a small phone) to the text: the
 // sticky header has the same two actions, as it does on a computer.
@@ -27,23 +24,11 @@ function watch(element: Element, tell: (entry: IntersectionObserverEntry) => voi
   return () => observer.disconnect();
 }
 
-/** «Laisvų laikų yra artimiausiomis dienomis», or the date of the earliest one. Empty until every person has answered. */
-function useFreeTimes() {
-  const { team } = usePageBooking()!.scope;
-  const { nearest } = useServiceTimes();
-  const answers = team!.map(nearest);
-  const times = answers.filter((time) => typeof time === "object");
-  if (times.some((time) => time.soon)) return "Laisvų laikų yra artimiausiomis dienomis";
-  if (!times.length || answers.includes(undefined)) return null;
-  return `Artimiausias laikas: ${dayMonth.format(Math.min(...times.map((time) => time.start)))}`;
-}
-
 export default function ServiceActions() {
   const pair = useRef<HTMLDivElement>(null);
   const [passed, setPassed] = useState(false);
   const [atPeople, setAtPeople] = useState(false);
   const bookingOpen = useBookingOpen();
-  const freeTimes = useFreeTimes();
 
   useEffect(() => {
     const stop = [
@@ -55,27 +40,21 @@ export default function ServiceActions() {
 
   return (
     <>
-      <div ref={pair} data-service-actions className="flex flex-col gap-4 desk:flex-row desk:flex-wrap desk:gap-x-4 desk:gap-y-3">
-        <div className="flex flex-col gap-2">
-          <a href="#specialistai" className="btn btn-dark w-full sm:w-auto sm:self-start">
-            Rinktis specialistą ir laiką
+      <div ref={pair} data-service-actions className="flex flex-col gap-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+          <a href="#specialistai" className="btn btn-mint">
+            Registruotis internetu
           </a>
-          {/* The line keeps its place while the calendar answers; on the narrowest phones it is two. */}
-          <p role="status" className="min-h-6 max-[335px]:min-h-12 text-small text-graphite">
-            {freeTimes}
-          </p>
-        </div>
-        <div className="flex flex-col gap-2">
-          <a
-            href={contact.phoneHref}
-            className="btn w-full sm:w-auto sm:self-start px-3 sm:px-5 ring-2 ring-inset ring-graphite text-ink hover:bg-ground-hover"
-          >
-            <span className="text-balance text-center">
-              Pasitarti telefonu: <span className="whitespace-nowrap">{contact.phone}</span>
-            </span>
+          {/* The outline in the darker teal: the mint itself is too pale on this ground to show a button. */}
+          <a href={contact.phoneHref} className="btn ring-2 ring-inset ring-focus text-ink hover:bg-ground-hover">
+            <Phone size={20} aria-hidden="true" className="text-focus" />
+            Pasitarti telefonu
           </a>
-          <p className="text-small text-graphite">{booking.hoursValue}</p>
         </div>
+        <p className="text-small text-graphite">
+          <span className="hidden desk:inline">{contact.phone}, </span>
+          {booking.hoursValue}
+        </p>
       </div>
       {passed &&
         !atPeople &&

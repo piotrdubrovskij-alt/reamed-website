@@ -8,10 +8,11 @@ import { ArrowDown, ChevronDown, Phone, TriangleAlert } from "lucide-react";
 import LinkedText from "@/components/g/LinkedText";
 import { sourceHref, type Source } from "@/content/conditions/types";
 import type { Review, SpecialistSlug } from "@/data/reviews";
-import { GOOGLE_REVIEWS } from "@/data/reviews";
+import { GOOGLE_REVIEWS } from "@/data/google-reviews";
 import { getSpecialistBySlug } from "@/lib/specialists";
 import { translations } from "@/lib/translations";
-import { SPECIALIST_NAMES, firstSentences, formatRating, reviewsCountLabel, specialistPhoto } from "@/components/reviews/format";
+import { SPECIALIST_NAMES, firstSentences, specialistPhoto } from "@/components/reviews/format";
+import { RatingValue, ReviewsCount } from "@/components/reviews/rating";
 
 // Blocks shared by the problem pages (ConditionPageContent) and the service pages (UnifiedServicePage, ServicePageContent):
 // mockup G, docs/design/redesign-g/nugaros-skausmas.html. Sections change background instead of lines or cards.
@@ -326,7 +327,7 @@ export function FaqSection({
   title = "Dažniausi klausimai",
   band = "bg-paper",
 }: {
-  faq: readonly { q: string; a: string }[];
+  faq: readonly { q: string; a: string | string[] }[];
   title?: string;
   /** Background of the band: bg-paper (default) or bg-ground where the band above is paper. */
   band?: "bg-paper" | "bg-ground";
@@ -344,7 +345,11 @@ export function FaqSection({
                 {f.q}
                 <ChevronDown size={20} aria-hidden="true" className="shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none" />
               </summary>
-              <p className={prose}>{f.a}</p>
+              {[f.a].flat().map((p) => (
+                <p key={p} className={`${prose} [p+&]:mt-4`}>
+                  {p}
+                </p>
+              ))}
             </details>
           ))}
         </div>
@@ -374,7 +379,7 @@ export function ReviewsSection({
           </h2>
           {badge ?? (
             <a href={GOOGLE_REVIEWS.url} target="_blank" rel="noopener noreferrer" className="link-action mt-5 inline-flex items-center min-h-11 text-small">
-              {reviewsCountLabel(GOOGLE_REVIEWS.count, "lt", { quoted: false })}, {formatRating(GOOGLE_REVIEWS.rating, "lt")}
+              <ReviewsCount lang="lt" quoted={false} />, <RatingValue lang="lt" />
             </a>
           )}
         </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useLanguage } from "@/contexts/LanguageContext";
-import { GOOGLE_REVIEWS } from "@/data/reviews";
+import { GOOGLE_REVIEWS } from "@/data/google-reviews";
 
 const external = { target: "_blank", rel: "noopener noreferrer" } as const;
 

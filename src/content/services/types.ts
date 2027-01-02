@@ -16,6 +16,8 @@ export type ServiceSpecialist = {
   text: string;
   /** The clinic system's service for each visit, and the price shown until its catalogue has loaded. */
   visits: Record<VisitType, { service: string; price: PricedService }>;
+  /** A row under the prices that opens the reasons for them. The same text answers a question of the page's `faq`. */
+  priceNote?: { label: string; answer: string[] };
 };
 
 export type ServicePage = {
@@ -67,7 +69,8 @@ export type ServicePage = {
      *  short line from specialists.ts instead of the role. `title` and `note` are then not shown. */
     first?: { title: string; lead: string[] };
   };
-  faq: { q: string; a: string }[];
+  /** An answer of several paragraphs is a list. */
+  faq: { q: string; a: string | string[] }[];
   /** Reviews are taken from this tag, only if at least two exist. */
   reviews?: ServiceSlug;
   sources: Source[];

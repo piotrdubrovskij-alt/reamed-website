@@ -36,13 +36,14 @@ export type UnifiedPage = ServicePage & { unified: NonNullable<ServicePage["unif
 export const isUnified = (p: ServicePage): p is UnifiedPage => Boolean(p.unified);
 export const unifiedPages = servicePages.filter(isUnified);
 
-/** Who can be booked from a unified page: its people, and for each visit exactly the service named in the data. */
+/** Who can be booked from a unified page: its people, and for each visit exactly the service named in the data. The form
+ *  names the page's service (pageService), the visits in it keep the clinic system's names. */
 export function bookingScope(page: UnifiedPage): BookingScope {
   const visits: Partial<Record<SpecialistSlug, Record<VisitType, string>>> = {};
   for (const { slug, visits: v } of page.unified.people) {
     visits[slug] = { first_visit: v.first_visit.service, returning: v.returning.service };
   }
-  return { team: page.unified.people.map((p) => p.slug), visits };
+  return { service: page.slug, team: page.unified.people.map((p) => p.slug), visits };
 }
 
 /** The same form on a page of its own (new tab, no JavaScript). Not under /paslaugos: those pages are all for search. */

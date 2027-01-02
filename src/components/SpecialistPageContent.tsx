@@ -8,7 +8,8 @@ import { ChevronDown, Phone } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { specialists, type Specialist } from "@/lib/specialists";
 import type { Language } from "@/lib/translations";
-import { GOOGLE_REVIEWS, getReviews, type SpecialistSlug } from "@/data/reviews";
+import { GOOGLE_REVIEWS } from "@/data/google-reviews";
+import { getReviews, type SpecialistSlug } from "@/data/reviews";
 import { SPECIALIST_NAMES, firstSentences, specialistPhoto } from "@/components/reviews/format";
 import { specialistServiceLinks } from "@/lib/specialist-services";
 
@@ -246,7 +247,7 @@ export default function SpecialistPageContent({ specialist: s }: { specialist: S
             <div>
               <h2 className="text-lead font-medium leading-[1.4]">{c.methods}</h2>
               <DotList items={expertise} />
-              {/* Two service pages this specialist works on (src/lib/specialist-services.ts). */}
+              {/* The service pages this specialist works on (src/lib/specialist-services.ts). */}
               <h2 className="mt-8 text-lead font-medium leading-[1.4]">{c.services}</h2>
               <ul className="mt-2 flex flex-wrap gap-x-7">
                 {specialistServiceLinks(slug, lang).map((l) => (

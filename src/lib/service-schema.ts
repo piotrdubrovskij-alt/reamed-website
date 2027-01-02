@@ -57,7 +57,7 @@ export function serviceJsonLd(page: ServicePage) {
         mainEntity: page.faq.map((f) => ({
           "@type": "Question",
           name: f.q,
-          acceptedAnswer: { "@type": "Answer", text: f.a },
+          acceptedAnswer: { "@type": "Answer", text: [f.a].flat().join("\n\n") },
         })),
       },
       {

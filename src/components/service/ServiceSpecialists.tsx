@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ChevronDown } from "lucide-react";
 import { PageBookingLink } from "@/components/booking/PageBooking";
 import { PriceRow } from "@/components/prices/PriceLines";
 import { SPECIALIST_NAMES, specialistPhoto } from "@/components/reviews/format";
@@ -85,7 +85,11 @@ function Card({ person }: { person: Person }) {
           />
         </div>
         <h3 className="text-h3-m desk:text-h3 font-medium">
-          <Link href={`/specialistai/${slug}`} className="hover:underline hover:decoration-mint hover:decoration-2 hover:underline-offset-[5px]">
+          {/* A finger needs 44 px: the padding is taken back by the margin, so nothing moves. */}
+          <Link
+            href={`/specialistai/${slug}`}
+            className="inline-block py-2 -my-2 hover:underline hover:decoration-mint hover:decoration-2 hover:underline-offset-[5px]"
+          >
             {SPECIALIST_NAMES[slug]}
           </Link>
         </h3>
@@ -100,10 +104,25 @@ function Card({ person }: { person: Person }) {
         <p className="mt-1 text-body">{person.text}</p>
       </div>
 
-      <ul className="flex flex-col gap-3 content-start">
-        <Price label="Pirmasis vizitas" person={person} visit="first_visit" />
-        <Price label="Pakartotinis vizitas" person={person} visit="returning" />
-      </ul>
+      <div className="flex flex-col gap-1">
+        <ul className="flex flex-col gap-3">
+          <Price label="Pirmasis vizitas" person={person} visit="first_visit" />
+          <Price label="Pakartotinis vizitas" person={person} visit="returning" />
+        </ul>
+        {person.priceNote && (
+          <details className="group">
+            <summary className="link-action flex w-fit items-center gap-2 min-h-11 text-small cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+              {person.priceNote.label}
+              <ChevronDown size={16} aria-hidden="true" className="shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none" />
+            </summary>
+            <div className="pt-2 pb-3 flex flex-col gap-3 text-small text-on-dark text-pretty">
+              {person.priceNote.answer.map((p) => (
+                <p key={p}>{p}</p>
+              ))}
+            </div>
+          </details>
+        )}
+      </div>
 
       <div className="flex flex-col gap-4">
         {/* The answer takes the place kept for it: nothing under it moves. */}

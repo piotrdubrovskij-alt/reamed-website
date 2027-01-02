@@ -87,7 +87,7 @@ function SectionRows({ children }: { children: ReactNode }) {
   );
 }
 
-// Card: photo and name link to the profile; under it the tagline and, as separate links, two services.
+// Card: photo and name link to the profile; under it the tagline and, as separate links, the services.
 function SpecialistList() {
   const { lang } = useLanguage();
   const c = content[lang];

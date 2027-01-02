@@ -50,7 +50,7 @@ export default async function ServiceFormRoute(props: Params) {
       <Header />
       <main className="bg-ground">
         <div className="wrap pt-10 pb-16 md:pt-14 md:pb-24">
-          <BookingHeading kind="booking" />
+          <BookingHeading kind="booking" scope={bookingScope(page)} />
           <div id="registracija" className="max-w-[820px]">
             <noscript>
               <Card className="flex flex-col gap-4">
